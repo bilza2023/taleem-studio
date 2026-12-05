@@ -31,7 +31,7 @@
 		(async () => {
 			try {
 				const item = await send("library", "get", { slug: lessonSlug });
-
+				
 				loaded = await loadLesson(JSON.parse(item.body), {
 					strict: false,
 					signal: controller.signal,

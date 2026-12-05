@@ -1,19 +1,18 @@
-///home/bilal-tariq/00--TALEEM/taleem.help/src/lib/taleem-specs/enums/SlideType.js
+
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-specs/enums/SlideType.js
 export const SlideType = Object.freeze({
-    TitleAndSubtitle: "titleAndSubtitle",
-    TitleAndPara: "titleAndPara",
+    TitleAndText: "titleAndText",
     BulletList: "bulletList",
     TwoColumnText: "twoColumnText",
+    Quote: "quoteSlide",
     ImageSlide: "imageSlide",
-    FillImage: "fillImage",
-    ImageWithTitle: "imageWithTitle",
-    ImageWithCaption: "imageWithCaption",
-    ImageLeftBulletsRight: "imageLeftBulletsRight",
-    ImageRightBulletsLeft: "imageRightBulletsLeft",
+    ImageWithText: "imageWithText",
+    ImageAndBullets: "imageAndBullets",
     Table: "table",
     BarChart: "barChart",
-    ProgressBar: "progressbar",
-    Quote: "quoteSlide",
-    KeyIdeas: "keyIdeasSlide",
-    Eq: "eq"
+    ProgressBar: "progressBar",
+    IconGrid: "iconGrid",
+    ImageGrid: "imageGrid",
+    Eq: "eq",
+    NarrationSlide: "narrationSlide"
 });

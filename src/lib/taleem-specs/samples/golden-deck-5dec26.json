@@ -1,4 +1,5 @@
 
+
 {
   "version": "deck-v1",
   "name": "Golden Deck V1 – Full Schema Coverage",
@@ -183,10 +184,22 @@
         {
           "name": "chart",
           "content": [
-            { "label": "Excellent", "value": 4 },
-            { "label": "Good", "value": 6 },
-            { "label": "Average", "value": 5 },
-            { "label": "Needs improvement", "value": 2 }
+            {
+              "label": "Excellent",
+              "value": 4
+            },
+            {
+              "label": "Good",
+              "value": 6
+            },
+            {
+              "label": "Average",
+              "value": 5
+            },
+            {
+              "label": "Needs improvement",
+              "value": 2
+            }
           ],
           "showAt": 80
         }
@@ -208,12 +221,13 @@
       ]
     },
     {
-      "type": "keyIdeasSlide",
+      "type": "iconGrid",
+      "columns": 2,
       "start": 100,
       "end": 110,
       "data": [
         {
-          "name": "idea",
+          "name": "item",
           "content": {
             "icon": "🧠",
             "text": "Focus"
@@ -221,7 +235,7 @@
           "showAt": 100
         },
         {
-          "name": "idea",
+          "name": "item",
           "content": {
             "icon": "📘",
             "text": "Clarity"
@@ -229,7 +243,7 @@
           "showAt": 102
         },
         {
-          "name": "idea",
+          "name": "item",
           "content": {
             "icon": "⏱️",
             "text": "Pace"
@@ -237,7 +251,7 @@
           "showAt": 104
         },
         {
-          "name": "idea",
+          "name": "item",
           "content": {
             "icon": "🎯",
             "text": "Understanding"
@@ -257,11 +271,11 @@
           "showAt": 110,
           "spItems": [
             {
-              "type": "text",
+              "name": "text",
               "content": "Text content for side panel."
             },
             {
-              "type": "image",
+              "name": "image",
               "content": "wood.jpg"
             }
           ]
@@ -272,11 +286,11 @@
           "showAt": 112,
           "spItems": [
             {
-              "type": "text",
+              "name": "text",
               "content": "The square means the bracket is multiplied by itself."
             },
             {
-              "type": "image",
+              "name": "image",
               "content": "taleem.webp"
             }
           ]
@@ -287,11 +301,11 @@
           "showAt": 114,
           "spItems": [
             {
-              "type": "text",
+              "name": "text",
               "content": "The square means the bracket is multiplied by itself."
             },
             {
-              "type": "image",
+              "name": "image",
               "content": "typesOfForce.webp"
             }
           ]
@@ -302,15 +316,15 @@
           "showAt": 116,
           "spItems": [
             {
-              "type": "text",
+              "name": "text",
               "content": "some other content"
             },
             {
-              "type": "math",
+              "name": "math",
               "content": "x^33+y^66=z^7"
             },
             {
-              "type": "image",
+              "name": "image",
               "content": "baloons.png"
             }
           ]
@@ -321,59 +335,90 @@
           "showAt": 118,
           "spItems": [
             {
-              "type": "text",
+              "name": "text",
               "content": "This content is a bit longer than others and we shd make it yellow"
             },
             {
-              "type": "math",
+              "name": "math",
               "content": "x^33+y^66=z^7"
             },
             {
-              "type": "image",
+              "name": "image",
               "content": "box.webp"
             }
           ]
         }
       ]
     },
-   
-{
-  "type": "narrationSlide",
-  "start": 120,
-  "end": 140,
-  "data": [
     {
-      "name": "title",
-      "content": "Introduction to Physics",
-      "showAt": 120
+      "type": "narrationSlide",
+      "start": 120,
+      "end": 140,
+      "data": [
+        {
+          "name": "title",
+          "content": "Introduction to Physics",
+          "showAt": 120
+        },
+        {
+          "name": "para",
+          "content": "Physics helps us understand the natural world.",
+          "showAt": 123
+        },
+        {
+          "name": "image",
+          "content": "physics.webp",
+          "showAt": 126
+        },
+        {
+          "name": "heading",
+          "content": "Understanding Motion",
+          "showAt": 130
+        },
+        {
+          "name": "para",
+          "content": "Motion describes a change in an object's position over time.",
+          "showAt": 134
+        },
+        {
+          "name": "image",
+          "content": "motion.webp",
+          "showAt": 137
+        }
+      ]
     },
     {
-      "name": "para",
-      "content": "Physics helps us understand the natural world.",
-      "showAt": 123
-    },
-    {
-      "name": "image",
-      "content": "physics.webp",
-      "showAt": 126
-    },
-    {
-      "name": "heading",
-      "content": "Understanding Motion",
-      "showAt": 130
-    },
-    {
-      "name": "para",
-      "content": "Motion describes a change in an object's position over time.",
-      "showAt": 134
-    },
-    {
-      "name": "image",
-      "content": "motion.webp",
-      "showAt": 137
+      "type": "imageGrid",
+      "columns": 3,
+      "start": 140,
+      "end": 150,
+      "data": [
+        {
+          "name": "item",
+          "content": {
+            "image": "physics.webp",
+            "caption": "Physics"
+          },
+          "showAt": 140
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "biology.webp",
+            "caption": "Biology"
+          },
+          "showAt": 142
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "chemistry.webp",
+            "caption": "Chemistry"
+          },
+          "showAt": 144
+        }
+      ]
     }
-  ]
-}
-
+    
   ]
 }

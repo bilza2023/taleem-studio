@@ -47,7 +47,7 @@ export async function loadLesson(rawDeck, {
 
 	// never mutate the caller's deck
 	const deck = structuredClone(rawDeck);
-
+ 
 	resolveAssetPaths(deck, imageBase);
 
 	const audioFileName = getAudioFileName(deck);
@@ -118,7 +118,7 @@ export async function loadLesson(rawDeck, {
 	}
 
 	let destroyed = false;
-
+//  debugger;
 	return {
 		deck,
 		timer,
