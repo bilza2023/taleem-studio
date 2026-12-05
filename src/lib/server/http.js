@@ -1,4 +1,4 @@
-// src/lib/server/http.js
+// /home/bilal-tariq/00--TALEEM/taleem/src/lib/server/http.js
 // For SvelteKit routes that can't go through the dispatcher (file uploads, file serving).
 // Same tokens, same access rules, same error shape as the dispatcher.
 

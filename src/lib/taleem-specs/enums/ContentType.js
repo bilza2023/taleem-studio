@@ -1,3 +1,4 @@
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-specs/enums/ContentType.js
 export const ContentType = Object.freeze({
 
 	TITLE: "title",
