@@ -6,9 +6,9 @@
     export let width = 0;
 
     $: items = currentLine?.spItems ?? [];
-    $: textItems = items.filter(item => item.type === "text");
-    $: mathItems = items.filter(item => item.type === "math");
-    $: imageItems = items.filter(item => item.type === "image");
+    $: textItems = items.filter(item => item.name === "text" || item.type === "text");
+    $: mathItems = items.filter(item => item.name === "math" || item.type === "math");
+    $: imageItems = items.filter(item => item.name === "image" || item.type === "image");
     $: hasImages = imageItems.length > 0;
 </script>
 

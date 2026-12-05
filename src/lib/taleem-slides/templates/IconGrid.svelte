@@ -1,5 +1,6 @@
 
 <script>
+    // /src/lib/taleem-slides/templates/IconGrid.svelte
     import { getBaseFont } from "../utils/layout.js";
 
     export let slide;
@@ -23,12 +24,10 @@
     <div class="panel">
         <div class="grid" style={`--columns:${columns}`}>
             {#each items as item}
-                <div class="image-item" class:visible={currentTime >= item.showAt}>
-                    <div class="image-container">
-                        <img src={item.content.image} alt={item.content.caption || "Gallery image"} />
-                    </div>
-                    {#if item.content.caption}
-                        <div class="caption">{item.content.caption}</div>
+                <div class="icon-item" class:visible={currentTime >= item.showAt}>
+                    <div class="icon">{item.content.icon}</div>
+                    {#if item.content.text}
+                        <div class="label">{item.content.text}</div>
                     {/if}
                 </div>
             {/each}
@@ -65,7 +64,7 @@
     gap:calc(var(--base-font)*.7);
 }
 
-.image-item {
+.icon-item {
     min-width:0;
     min-height:0;
     display:flex;
@@ -73,7 +72,7 @@
     justify-content:center;
     align-items:center;
     gap:calc(var(--base-font)*.5);
-    padding:calc(var(--base-font)*.6);
+    padding:calc(var(--base-font)*.7);
     background:var(--panel);
     border:2px solid var(--border);
     border-radius:calc(var(--base-font)*.45);
@@ -82,40 +81,28 @@
     opacity:.15;
 }
 
-.image-item.visible {
+.icon-item.visible {
     opacity:1;
     border-color:var(--accent);
 }
 
-.image-container {
-    flex:1;
-    min-height:0;
-    width:100%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    overflow:hidden;
+.icon {
+    font-size:calc(var(--base-font)*3);
+    line-height:1.2;
 }
 
-img {
-    display:block;
-    max-width:100%;
-    max-height:100%;
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    border-radius:calc(var(--base-font)*.25);
-}
-
-.caption {
-    flex:0 0 auto;
+.label {
     font-size:calc(var(--base-font)*1.1);
     line-height:1.3;
     font-weight:600;
 }
 
 @media(max-width:700px) {
-    .caption {
+    .icon {
+        font-size:calc(var(--base-font)*3.5);
+    }
+
+    .label {
         font-size:calc(var(--base-font)*1.3);
     }
 }
