@@ -19,6 +19,7 @@
 
     import NarrationSlide from "./templates/NarrationSlide.svelte";
     import IconGrid from "./templates/IconGrid.svelte";
+    import ImageGrid from "./templates/ImageGrid.svelte";
     import ImageWithText from "./templates/ImageWithText.svelte";
     import ImageAndBullets from "./templates/ImageAndBullets.svelte";
 
@@ -81,6 +82,9 @@
         {:else if slide.type === SlideType.IconGrid}
             <IconGrid {slide} {currentTime} {width} {height} theme={resolvedTheme}/>
 
+        {:else if slide.type === SlideType.ImageGrid}
+            <ImageGrid {slide} {currentTime} {width} {height} theme={resolvedTheme}/>
+
         {:else if slide.type === SlideType.Eq}
             <Eq {slide} {currentTime} {width} {height}/>
 
@@ -92,14 +96,14 @@
 {/if}
 
 <style>
-    .slide {
-        width: 100%;
-        height: 100%;
-        min-width: 0;
-        min-height: 0;
-        box-sizing: border-box;
-        overflow: hidden;
-        color: var(--player-text);
-        background: transparent;
-    }
+.slide {
+    width:100%;
+    height:100%;
+    min-width:0;
+    min-height:0;
+    box-sizing:border-box;
+    overflow:hidden;
+    color:var(--player-text);
+    background:transparent;
+}
 </style>

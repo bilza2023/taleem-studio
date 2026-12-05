@@ -1,3 +1,4 @@
+
 <script>
     import EqLine from "./EqLine.svelte";
     import EqSidePanel from "./EqSidePanel.svelte";
@@ -8,26 +9,21 @@
 
     $: lines = slide?.data ?? [];
 
-    $: currentIndex = Math.max(
-        0,
-        lines.findIndex(
-            line =>
-                [...lines]
-                    .reverse()
-                    .find(l => currentTime >= l.showAt) === line
-        )
+    // Find the latest equation line whose showAt has arrived.
+    $: currentIndex = lines.reduce(
+        (index, line, i) => currentTime >= line.showAt ? i : index,
+        -1
     );
 
-    $: currentLine =
-        [...lines].reverse().find(line => currentTime >= line.showAt)
-        ?? lines[0];
+    $: currentLine = currentIndex >= 0 ? lines[currentIndex] : lines[0];
 
-    // $: startIndex = Math.max(0, currentIndex - 1);
-    // $: visibleLines = lines.slice(startIndex, currentIndex + 1);
-$: startIndex = Math.max(0, currentIndex - 1);
-$: visibleLines = lines.slice(startIndex);
-
+    // Keep only the previous line and the active line.
+    $: startIndex = Math.max(0, currentIndex - 1);
+    $: visibleLines = currentIndex >= 0
+        ? lines.slice(startIndex, currentIndex + 1)
+        : lines.slice(0, 1);
 </script>
+
 <div class="slide eq">
     <div class="lines">
         {#each visibleLines as line, visibleIndex}
@@ -40,10 +36,7 @@ $: visibleLines = lines.slice(startIndex);
                 />
 
                 {#if line === currentLine}
-                    <EqSidePanel
-                        {currentLine}
-                        {width}
-                    />
+                    <EqSidePanel {currentLine} {width}/>
                 {/if}
             </div>
         {/each}
@@ -51,7 +44,7 @@ $: visibleLines = lines.slice(startIndex);
 </div>
 
 <style>
-.eq{
+.eq {
     color:var(--player-text);
     width:100%;
     height:100%;
@@ -63,7 +56,7 @@ $: visibleLines = lines.slice(startIndex);
     flex-direction:column;
 }
 
-.lines{
+.lines {
     width:100%;
     height:100%;
     min-width:0;
@@ -75,7 +68,7 @@ $: visibleLines = lines.slice(startIndex);
     align-items:stretch;
 }
 
-.lineBlock{
+.lineBlock {
     width:100%;
     min-width:0;
     flex:0 0 auto;

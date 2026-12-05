@@ -1,5 +1,5 @@
+
 <script>
-    // /src/lib/taleem-slides/templates/NarrationSlide.svelte
     import { getBaseFont } from "../utils/layout.js";
 
     export let slide;
@@ -8,8 +8,8 @@
     export let currentTime = 0;
     export let theme;
 
-    $: heading = slide.data.find(x => x.name === "heading");
-    $: narration = slide.data.find(x => x.name === "narration");
+    $: items = slide.data || [];
+    $: currentItem = [...items].reverse().find(item => currentTime >= item.showAt);
     $: baseFont = getBaseFont(width, height);
 </script>
 
@@ -21,83 +21,95 @@
     --accent:${theme.accent};
 `}>
     <div class="panel">
-        {#if heading}
-            <h1 class:visible={currentTime >= heading.showAt}>
-                {heading.content}
-            </h1>
-        {/if}
+        {#if currentItem}
+            {#if currentItem.name === "title"}
+                <h1>{currentItem.content}</h1>
 
-        {#if narration}
-            <div class="narration" class:visible={currentTime >= narration.showAt}>
-                {narration.content}
-            </div>
+            {:else if currentItem.name === "heading"}
+                <h2>{currentItem.content}</h2>
+
+            {:else if currentItem.name === "para"}
+                <p>{currentItem.content}</p>
+
+            {:else if currentItem.name === "image"}
+                <div class="image-container">
+                    <img src={currentItem.content} alt="Lesson illustration" />
+                </div>
+            {/if}
         {/if}
     </div>
 </section>
 
 <style>
-    .slide {
-        width:100%;
-        height:100%;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        padding:calc(var(--base-font)*1.2);
-        box-sizing:border-box;
-        color:var(--text);
-    }
+.slide {
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:calc(var(--base-font)*1.2);
+    box-sizing:border-box;
+    color:var(--text);
+}
 
-    .panel {
-        width:min(90%,1100px);
-        max-height:100%;
-        display:flex;
-        flex-direction:column;
-        justify-content:center;
-        gap:calc(var(--base-font)*1);
-        padding:calc(var(--base-font)*1.5);
-        background:var(--panel);
-        border:2px solid var(--border);
-        border-radius:calc(var(--base-font)*.45);
-        box-sizing:border-box;
-        overflow:auto;
-    }
+.panel {
+    width:min(90%,1100px);
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:calc(var(--base-font)*1.5);
+    background:var(--panel);
+    border:2px solid var(--border);
+    border-radius:calc(var(--base-font)*.45);
+    box-sizing:border-box;
+    overflow:hidden;
+}
 
-    h1 {
-        margin:0;
-        text-align:center;
-        font-size:calc(var(--base-font)*1.5);
-        line-height:1.2;
-        opacity:.15;
-    }
+h1 {
+    margin:0;
+    text-align:center;
+    font-size:calc(var(--base-font)*2.2);
+    line-height:1.3;
+}
 
-    h1.visible {
-        opacity:1;
-    }
+h2 {
+    margin:0;
+    text-align:center;
+    font-size:calc(var(--base-font)*1.9);
+    line-height:1.3;
+    color:var(--accent);
+}
 
-    .narration {
-        font-size:calc(var(--base-font)*1.5);
-        line-height:1.55;
-        text-align:center;
-        white-space:pre-wrap;
-        opacity:.15;
-    }
+p {
+    margin:0;
+    text-align:center;
+    font-size:calc(var(--base-font)*1.7);
+    line-height:1.55;
+    white-space:pre-wrap;
+}
 
-    .narration.visible {
-        opacity:1;
-    }
+.image-container {
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
 
-    @media(max-width:700px) {
-        .panel {
-            width:95%;
-            padding:calc(var(--base-font)*1.2);
-        }
+img {
+    display:block;
+    max-width:100%;
+    max-height:100%;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+    border-radius:calc(var(--base-font)*.4);
+}
 
-        h1 {
-            font-size:calc(var(--base-font)*1.8);
-        }
-
-        .narration {
-            font-size:calc(var(--base-font)*1.8);
-        }
-    }
+@media(max-width:700px) {
+    h1 { font-size:calc(var(--base-font)*2.8); }
+    h2 { font-size:calc(var(--base-font)*2.4); }
+    p { font-size:calc(var(--base-font)*2); }
+}
 </style>
