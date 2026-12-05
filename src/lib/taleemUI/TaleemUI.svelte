@@ -11,11 +11,13 @@
     export let height;
     export let theme;
 
-    $: currentSlide = deck.deck.find(
-        slide =>
-            currentTime >= slide.start &&
-            currentTime < slide.end
-    );
+  $: slides = deck?.deck ?? deck?.slides ?? [];
+
+$: currentSlide = slides.find(
+    slide =>
+        currentTime >= slide.start &&
+        currentTime < slide.end
+);
 </script>
 
 <Scene {width} {height}>
