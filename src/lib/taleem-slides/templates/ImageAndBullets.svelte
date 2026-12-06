@@ -1,3 +1,4 @@
+
 <script>
     // /src/lib/taleem-slides/templates/ImageAndBullets.svelte
     import { getBaseFont } from "../utils/layout.js";
@@ -12,7 +13,7 @@
     $: image = slide.data.find(x => x.name === "image");
     $: bullets = slide.data.filter(x => x.name === "bullet");
     $: baseFont = getBaseFont(width, height);
-    $: layout = slide.layout || "image-left";
+    $: layout = slide.layout === "image-right" ? "image-right" : "image-left";
 </script>
 
 <section class="slide" style={`
@@ -60,6 +61,7 @@
     .panel {
         width:min(95%,1200px);
         height:100%;
+        min-height:0;
         display:flex;
         align-items:stretch;
         gap:calc(var(--base-font)*1);
@@ -71,7 +73,7 @@
     }
 
     .image-container {
-        flex:1;
+        flex:1 1 0;
         min-width:0;
         min-height:0;
         display:flex;
@@ -92,16 +94,16 @@
 
     img {
         display:block;
-        max-width:100%;
-        max-height:100%;
         width:100%;
         height:100%;
+        max-width:100%;
+        max-height:100%;
         object-fit:contain;
         border-radius:calc(var(--base-font)*.25);
     }
 
     .content {
-        flex:1;
+        flex:1 1 0;
         min-width:0;
         min-height:0;
         display:flex;
@@ -157,16 +159,16 @@
         }
 
         .panel.image-right {
-            flex-direction:column;
+            flex-direction:column-reverse;
         }
 
         .image-container {
-            flex:1;
+            flex:1 1 0;
             width:100%;
         }
 
         .content {
-            flex:1;
+            flex:1 1 0;
         }
 
         h1 {

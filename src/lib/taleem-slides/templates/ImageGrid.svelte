@@ -9,8 +9,8 @@
     export let currentTime = 0;
     export let theme;
 
-    $: items = slide.data.filter(x => x.name === "item");
-    $: columns = slide.columns || 2;
+    $: items = (slide.data ?? []).filter(x => x.name === "item" && x.content?.image);
+    $: columns = Math.min(4, Math.max(1, Number(slide.columns) || 2));
     $: baseFont = getBaseFont(width, height);
 </script>
 
@@ -24,7 +24,7 @@
     <div class="panel">
         <div class="grid" style={`--columns:${columns}`}>
             {#each items as item}
-                <div class="image-item" class:visible={currentTime >= item.showAt}>
+                <div class="image-item" class:visible={currentTime >= (item.showAt ?? 0)}>
                     <div class="image-container">
                         <img
                             src={item.content.image}
@@ -55,6 +55,7 @@
 .panel {
     width:min(95%,1100px);
     height:100%;
+    min-height:0;
     display:flex;
     flex-direction:column;
     box-sizing:border-box;
@@ -65,7 +66,7 @@
     min-height:0;
     display:grid;
     grid-template-columns:repeat(var(--columns),minmax(0,1fr));
-    grid-auto-rows:1fr;
+    grid-auto-rows:minmax(0,1fr);
     gap:calc(var(--base-font)*.7);
 }
 
@@ -119,6 +120,10 @@ img {
 }
 
 @media(max-width:700px) {
+    .grid {
+        grid-template-columns:repeat(min(var(--columns),2),minmax(0,1fr));
+    }
+
     .caption {
         font-size:calc(var(--base-font)*1.3);
     }

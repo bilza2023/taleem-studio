@@ -1,7 +1,6 @@
 
 <script>
     // /src/lib/taleem-slides/templates/ImageWithText.svelte
-
     import { getBaseFont } from "../utils/layout.js";
 
     export let slide;
@@ -13,7 +12,7 @@
     $: title = slide.data.find(x => x.name === "title");
     $: image = slide.data.find(x => x.name === "image");
     $: baseFont = getBaseFont(width, height);
-    $: layout = slide.layout || "text-top";
+    $: layout = slide.layout === "text-bottom" ? "text-bottom" : "text-top";
 </script>
 
 <section
@@ -27,7 +26,6 @@
     `}
 >
     <div class="panel" class:reverse={layout === "text-bottom"}>
-
         {#if title}
             <h1 class:visible={currentTime >= title.showAt}>
                 {title.content}
@@ -39,7 +37,6 @@
                 <img src={image.content} alt={title?.content || "Slide image"} />
             </div>
         {/if}
-
     </div>
 </section>
 
@@ -58,6 +55,7 @@
 .panel {
     width:min(90%,1100px);
     height:100%;
+    min-height:0;
     display:flex;
     flex-direction:column;
     justify-content:center;
@@ -85,7 +83,7 @@ h1.visible {
 }
 
 .image-container {
-    flex:1;
+    flex:1 1 0;
     min-height:0;
     width:100%;
     display:flex;

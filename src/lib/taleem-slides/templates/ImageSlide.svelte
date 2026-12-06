@@ -1,5 +1,5 @@
+
 <script>
-///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-slides/templates/ImageSlide.svelte
     import { getBaseFont } from "../utils/layout.js";
 
     export let slide;
@@ -10,10 +10,12 @@
 
     $: image = slide.data.find(x => x.name === "image");
     $: baseFont = getBaseFont(width, height);
+    $: layout = slide.layout === "fill" ? "fill" : "contain";
 </script>
 
 <section
     class="slide"
+    class:fill={layout === "fill"}
     style={`
         --base-font:${baseFont}px;
         --panel:${theme.panel};
@@ -21,14 +23,18 @@
     `}
 >
     {#if image}
-        <div class="imageBox" class:visible={currentTime >= image.showAt}>
+        <div
+            class="imageBox"
+            class:fill={layout === "fill"}
+            class:visible={currentTime >= image.showAt}
+        >
             <img src={image.content} alt="" />
         </div>
     {/if}
 </section>
 
 <style>
-.slide{
+.slide {
     width:100%;
     height:100%;
     display:flex;
@@ -38,7 +44,11 @@
     box-sizing:border-box;
 }
 
-.imageBox{
+.slide.fill {
+    padding:0;
+}
+
+.imageBox {
     width:min(90%,1200px);
     height:min(90%,700px);
     padding:calc(var(--base-font)*.5);
@@ -49,14 +59,28 @@
     opacity:.15;
 }
 
-.imageBox.visible{
+.imageBox.visible {
     opacity:1;
 }
 
-img{
+.imageBox.fill {
+    width:100%;
+    height:100%;
+    padding:0;
+    background:transparent;
+    border:0;
+    border-radius:0;
+}
+
+img {
     width:100%;
     height:100%;
     object-fit:contain;
     display:block;
+}
+
+.imageBox.fill img {
+    object-fit:cover;
+    border-radius:0;
 }
 </style>
