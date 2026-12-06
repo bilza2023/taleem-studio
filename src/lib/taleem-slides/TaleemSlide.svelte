@@ -6,7 +6,7 @@
     import { TaleemPlayerThemes } from "./themes/index.js";
     import { getBaseFont } from "./utils/layout.js";
 
-    import TitleAndSubtitle from "./templates/TitleAndSubtitle.svelte";
+    import TitleAndText from "./templates/TitleAndText.svelte";
     import BulletList from "./templates/BulletList.svelte";
     import TwoColumnText from "./templates/TwoColumnText.svelte";
     import Quote from "./templates/Quote.svelte";
@@ -50,7 +50,7 @@
         "
     >
         {#if slide.type === SlideType.TitleAndText}
-            <TitleAndSubtitle {slide} {currentTime} {width} {height}/>
+            <TitleAndText {slide} {currentTime} {width} {height}/>
 
         {:else if slide.type === SlideType.BulletList}
             <BulletList {slide} {currentTime} {width} {height} theme={resolvedTheme}/>
