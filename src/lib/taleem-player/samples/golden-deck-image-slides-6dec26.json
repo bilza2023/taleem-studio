@@ -1,0 +1,276 @@
+
+{
+  "version": "deck-v3",
+  "name": "Golden Deck 2 - Image Variants",
+  "theme": "blue",
+  "background": {
+    "backgroundColor": "#010214",
+    "backgroundImage": "banner.webp",
+    "backgroundImageOpacity": 0.09
+  },
+  "slides": [
+    {
+      "type": "imageSlide",
+      "layout": "contain",
+      "start": 0,
+      "end": 10,
+      "data": [
+        {
+          "name": "image",
+          "content": "wood.jpg",
+          "showAt": 0
+        }
+      ]
+    },
+    {
+      "type": "imageSlide",
+      "layout": "fill",
+      "start": 10,
+      "end": 20,
+      "data": [
+        {
+          "name": "image",
+          "content": "banner.webp",
+          "showAt": 10
+        }
+      ]
+    },
+    {
+      "type": "imageWithText",
+      "layout": "text-top",
+      "start": 20,
+      "end": 30,
+      "data": [
+        {
+          "name": "title",
+          "content": "Learning Through Images",
+          "showAt": 20
+        },
+        {
+          "name": "image",
+          "content": "taleem.webp",
+          "showAt": 20
+        }
+      ]
+    },
+    {
+      "type": "imageWithText",
+      "layout": "text-bottom",
+      "start": 30,
+      "end": 40,
+      "data": [
+        {
+          "name": "title",
+          "content": "Discover the World",
+          "showAt": 30
+        },
+        {
+          "name": "image",
+          "content": "class.webp",
+          "showAt": 30
+        }
+      ]
+    },
+    {
+      "type": "imageAndBullets",
+      "layout": "image-left",
+      "start": 40,
+      "end": 50,
+      "data": [
+        {
+          "name": "title",
+          "content": "Visual Learning",
+          "showAt": 40
+        },
+        {
+          "name": "image",
+          "content": "taleem.webp",
+          "showAt": 40
+        },
+        {
+          "name": "bullet",
+          "content": "Images make abstract ideas easier to understand",
+          "showAt": 40
+        },
+        {
+          "name": "bullet",
+          "content": "Visual examples connect ideas with reality",
+          "showAt": 43
+        },
+        {
+          "name": "bullet",
+          "content": "Well-designed slides improve comprehension",
+          "showAt": 46
+        }
+      ]
+    },
+    {
+      "type": "imageAndBullets",
+      "layout": "image-right",
+      "start": 50,
+      "end": 60,
+      "data": [
+        {
+          "name": "title",
+          "content": "Learning in Practice",
+          "showAt": 50
+        },
+        {
+          "name": "image",
+          "content": "wood.jpg",
+          "showAt": 50
+        },
+        {
+          "name": "bullet",
+          "content": "Observe the example carefully",
+          "showAt": 50
+        },
+        {
+          "name": "bullet",
+          "content": "Identify important visual details",
+          "showAt": 53
+        },
+        {
+          "name": "bullet",
+          "content": "Connect observations to the lesson",
+          "showAt": 56
+        }
+      ]
+    },
+    {
+      "type": "imageGrid",
+      "columns": 1,
+      "start": 60,
+      "end": 70,
+      "data": [
+        {
+          "name": "item",
+          "content": {
+            "image": "banner.webp",
+            "caption": "Single Image"
+          },
+          "showAt": 60
+        }
+      ]
+    },
+    {
+      "type": "imageGrid",
+      "columns": 2,
+      "start": 70,
+      "end": 80,
+      "data": [
+        {
+          "name": "item",
+          "content": {
+            "image": "taleem.webp",
+            "caption": "Learning"
+          },
+          "showAt": 70
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "class.webp",
+            "caption": "Classroom"
+          },
+          "showAt": 73
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "wood.jpg"
+          },
+          "showAt": 76
+        }
+      ]
+    },
+    {
+      "type": "imageGrid",
+      "columns": 3,
+      "start": 80,
+      "end": 90,
+      "data": [
+        {
+          "name": "item",
+          "content": {
+            "image": "taleem.webp",
+            "caption": "Taleem"
+          },
+          "showAt": 80
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "banner.webp",
+            "caption": "Ideas"
+          },
+          "showAt": 82
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "class.webp",
+            "caption": "Education"
+          },
+          "showAt": 84
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "wood.jpg",
+            "caption": "Materials"
+          },
+          "showAt": 86
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "taleem.webp",
+            "caption": "Knowledge"
+          },
+          "showAt": 88
+        }
+      ]
+    },
+    {
+      "type": "imageGrid",
+      "columns": 4,
+      "start": 90,
+      "end": 100,
+      "data": [
+        {
+          "name": "item",
+          "content": {
+            "image": "taleem.webp",
+            "caption": "One"
+          },
+          "showAt": 90
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "banner.webp",
+            "caption": "Two"
+          },
+          "showAt": 91
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "wood.jpg",
+            "caption": "Three"
+          },
+          "showAt": 92
+        },
+        {
+          "name": "item",
+          "content": {
+            "image": "class.webp",
+            "caption": "Four"
+          },
+          "showAt": 93
+        }
+      ]
+    }
+  ]
+}
