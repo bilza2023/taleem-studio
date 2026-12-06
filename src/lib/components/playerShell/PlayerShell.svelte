@@ -14,9 +14,14 @@
 	let PLAYER_WIDTH = $state(0);
 	let PLAYER_HEIGHT = $state(0);
 
-	const deckEndTime = $derived(
-		deck?.deck?.[deck.deck.length - 1]?.end || 0
-	);
+	const slides = $derived(deck?.deck ?? deck?.slides ?? []);
+
+const deckEndTime = $derived(
+    slides[slides.length - 1]?.end ?? 0
+);
+	// const deckEndTime = $derived(
+	// 	deck?.deck?.[deck.deck.length - 1]?.end || 0
+	// );
 
 	let ticker = null;
 

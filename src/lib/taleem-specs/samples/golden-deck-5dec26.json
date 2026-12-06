@@ -169,7 +169,7 @@
           "showAt": 114,
           "spItems": [
             { "name": "text", "content": "The square means the bracket is multiplied by itself." },
-            { "name": "image", "content": "typesOfForce.webp" }
+            { "name": "image", "content": "class.webp" }
           ]
         },
         {
@@ -179,7 +179,7 @@
           "spItems": [
             { "name": "text", "content": "some other content" },
             { "name": "math", "content": "x^33+y^66=z^7" },
-            { "name": "image", "content": "baloons.png" }
+            { "name": "image", "content": "banner.webp" }
           ]
         },
         {
@@ -189,7 +189,7 @@
           "spItems": [
             { "name": "text", "content": "This content is a bit longer than others and we shd make it yellow" },
             { "name": "math", "content": "x^33+y^66=z^7" },
-            { "name": "image", "content": "box.webp" }
+            { "name": "image", "content": "wood.jpg" }
           ]
         }
       ]
@@ -201,10 +201,10 @@
       "data": [
         { "name": "title", "content": "Introduction to Physics", "showAt": 120 },
         { "name": "para", "content": "Physics helps us understand the natural world.", "showAt": 123 },
-        { "name": "image", "content": "physics.webp", "showAt": 126 },
+        { "name": "image", "content": "class.webp", "showAt": 126 },
         { "name": "heading", "content": "Understanding Motion", "showAt": 130 },
         { "name": "para", "content": "Motion describes a change in an object's position over time.", "showAt": 134 },
-        { "name": "image", "content": "motion.webp", "showAt": 137 }
+        { "name": "image", "content": "taleem.webp", "showAt": 137 }
       ]
     },
     {
@@ -213,9 +213,9 @@
       "start": 140,
       "end": 150,
       "data": [
-        { "name": "item", "content": { "image": "physics.webp", "caption": "Physics" }, "showAt": 140 },
-        { "name": "item", "content": { "image": "biology.webp", "caption": "Biology" }, "showAt": 142 },
-        { "name": "item", "content": { "image": "chemistry.webp", "caption": "Chemistry" }, "showAt": 144 }
+        { "name": "item", "content": { "image": "taleem.webp", "caption": "Physics" }, "showAt": 140 },
+        { "name": "item", "content": { "image": "class.webp", "caption": "Biology" }, "showAt": 142 },
+        { "name": "item", "content": { "image": "banner.webp", "caption": "Chemistry" }, "showAt": 144 }
       ]
     },
     {
@@ -225,7 +225,7 @@
       "end": 160,
       "data": [
         { "name": "title", "content": "Visual Learning", "showAt": 150 },
-        { "name": "image", "content": "physics.webp", "showAt": 150 }
+        { "name": "image", "content": "taleem.webp", "showAt": 150 }
       ]
     },
     {
@@ -234,7 +234,7 @@
       "start": 160,
       "end": 170,
       "data": [
-        { "name": "image", "content": "biology.webp", "showAt": 160 },
+        { "name": "image", "content": "banner.webp", "showAt": 160 },
         { "name": "caption", "content": "Living organisms and their environments", "showAt": 160 }
       ]
     },
@@ -244,7 +244,7 @@
       "start": 170,
       "end": 180,
       "data": [
-        { "name": "image", "content": "chemistry.webp", "showAt": 170 },
+        { "name": "image", "content": "taleem.webp", "showAt": 170 },
         { "name": "bullet", "content": "Matter is made of atoms", "showAt": 170 },
         { "name": "bullet", "content": "Atoms combine to form molecules", "showAt": 173 },
         { "name": "bullet", "content": "Chemical reactions rearrange atoms", "showAt": 176 }

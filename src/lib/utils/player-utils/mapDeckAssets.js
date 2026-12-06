@@ -13,7 +13,8 @@ export function mapDeckAssets(deck, fn) {
         deck.background.backgroundImage = fn(deck.background.backgroundImage);
     }
 
-    for (const slide of deck.deck ?? []) {
+    // for (const slide of deck.deck ?? []) {
+    for (const slide of deck.deck ?? deck.slides ?? []) {
         for (const item of slide.data ?? []) {
 
             // Regular image components

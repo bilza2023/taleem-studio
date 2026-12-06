@@ -37,6 +37,8 @@
 					signal: controller.signal,
 					onProgress: (p) => (progress = p)
 				});
+////////////////////////////////////////////////
+				// console.log("loaded" ,loaded);
 
 				if (controller.signal.aborted) return loaded.destroy();
 				lesson = loaded;
