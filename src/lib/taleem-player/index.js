@@ -8,3 +8,5 @@ export { resolveAssetPaths } from "./utils/resolveAssetPaths.js";
 export { preloadImages } from "./utils/preloadImages.js";
 export { mapDeckAssets } from "./utils/mapDeckAssets.js";
 export { getPlayerSize } from "./utils/getPlayerSize.js";
+export { getDeckEndTime } from "./utils/getDeckEndTime.js";
+export { getSlideAtTime } from "./utils/getSlideAtTime.js";
