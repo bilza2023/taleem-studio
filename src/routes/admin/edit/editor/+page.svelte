@@ -4,8 +4,9 @@
 	import { page } from "$app/state";
 	import { send } from "$lib/send";
 	import { config } from "$lib/config.js";
-	import Editor from "$lib/editor/Editor.svelte";
-import { patchDeckV2 } from "$lib/editor/js/patchDeckV2.js";
+	import Editor from "$lib/Editor/Editor.svelte";
+// import { patchDeckV2 } from "$lib/Editor/js/patchDeckV2.js";
+
 	let item = $state(null);
 	let deck = $state({ deck: [] });
 
@@ -22,7 +23,7 @@ import { patchDeckV2 } from "$lib/editor/js/patchDeckV2.js";
 				throw new Error("Course, group and slug are required");
 			}
 
-			const data = await send("adminLibrary", "get", { slug });
+				const data = await send("library", "get", { slug });
 
 			if (!data) {
 				throw new Error(`"${slug}" not found`);
@@ -36,7 +37,8 @@ import { patchDeckV2 } from "$lib/editor/js/patchDeckV2.js";
 
 			item = data;
 
-			deck = patchDeckV2(data.body ? JSON.parse(data.body) : null);
+			// deck = patchDeckV2(data.body ? JSON.parse(data.body) : null);
+			deck = data.body ? JSON.parse(data.body) : { slides: [] };
 
 			message = "";
 		} catch (error) {

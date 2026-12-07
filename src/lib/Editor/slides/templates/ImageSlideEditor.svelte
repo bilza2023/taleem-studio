@@ -1,0 +1,42 @@
+<script>
+	import ImagePicker from "../components/ImagePicker.svelte";
+	import { ContentType } from "$lib/taleem-player/enums";
+
+	export let slide;
+	export let runningTime;
+
+	$: imageItem = slide.data.find(item => item.name === ContentType.IMAGE);
+
+	function updateShowAt(event) {
+		imageItem.showAt = Number(event.target.value);
+		slide.data = [...slide.data];
+	}
+
+	function setShowAt() {
+		imageItem.showAt = runningTime;
+		slide.data = [...slide.data];
+	}
+
+	function useImage(slug) {
+		imageItem.content = slug;
+		slide.data = [...slide.data];
+	}
+</script>
+
+{#if imageItem}
+	<div class="field-editor">
+		<div class="toolbar">
+			<strong>Image</strong>
+			<div class="showat">
+				<span>Show</span>
+				<input type="number" step="0.1" min="0" value={imageItem.showAt ?? 0} on:input={updateShowAt}/>
+				<button type="button" on:click={setShowAt} title="Use Current Time">⏱</button>
+			</div>
+		</div>
+		<ImagePicker value={imageItem.content} onUse={useImage}/>
+	</div>
+{/if}
+
+<style>
+	.field-editor{margin-bottom:12px}.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.toolbar strong,.showat{color:var(--theme-text)}.showat{display:flex;align-items:center;gap:4px;font-size:12px}.showat input{width:76px;min-width:76px;padding:2px 4px;text-align:right;background:var(--theme-panel);border:1px solid var(--theme-border);border-radius:3px;color:var(--theme-text)}.showat button{padding:2px 6px;cursor:pointer;background:var(--theme-panel);border:1px solid var(--theme-border);border-radius:3px;color:var(--theme-text)}
+</style>

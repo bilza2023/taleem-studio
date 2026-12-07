@@ -1,3 +1,4 @@
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-player/specs/slideSchemas.js
 import { z } from "zod";
 import { SlideType, ContentType } from "../enums/index.js";
 import {
@@ -139,3 +140,4 @@ export const slideSchemas = [
 ];
 
 export const zodSlide = z.discriminatedUnion("type", slideSchemas);
+export const eqLineArraySchema = z.array(zodEqLineItem);
