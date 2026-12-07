@@ -1,29 +1,29 @@
-
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/utils/player-utils/resolveAssetPaths.js
 import { mapDeckAssets } from "./mapDeckAssets.js";
 
-export function resolveAssetPaths(deck, assetBase) {
-  if (!deck) return deck;
-  if (!assetBase || typeof assetBase !== "string") {
-    throw new TypeError("assetBase must be a non-empty string");
-  }
+export function resolveAssetPaths(deck, ASSET_BASE) {
+	if (!deck) return deck;
 
-  const base = assetBase.endsWith("/") ? assetBase : `${assetBase}/`;
+	const assetBase = ASSET_BASE.endsWith("/") ? ASSET_BASE : `${ASSET_BASE}/`;
 
-  function resolvePath(src) {
-    if (!src || typeof src !== "string") return src;
+	function resolvePath(src) {
+		if (!src || typeof src !== "string") return src;
 
-    // Already-resolved or embedded assets
-    if (/^(https?:|data:|blob:|\/\/)/i.test(src)) return src;
-    if (src.startsWith(base) || src.startsWith("/content/")) return src;
+		if (
+			src.startsWith("http://") ||
+			src.startsWith("https://") ||
+			src.startsWith("data:") ||
+			src.startsWith("blob:")
+		) return src;
 
-    // Legacy image path
-    if (src.startsWith("/images/")) {
-      return base + src.slice("/images/".length);
-    }
+		if (src.startsWith(assetBase) || src.startsWith("/content/")) return src;
 
-    // Other absolute or relative paths
-    return base + src.replace(/^\/+/, "");
-  }
+		if (src.startsWith("/images/")) return assetBase + src.slice("/images/".length);
 
-  return mapDeckAssets(deck, resolvePath);
+		if (src.startsWith("/")) return assetBase + src.slice(1);
+
+		return assetBase + src;
+	}
+
+	return mapDeckAssets(deck, resolvePath);
 }

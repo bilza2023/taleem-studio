@@ -1,7 +1,7 @@
 
 ///home/bilal-tariq/00--TALEEM/taleem.help/src/lib/editor/js/patchDeckV2.js
 
-import {DeckVersion,BackgroundDefaults} from "../../taleem-specs/enums";
+import {DeckVersion,BackgroundDefaults} from "../../delete/taleem-specs/enums";
 
 export function patchDeckV2(presentation) {
 

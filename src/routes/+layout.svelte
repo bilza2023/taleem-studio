@@ -1,8 +1,8 @@
 <script>
     import { page } from "$app/state";
     import Navbar from "$lib/components/Navbar.svelte";
-    import TaleemTheme from "$lib/taleem-themes/TaleemTheme.svelte";
-    import { blueTheme } from "$lib/taleem-themes/index.js";
+    import TaleemTheme from "$lib/taleem-player/themes/TaleemTheme.svelte";
+    import { blueTheme } from "$lib/taleem-player/themes/index.js";
 
     let { children } = $props();
 </script>

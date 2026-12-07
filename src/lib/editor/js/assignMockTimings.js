@@ -1,6 +1,6 @@
 // src/utils/assignMockTimings.js
 
-import { SlideType } from "$lib/taleem-specs/enums/SlideType.js";
+import { SlideType } from "$lib/delete/taleem-specs/enums/SlideType.js";
 
 const EQ_LINE_INTERVAL = 3; // seconds between each eq line's showAt
 

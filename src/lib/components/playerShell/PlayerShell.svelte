@@ -4,8 +4,7 @@
 	// Receives a ready deck and timer — knows nothing about where they came from.
 
 	import { onMount } from "svelte";
-	import TaleemUI from "$lib/taleemUI/TaleemUI.svelte";
-	import { getPlayerSize } from "$lib/utils/player-utils";
+	import { TaleemUI, getPlayerSize } from "$lib/taleem-player";
 
 	let { deck, timer } = $props();
 

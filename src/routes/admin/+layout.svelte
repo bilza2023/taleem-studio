@@ -6,8 +6,8 @@
 	import { send } from "$lib/send";
 	import Navbar from "$lib/adminComponents/Navbar.svelte";
 	import AdminSidebar from "$lib/adminComponents/AdminSidebar.svelte";
-	import TaleemTheme from "$lib/taleem-themes/TaleemTheme.svelte";
-	import { blueTheme } from "$lib/taleem-themes/index.js";
+	import TaleemTheme from "$lib/taleem-player/themes/TaleemTheme.svelte";
+	import { blueTheme } from "$lib/taleem-player/themes/index.js";
 
 	const SIGNIN_PATH = `${config.basePath}/admin/signin`;
 

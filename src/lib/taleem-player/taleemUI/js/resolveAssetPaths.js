@@ -5,7 +5,7 @@
 import {
 	ContentType,
 	EqSidePanelType
-} from "$lib/taleem-specs/enums";
+} from "$lib/delete/taleem-specs/enums";
 
 export function resolveAssetPaths(
 	deck,

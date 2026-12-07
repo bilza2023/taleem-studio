@@ -1,4 +1,4 @@
-import { SlideType } from "$lib/taleem-specs/enums";
+import { SlideType } from "$lib/delete/taleem-specs/enums";
 
 export const slideFactory = {
 

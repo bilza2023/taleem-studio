@@ -1,6 +1,6 @@
 // /src/lib/mcq/zodMcq.js
 import { z } from "zod";
-import { zodSlide } from "$lib/taleem-specs/schema/zodDeckV2";
+import { zodSlide } from "$lib/delete/taleem-specs/schema/zodDeckV2";
 
 /* ───────────── Enums ───────────── */
 

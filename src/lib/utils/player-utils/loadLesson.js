@@ -3,8 +3,10 @@
 
 import { Howl } from "howler";
 import { config } from "$lib/config.js";
-import { mapDeckAssets } from "./mapDeckAssets.js";
-import { resolveAssetPaths } from "./resolveAssetPaths.js";
+
+import { mapDeckAssets, resolveAssetPaths } from "$lib/taleem-player";
+
+
 import { getAudioFileName } from "./getAudioFileName.js";
 import { preloadAudio } from "./preloadAudio.js";
 import { preloadImages, revokeImageMap } from "./preloadImages.js";

@@ -2,8 +2,8 @@
 // /src/lib/editor/js/finalizeDeckV2.js
 
 import { patchDeckV2 } from "./patchDeckV2.js";
-import { validateDeckV2 } from "$lib/taleem-specs/validation/validateDeckV2.js";
-import { validateTimelineV2 } from "$lib/taleem-specs/validation/validateTimelineV2.js";
+import { validateDeckV2 } from "$lib/delete/taleem-specs/validation/validateDeckV2.js";
+import { validateTimelineV2 } from "$lib/delete/taleem-specs/validation/validateTimelineV2.js";
 
 export function finalizeDeckV2(presentation) {
 //  debugger;
