@@ -1,3 +1,4 @@
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-player/enums/LayoutType.js
 export const LayoutType = Object.freeze({
   COVER: "cover",
   CONTAIN: "contain",

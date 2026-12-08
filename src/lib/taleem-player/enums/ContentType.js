@@ -1,3 +1,4 @@
+
 export const ContentType = Object.freeze({
   TITLE: "title",
   TEXT: "text",
@@ -7,6 +8,7 @@ export const ContentType = Object.freeze({
   LEFT: "left",
   RIGHT: "right",
   IMAGE: "image",
+  ICON: "icon",
   CAPTION: "caption",
   QUOTE: "quote",
   AUTHOR: "author",

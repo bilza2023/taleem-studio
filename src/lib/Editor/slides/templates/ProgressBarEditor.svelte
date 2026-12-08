@@ -71,7 +71,12 @@
 </div>
 
 <style>
-  .editor { display: grid; gap: 12px; }
-  label { display: grid; gap: 5px; font-size: 13px; }
-  input { width: 100%; padding: 8px 10px; box-sizing: border-box; }
+.editor{display:flex;flex-direction:column;gap:10px}
+.editor label,.timing label{display:flex;flex-direction:column;gap:4px;color:var(--theme-text);font-size:13px}
+.editor input{width:100%;box-sizing:border-box;padding:7px;background:#0d192e;color:#e2e8f0;border:1px solid #2b4264;border-radius:4px}
+.editor input:focus{outline:none;border-color:#4776ad}
+.timing{display:flex;align-items:end;gap:10px}
+.timing label{flex:1}
+.timing button{padding:7px 10px;background:#0d192e;border:1px solid #2b4264;border-radius:4px;color:#e2e8f0;cursor:pointer}
+.timing button:hover{border-color:#4776ad}
 </style>

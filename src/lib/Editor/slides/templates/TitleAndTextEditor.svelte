@@ -71,7 +71,27 @@
   .item { display: grid; gap: 8px; padding: 12px; border: 1px solid #444; border-radius: 8px; }
   header { display: flex; justify-content: space-between; align-items: center; }
   label { font-size: 0.85rem; opacity: 0.8; }
-  textarea, input { width: 100%; box-sizing: border-box; padding: 8px; }
+ 
   button { padding: 6px 10px; cursor: pointer; }
   .actions { display: flex; gap: 8px; }
+
+  textarea, input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  background: #0d192e;
+  color: #e2e8f0;
+  border: 1px solid #2b4264;
+  border-radius: 4px;
+  font: inherit;
+}
+
+textarea:focus, input:focus {
+  outline: none;
+  border-color: #4776ad;
+}
+
+textarea::placeholder {
+  color: #718096;
+}
 </style>
