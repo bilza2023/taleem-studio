@@ -1,23 +1,19 @@
-<!-- src/lib/timings/TimingsList.svelte -->
-<!-- One flat column: a divider per slide, one row per timed item. Display only. -->
+
+// src/lib/timings/TimingsList.svelte
+
 <script>
 	import ItemPreview from "./ItemPreview.svelte";
 
-	// list:   from buildTapList(deck)
-	// cursor: highlighted row
-	// marks:  new times by row index (empty for now)
-	// onPick: (k) => void, row clicked
 	let { deck, list, cursor = 0, marks = [], onPick = () => {} } = $props();
 
 	let rows = [];
 
-	// Keep the highlighted row in view
 	$effect(() => {
 		rows[cursor]?.scrollIntoView({ block: "center", behavior: "smooth" });
 	});
 
 	function oldTime(t) {
-		const s = deck.deck[t.slide];
+		const s = deck.slides[t.slide];
 		return t.item === null ? s.start : s.data[t.item]?.showAt;
 	}
 
@@ -28,12 +24,11 @@
 	{#each list as t, k (k)}
 		{#if k === 0 || list[k - 1].slide !== t.slide}
 			<div class="divider">
-				<span>Slide {t.slide + 1} · {deck.deck[t.slide].type}</span>
-				<span class="start">start {fmt(marks[k] ?? deck.deck[t.slide].start)}</span>
+				<span>Slide {t.slide + 1} · {deck.slides[t.slide].type}</span>
+				<span class="start">start {fmt(marks[k] ?? deck.slides[t.slide].start)}</span>
 			</div>
 		{/if}
 
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<div
 			class="row"
 			class:on={k === cursor}
@@ -43,7 +38,7 @@
 			onclick={() => onPick(k)}
 		>
 			<span class="time" class:new={marks[k] !== undefined}>{fmt(marks[k] ?? oldTime(t))}</span>
-			<span class="content"><ItemPreview slide={deck.deck[t.slide]} index={t.item} /></span>
+			<span class="content"><ItemPreview slide={deck.slides[t.slide]} index={t.item} /></span>
 		</div>
 	{/each}
 </div>
@@ -53,7 +48,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		padding-bottom: 40vh; /* last rows can still scroll to the centre */
+		padding-bottom: 40vh;
 	}
 
 	.divider {
@@ -77,29 +72,18 @@
 		outline: none;
 	}
 
-	.row:hover {
-		background: #ffffff08;
-	}
-
-	.row.on {
-		background: #4f8cff22;
-		border-left-color: #4f8cff;
-	}
+	.row:hover { background: #ffffff08; }
+	.row.on { background: #4f8cff22; border-left-color: #4f8cff; }
 
 	.time {
 		flex: 0 0 4.5ch;
 		text-align: right;
 		font-family: ui-monospace, monospace;
 		font-size: 0.85rem;
-		color: #4b5563; /* old time: grey */
+		color: #4b5563;
 	}
 
-	.time.new {
-		color: #facc15; /* new mark: bright */
-	}
+	.time.new { color: #facc15; }
 
-	.content {
-		flex: 1;
-		min-width: 0;
-	}
+	.content { flex: 1; min-width: 0; }
 </style>

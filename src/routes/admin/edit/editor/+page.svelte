@@ -49,26 +49,29 @@
 		}
 	}
 
-	async function handleExport(presentation) {
-				const data = await send("adminLibrary", "update", {
-			slug: item.slug,
-			data: {
-				title: item.title,
-				description: item.description,
-				thumbnail: item.thumbnail,
-				body: JSON.stringify(presentation),
-				type: item.type,
-				status: item.status,
-				sortOrder: item.sortOrder,
-				allowCommunication: item.allowCommunication,
-				meta: item.meta
-			}
-		});
 
-		item = { ...item, body: JSON.stringify(presentation) };
+async function handleExport(presentation) {
+    const changes = {
+        title: item.title,
+        description: item.description,
+        thumbnail: item.thumbnail,
+        body: JSON.stringify(presentation),
+        status: item.status,
+        sortOrder: item.sortOrder,
+        allowCommunication: item.allowCommunication,
+        meta: item.meta
+    };
 
-		return data;
-	}
+    const result = await send("library", "update", {
+        slug: item.slug,
+        changes
+    });
+
+    item = { ...item, ...result };
+
+    return result;
+}
+
 
 	$effect(() => {
 		load();
@@ -90,13 +93,19 @@
 				class="back"
 				href={`${config.basePath}/admin/edit/content?course=${encodeURIComponent(item.courseSlug)}&group=${encodeURIComponent(item.groupSlug)}&slug=${encodeURIComponent(item.slug)}`}
 			>
-				Edit
+				🛠️
 			</a>
 			<a
 				class="back"
-			href={`${config.basePath}/admin/player?lesson=${encodeURIComponent(item.slug)}`}
+			href={`${config.basePath}/admin/timings?slug=${encodeURIComponent(item.slug)}`}
 			>
-				Play
+				⏱️
+			</a>
+			<a
+				class="back"
+			href={`${config.basePath}/player?lesson=${encodeURIComponent(item.slug)}`}
+			>
+				▶
 			</a>
 		</div>
 

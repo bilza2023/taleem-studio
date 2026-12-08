@@ -3,13 +3,14 @@
 	// src/lib/Editor/Editor.svelte
 	// Content only: add / edit / sort / delete slides, background and audio.
 	// No audio player or timing controls — those belong to their respective workflows.
-
-	import Nav from "./Nav.svelte";
-	import Slides from "./slides/Slides.svelte";
-	import Settings from "./Settings.svelte";
+	
+	import  Nav from "./Nav.svelte";
+	import  Slides from "./slides/Slides.svelte";
+	import  Settings from "./Settings.svelte";
 	import { slideFactory } from "./js/slideFactory.js";
 	import { normalizeDeck } from "./js/normalizeDeck.js";
 	import { validateDeck } from "$lib/taleem-player";
+	import { DeckVersion } from "$lib/taleem-player";
 
 	export let deck = { slides: [] };
 	export let onExport;
@@ -18,68 +19,72 @@
 	let currentSlideIndex;
 	let allCollapsed = false;
 
-	function toggleCollapseAll() {
-		allCollapsed = !allCollapsed;
-		collapsed = Object.fromEntries(
-			deck.slides.map((_, i) => [i, allCollapsed])
-		);
-	}
+function toggleCollapseAll() {
+	allCollapsed = !allCollapsed;
+	collapsed = Object.fromEntries(
+		deck.slides.map((_, i) => [i, allCollapsed])
+	);
+}
 
-	function addSlide(type) {
-		const fn = slideFactory[type];
-		if (!fn) return;
+function addSlide(type) {
+	const fn = slideFactory[type];
+	if (!fn) return;
 
-		const slides = deck.slides ?? [];
-		const insertAt = slides.length
-			? (currentSlideIndex ?? slides.length - 1) + 1
-			: 0;
+	const slides = deck.slides ?? [];
+	const insertAt = slides.length
+		? (currentSlideIndex ?? slides.length - 1) + 1
+		: 0;
 
-		const prev = slides[insertAt - 1];
+	const prev = slides[insertAt - 1];
 
-		// Placeholder times — the timings workflow sets real ones.
-		const newSlide = {
-			...fn(),
-			start: prev ? prev.end : 0,
-			end: prev ? prev.end : 0
-		};
+	// Placeholder times — the timings workflow sets real ones.
+	const newSlide = {
+		...fn(),
+		start: prev ? prev.end : 0,
+		end: prev ? prev.end : 0
+	};
 
-		const arr = [...slides];
-		arr.splice(insertAt, 0, newSlide);
-		deck.slides = arr;
+	const arr = [...slides];
+	arr.splice(insertAt, 0, newSlide);
+	deck.slides = arr;
 
-		const map = {};
-		arr.forEach((_, idx) => {
-			if (idx < insertAt) map[idx] = collapsed[idx] || false;
-			else if (idx === insertAt) map[idx] = false;
-			else map[idx] = collapsed[idx - 1] || false;
-		});
+	const map = {};
+	arr.forEach((_, idx) => {
+		if (idx < insertAt) map[idx] = collapsed[idx] || false;
+		else if (idx === insertAt) map[idx] = false;
+		else map[idx] = collapsed[idx - 1] || false;
+	});
 
-		collapsed = map;
-		currentSlideIndex = insertAt;
-	}
+	collapsed = map;
+	currentSlideIndex = insertAt;
+}
 
-	// Content/schema validation only. Timings are handled separately.
-	function preparePresentation() {
-		const presentation = normalizeDeck(deck);
-		const result = validateDeck(presentation);
+// Content/schema validation only. Timings are handled separately.
+function preparePresentation() {
+    const presentation = normalizeDeck({
+        ...deck,
+        version: deck?.version ?? DeckVersion.V3
+    });
 
-		if (!result.ok) {
-			console.error(result);
-			const error = result.errors?.[0];
+    const result = validateDeck(presentation);
 
-			alert(
-				"SCHEMA\n\n" +
-				(error?.path ? `${error.path}\n` : "") +
-				(error?.message ?? "Unknown error")
-			);
+    if (!result.success) {
+        console.error("Deck validation failed:", result.errors);
+        const error = result.errors?.[0];
 
-			return null;
-		}
+        alert(
+            "SCHEMA\n\n" +
+            (error?.path?.length ? `${error.path.join(".")}\n` : "") +
+            (error?.message ?? "Unknown validation error")
+        );
 
-		return presentation;
-	}
+        return null;
+    }
 
-	function handleDownload() {
+    return result.data;
+}
+
+function handleDownload() {
 		const presentation = preparePresentation();
 		if (!presentation) return;
 
@@ -96,20 +101,20 @@
 		a.click();
 
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
-	}
+}
 
-	async function handleSave() {
-		const presentation = preparePresentation();
-		if (!presentation) return;
+async function handleSave() {
+	const presentation = preparePresentation();
+	if (!presentation) return;
 
-		try {
-			await onExport(presentation);
-			alert("Presentation saved");
-		} catch (err) {
-			console.error(err);
-			alert(err.message);
-		}
+	try {
+		await onExport(presentation);
+		alert("Presentation saved");
+	} catch (err) {
+		console.error(err);
+		alert(err.message);
 	}
+}
 </script>
 
 <div class="editor">

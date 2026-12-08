@@ -11,19 +11,16 @@
 	const groups = [
 		// Text
 		[
-			{ type: SlideType.TitleAndSubtitle, icon: "🅣" },
-			{ type: SlideType.TitleAndPara, icon: "📄" },
+			{ type: SlideType.TitleAndText, icon: "🅣" },
 			{ type: SlideType.BulletList, icon: "☰" },
 			{ type: SlideType.TwoColumnText, icon: "⫷⫸" }
 		],
 		// Images
 		[
 			{ type: SlideType.ImageSlide, icon: "🖼️" },
-			{ type: SlideType.FillImage, icon: "⬛" },
-			{ type: SlideType.ImageWithTitle, icon: "🖼️🅣" },
-			{ type: SlideType.ImageWithCaption, icon: "🖼️💬" },
-			{ type: SlideType.ImageLeftBulletsRight, icon: "🖼️➡️" },
-			{ type: SlideType.ImageRightBulletsLeft, icon: "⬅️🖼️" }
+			{ type: SlideType.ImageWithText, icon: "🖼️💬" },
+			{ type: SlideType.ImageAndBullets, icon: "🖼️➡️" },
+			{ type: SlideType.ImageGrid, icon: "▦" }
 		],
 		// Math / Data
 		[
@@ -32,10 +29,14 @@
 			{ type: SlideType.BarChart, icon: "📊" },
 			{ type: SlideType.ProgressBar, icon: "📈" }
 		],
+		// Visual / Audio
+		[
+			{ type: SlideType.IconGrid, icon: "💡" },
+			{ type: SlideType.NarrationSlide, icon: "🎙️" }
+		],
 		// Special
 		[
-			{ type: SlideType.Quote, icon: "❝❞" },
-			{ type: SlideType.KeyIdeas, icon: "💡" }
+			{ type: SlideType.Quote, icon: "❝❞" }
 		]
 	];
 

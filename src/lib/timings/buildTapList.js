@@ -1,7 +1,8 @@
-// src/lib/timings/buildTapList.js
+
+ // src/lib/timings/buildTapList.js
 
 // An item can take a time if it is a plain object.
-// Table rows are arrays, so they are skipped.
+// Arrays (such as table rows) are skipped.
 export function isTimedItem(item) {
 	return item !== null && typeof item === "object" && !Array.isArray(item);
 }
@@ -11,7 +12,7 @@ export function isTimedItem(item) {
 export function buildTapList(deck) {
 	const list = [];
 
-	deck.deck.forEach((slide, s) => {
+	deck.slides.forEach((slide, s) => {
 		const data = Array.isArray(slide.data) ? slide.data : [];
 		const timed = [];
 

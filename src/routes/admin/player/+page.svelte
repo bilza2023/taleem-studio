@@ -22,7 +22,7 @@
 
 		(async () => {
 			try {
-				const item = await send("adminLibrary", "get", { slug: lessonSlug });
+				const item = await send("library", "get", { slug: lessonSlug });
 
 				loaded = await loadLesson(JSON.parse(item.body), {
 					strict: true,

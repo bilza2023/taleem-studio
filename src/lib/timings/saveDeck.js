@@ -1,24 +1,25 @@
+
 // src/lib/timings/saveDeck.js
-// deck → validated + saved (body only). Returns the saved deck, or throws with the reason.
-// audio is written exactly as it is in the deck — this never sets it.
 
 import { send } from "$lib/send";
-import { finalizeDeckV2 } from "$lib/editor/js/finalizeDeckV2.js";
+import { validateDeck } from "$lib/taleem-player";
+import { normalizeDeck } from "$lib/timings/normalizeDeck.js";
 
 export async function saveDeck(slug, deck) {
-	// Same gate as the Editor
-	const r = finalizeDeckV2(deck);
-	if (!r.ok) {
+	const presentation = normalizeDeck(deck);
+	const r = validateDeck(presentation);
+
+	if (!r.success) {
 		const err = r.errors?.[0];
 		throw new Error(
-			`${r.stage}: ${err?.path ? `${err.path} — ` : ""}${err?.message ?? "invalid deck"}`
+			`${err?.path?.length ? `${err.path.join(".")} — ` : ""}${err?.message ?? "Invalid deck"}`
 		);
 	}
 
-	await send("adminLibrary", "update", {
+	await send("library", "update", {
 		slug,
-		data: { body: JSON.stringify(r.presentation) }
+		changes: { body: JSON.stringify(r.data) }
 	});
 
-	return r.presentation;
+	return r.data;
 }

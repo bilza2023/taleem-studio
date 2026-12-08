@@ -1,4 +1,5 @@
-// src/lib/timings/mergeTimings.js
+
+ // src/lib/timings/mergeTimings.js
 
 import { buildTapList } from "./buildTapList.js";
 
@@ -28,7 +29,7 @@ export function mergeTimings(deck, taps, duration) {
 	}
 
 	const out = structuredClone(deck);
-	const slides = out.deck;
+	const slides = out.slides;
 
 	targets.forEach((t, k) => {
 		const slide = slides[t.slide];
