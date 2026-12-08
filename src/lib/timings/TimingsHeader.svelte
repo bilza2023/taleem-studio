@@ -6,7 +6,7 @@
 
 	const enc = encodeURIComponent;
 	const editorHref = $derived(`${config.basePath}/admin/edit/editor?course=${enc(item.courseSlug)}&group=${enc(item.groupSlug)}&slug=${enc(item.slug)}`);
-	const playHref = $derived(`${config.basePath}/admin/player?lesson=${enc(item.slug)}`);
+	const playHref = $derived(`${config.basePath}/player?lesson=${enc(item.slug)}`);
 	const click = (fn) => (e) => { e.currentTarget.blur(); fn?.(); };
 </script>
 

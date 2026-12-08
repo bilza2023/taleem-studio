@@ -2,7 +2,7 @@ export const BackgroundDefaults = Object.freeze({
 
 	backgroundColor: "#05070c",
 
-	backgroundImage: null,
+	backgroundImage: "banner.webp",
 
 	backgroundImageOpacity: 0.4
 

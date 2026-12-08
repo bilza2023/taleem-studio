@@ -6,7 +6,7 @@ import { goto } from "$app/navigation";
 import { send } from "$lib/send";
 import { config } from "$lib/config.js";
 import Tags from "$lib/components/Tags.svelte";
-import ImagePicker from "$lib/editor/slides/components/ImagePicker.svelte";
+import ImagePicker from "$lib/components/ImagePicker.svelte";
 import tagsList from "$lib/utils/tags-list.json";
 
 	let deleting = $state(false);

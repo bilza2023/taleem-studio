@@ -4,7 +4,11 @@
     import { send } from "$lib/send/index.js";
     import ImagePicker from "./slides/components/ImagePicker.svelte";
 
-    export let background;
+    export let background = {
+    backgroundColor: "#000000",
+    backgroundImage: null,
+    backgroundImageOpacity: 1
+};
     export let audio = "";
     export let onUse = () => {};
 
