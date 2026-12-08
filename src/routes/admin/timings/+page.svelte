@@ -1,12 +1,11 @@
+
 <!-- src/routes/admin/timings/+page.svelte -->
-<!-- Coordinates: state, keys, recording/sync clock, merge. Everything else is in $lib/timings. -->
-<!-- Audio rule: deck.audio is the truth. This page only ever writes <slug>.opus (the deck's own audio). -->
-<!-- src/routes/admin/timings/+page.svelte -->
-<!-- Coordinates: state, keys, recording/sync clock, merge, check. Everything else is in $lib/timings. -->
-<!-- Audio rule: deck.audio is the truth. This page only ever writes <slug>.opus (the deck's own audio). -->
+<!-- Coordinates timing state, audio recording/sync, marking, checking and publishing. -->
+
 <script>
 	import { onMount, onDestroy } from "svelte";
 	import { page } from "$app/state";
+	import { config } from "$lib/config.js";
 	import { buildTapList } from "$lib/timings/buildTapList.js";
 	import { mergeTimings } from "$lib/timings/mergeTimings.js";
 	import { createRecorder } from "$lib/timings/recorder.js";
@@ -21,14 +20,18 @@
 
 	const AUDIO_BASE = "/content/audio/";
 	const slug = page.url.searchParams.get("slug");
+	const ownAudio = `${slug}.opus`;
 
 	/* ───────────── Load ───────────── */
 
 	let item = $state.raw(null);
-	let original = $state.raw(null); // last loaded / saved deck — merges start from this
-	let deck = $state.raw(null); // what the list shows: original, or merged after Stop
-	let merged = $state.raw(null); // deck with new timings (after a good Stop), else null
+	let original = $state.raw(null);
+	let deck = $state.raw(null);
+	let merged = $state.raw(null);
 	let message = $state("Loading...");
+
+	let mode = $state("record"); // record | sync
+	let activeAudio = $state(null);
 
 	onMount(async () => {
 		try {
@@ -36,7 +39,18 @@
 			item = loaded.item;
 			original = loaded.deck;
 			deck = loaded.deck;
-			mode = loaded.deck.audio ? "sync" : "record";
+
+			// Resolve deck-specific audio before shared deck.audio.
+			const token = localStorage.getItem("taleem-admin-token");
+			const res = await fetch(
+				`${config.basePath}/admin/timings/publish?slug=${encodeURIComponent(slug)}`,
+				{ headers: token ? { Authorization: `Bearer ${token}` } : {} }
+			);
+			const audioStatus = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(audioStatus.error ?? `Audio check failed (${res.status})`);
+
+			activeAudio = audioStatus.exists ? ownAudio : loaded.deck.audio ?? null;
+			mode = activeAudio ? "sync" : "record";
 			message = "";
 		} catch (error) {
 			console.error(error);
@@ -44,19 +58,19 @@
 		}
 	});
 
-	// One row per timed item
+	// One row per timed item.
 	const list = $derived(deck ? buildTapList(deck) : []);
 	const last = $derived(list.length - 1);
 
-	// The time of each row in the deck being shown (used by Check)
+	// Absolute timestamps for the deck currently displayed.
 	const times = $derived(
 		list.map((t) => {
-			const s = deck.deck[t.slide];
+			const s = deck.slides[t.slide];
 			return t.item === null ? s.start : s.data[t.item]?.showAt;
 		})
 	);
 
-	/* ───────────── Layout: page scroll; bars pinned under the admin header ───────────── */
+	/* ───────────── Layout ───────────── */
 
 	let stickyTop = $state(0);
 
@@ -67,34 +81,20 @@
 		stickyTop = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
 	});
 
-	/* ───────────── Mode & audio ───────────── */
-
-	let mode = $state("record"); // record | sync — set on load: sync when the deck has audio
-
-	const ownAudio = `${slug}.opus`; // the only audio file this page ever writes
-	const deckAudio = $derived(original?.audio ?? null);
-	const hasOwn = $derived(deckAudio === ownAudio); // false = no audio, or a shared file
-	const canStart = $derived(mode === "record" || !!deckAudio);
-
-	function setMode(m) {
-		if (status !== "idle" || checking) return;
-		mode = m;
-		note = "";
-	}
-
 	/* ───────────── Clock state ───────────── */
 
-	let clock = null; // recorder (record) or audio clock (sync)
-
+	let clock = null;
 	let cursor = $state(0);
 	let status = $state("idle"); // idle | starting | recording | paused | stopped
-	let marks = $state([]); // marks[k] = time of row k; cursor + 1 long while running
+	let marks = $state([]);
 	let elapsed = $state(0);
 	let note = $state("");
 	let canDownload = $state(false);
 	let saveStatus = $state(null); // null | saving | saved | error
 	let blob = $state.raw(null);
-	let audioSaved = false; // recorded audio downloaded or published
+
+	let audioSaved = false;
+	let audioPublished = false;
 	let raf = 0;
 
 	const lastMark = $derived(marks.length ? marks[marks.length - 1] : null);
@@ -121,7 +121,7 @@
 			if (mode === "record") {
 				clock = createRecorder();
 			} else {
-				clock = createAudioClock(AUDIO_BASE + original.audio);
+				clock = createAudioClock(AUDIO_BASE + activeAudio);
 				clock.onEnded(() => {
 					if (status === "recording") stop();
 				});
@@ -130,14 +130,13 @@
 		} catch (err) {
 			dropClock();
 			status = "idle";
-			note =
-				mode === "record"
-					? `Microphone not available: ${err?.message ?? err}`
-					: `${err?.message ?? err}`;
+			note = mode === "record"
+				? `Microphone not available: ${err?.message ?? err}`
+				: `${err?.message ?? err}`;
 			return;
 		}
 
-		// Start = row 1 at 0.0
+		// First row always starts at 0.
 		deck = original;
 		merged = null;
 		saveStatus = null;
@@ -146,6 +145,7 @@
 		canDownload = false;
 		blob = null;
 		audioSaved = false;
+		audioPublished = false;
 		status = "recording";
 		tick();
 	}
@@ -163,10 +163,10 @@
 		tick();
 	}
 
-	// Stop = stop. Nothing is downloaded or saved here.
+	// Stop recording or synchronization. Nothing is saved here.
 	async function stop() {
 		cancelAnimationFrame(raf);
-		status = "stopped"; // first: no marks while the clock finishes
+		status = "stopped";
 
 		const out = await clock.stop();
 		if (!out) return;
@@ -178,8 +178,8 @@
 			canDownload = true;
 		}
 
-		// Add timings to the deck (in memory — Save / Publish writes it)
 		const res = mergeTimings(original, $state.snapshot(marks).slice(1), out.duration);
+
 		if (res.ok) {
 			merged = res.deck;
 			deck = res.deck;
@@ -199,6 +199,7 @@
 		elapsed = 0;
 		blob = null;
 		audioSaved = false;
+		audioPublished = false;
 		canDownload = false;
 		merged = null;
 		saveStatus = null;
@@ -207,15 +208,14 @@
 		cursor = 0;
 	}
 
-	/* ───────────── Check: play the audio, the highlight follows the timings ───────────── */
+	/* ───────────── Check playback ───────────── */
 
 	let checking = $state(false);
 	let checkClock = null;
 	let checkRaf = 0;
 
-	// A fresh recording (not on the server yet) is checked from memory; otherwise the deck's audio
 	const checkSrc = $derived(
-		mode === "record" && blob ? blob : deckAudio ? AUDIO_BASE + deckAudio : null
+		mode === "record" && blob ? blob : activeAudio ? AUDIO_BASE + activeAudio : null
 	);
 	const canCheck = $derived(!!checkSrc && (status === "idle" || status === "stopped"));
 
@@ -224,7 +224,6 @@
 		const t = checkClock.now();
 		elapsed = t;
 
-		// the last row whose time has been reached
 		let k = 0;
 		for (let i = 0; i < times.length; i++) {
 			if (typeof times[i] === "number" && times[i] <= t) k = i;
@@ -237,7 +236,7 @@
 	async function startCheck() {
 		if (checking || !canCheck) return;
 
-		const from = times[cursor] ?? 0; // start at the highlighted row
+		const from = times[cursor] ?? 0;
 		checkClock = createAudioClock(checkSrc);
 		checkClock.onEnded(stopCheck);
 
@@ -268,7 +267,7 @@
 		checkClock?.seek(times[k] ?? 0);
 	}
 
-	/* ───────────── Output (only on button click) ───────────── */
+	/* ───────────── Output ───────────── */
 
 	function downloadAudio() {
 		if (!blob) return;
@@ -277,80 +276,63 @@
 	}
 
 	function downloadDeck() {
-		if (merged) downloadFile(JSON.stringify(merged, null, 2), `${slug}.json`, "application/json");
+		if (merged) {
+			downloadFile(JSON.stringify(merged, null, 2), `${slug}.json`, "application/json");
+		}
 	}
 
-	// Timings only. Returns true when saved.
-	async function save() {
-		if (!merged) return false;
+	// One completion action for both workflows.
+	async function saveAndPublish() {
+		if (!merged || busy || status !== "stopped") return;
 
 		stopCheck();
 		saveStatus = "saving";
-		note = "Saving…";
 
-		let saved;
+		// New recording: publish first. The server rejects existing files.
+		// Remember success so a failed deck save can be retried safely.
+		if (mode === "record" && blob && !audioPublished) {
+			note = "Publishing audio…";
+
+			try {
+				const out = await publishAudio(slug, blob);
+				audioPublished = true;
+				audioSaved = true;
+				activeAudio = out.audio;
+				mode = "sync";
+			} catch (err) {
+				console.error(err);
+				saveStatus = "error";
+				note = `Audio not published — ${err?.message ?? err}`;
+				return;
+			}
+		}
+
+		note = "Saving deck and timings…";
+
 		try {
-			saved = await saveDeck(slug, merged);
+			const saved = await saveDeck(slug, merged);
+
+			original = saved;
+			deck = saved;
+			merged = null;
+			marks = [];
+			cursor = 0;
+			dropClock();
+			status = "idle";
+			saveStatus = "saved";
+			note = "Saved and published ✓";
 		} catch (err) {
 			console.error(err);
 			saveStatus = "error";
-			note = `Not saved — ${err?.message ?? err}`;
-			return false;
-		}
-
-		// Reload: the saved deck becomes the new original (grey times = saved times)
-		original = saved;
-		deck = saved;
-		merged = null;
-		marks = [];
-		cursor = 0;
-		dropClock();
-		status = "idle";
-		saveStatus = "saved";
-		note = `Saved ✓${blob && !audioSaved ? " · audio not downloaded yet (⬇ Audio)" : ""}`;
-		return true;
-	}
-
-	// Audio to server first; only then save the deck with audio = <slug>.opus
-	async function publish() {
-		if (!merged || !blob) return;
-
-		// Replacing the deck's own audio is deliberate (the server archives the old file first)
-		if (
-			hasOwn &&
-			!confirm(`Replace this deck's audio (${ownAudio})?\nThe old file is copied to the archive first.`)
-		) {
-			return;
-		}
-
-		stopCheck();
-		saveStatus = "saving";
-		note = "Publishing audio…";
-
-		let out;
-		try {
-			out = await publishAudio(slug, blob);
-		} catch (err) {
-			console.error(err);
-			saveStatus = "error";
-			note = `Audio not published — ${err?.message ?? err}`;
-			return;
-		}
-
-		audioSaved = true;
-		merged = { ...merged, audio: out.audio };
-
-		if (await save()) {
-			mode = "sync"; // the deck has its own audio now: the next job is fixing timings
-			note = `Published ✓ — ${out.audio} (${out.sizeMb} MB${out.created ? ", new Audio row" : ""}${out.replaced ? ", old audio archived" : ""}) · deck saved`;
-		} else {
-			note = `Audio published (${out.audio}), but the deck was not saved — ${note}`;
+			note = audioPublished
+				? `Audio published, but deck not saved — ${err?.message ?? err}. Press Save and Publish to retry.`
+				: `Not saved — ${err?.message ?? err}`;
 		}
 	}
 
 	/* ───────────── Marking ───────────── */
 
-	// Sync mode only: move the audio back to the current row's mark
+	// Sync mode only: move audio back to the current row's mark.
 	function rewind() {
 		if (mode === "sync") {
 			clock?.seek(marks[cursor] ?? 0);
@@ -360,7 +342,7 @@
 
 	function mark() {
 		if (cursor >= last) {
-			stop(); // last row already marked → the next press ends the recording
+			stop();
 			return;
 		}
 		marks = [...marks, Math.round(clock.now() * 1000) / 1000];
@@ -368,13 +350,12 @@
 	}
 
 	function undo() {
-		if (cursor <= 0) return; // row 1 stays at 0
+		if (cursor <= 0) return;
 		marks = marks.slice(0, cursor);
 		cursor -= 1;
 		rewind();
 	}
 
-	// Click a marked row k: unmark k and everything after, continue from there
 	function goBack(k) {
 		if (k < 1 || k > cursor) return;
 		marks = marks.slice(0, k);
@@ -395,7 +376,7 @@
 		if (status === "idle" || status === "stopped") cursor = k;
 	}
 
-	/* ───────────── Keys ───────────── */
+	/* ───────────── Keyboard ───────────── */
 
 	function onKey(e) {
 		const tag = e.target?.tagName;
@@ -406,7 +387,6 @@
 		const up = e.key === "ArrowUp";
 		const enter = e.key === "Enter";
 
-		// Check: ↑ ↓ jump the audio to the previous / next row
 		if (checking) {
 			if (!down && !up) return;
 			e.preventDefault();
@@ -429,13 +409,12 @@
 			return;
 		}
 
-		// idle / stopped: browse
 		if (!down && !up) return;
 		e.preventDefault();
 		cursor = down ? Math.min(cursor + 1, last) : Math.max(cursor - 1, 0);
 	}
 
-	// Ask before leaving: running, unsaved timings, or audio not downloaded / published
+	// Warn before leaving with unfinished work.
 	function onBeforeUnload(e) {
 		if (status === "recording" || status === "paused" || merged || (blob && !audioSaved)) {
 			e.preventDefault();
@@ -455,25 +434,20 @@
 	{#if message}
 		<p class="message">{message}</p>
 	{:else}
-		<!-- Pinned: identity bar + record bar -->
 		<div class="head" style={`top:${stickyTop}px`}>
 			<TimingsHeader
 				{item}
 				canDeck={!!merged}
-				canSave={!!merged && !busy}
-				canPublish={!!merged && !!blob && !busy}
+				canSave={!!merged && !busy && status === "stopped"}
 				onDownloadDeck={downloadDeck}
-				onSave={save}
-				onPublish={publish}
+				onSaveAndPublish={saveAndPublish}
 			/>
 
 			<div class="body">
 				<RecordBar
 					{mode}
 					{status}
-					{deckAudio}
-					{hasOwn}
-					{canStart}
+					deckAudio={activeAudio}
 					{canCheck}
 					{checking}
 					{elapsed}
@@ -483,7 +457,6 @@
 					{note}
 					{canDownload}
 					{saveStatus}
-					onMode={setMode}
 					onStart={start}
 					onPause={pause}
 					onResume={resume}
@@ -496,7 +469,6 @@
 			</div>
 		</div>
 
-		<!-- Scrolls with the page -->
 		<div class="body">
 			<TimingsList {deck} {list} {cursor} {marks} {onPick} />
 		</div>
@@ -513,7 +485,7 @@
 	.head {
 		position: sticky;
 		z-index: 40;
-		background: #0f1a33; /* opaque, so the list scrolls underneath it */
+		background: #0f1a33;
 		padding-bottom: 2px;
 	}
 

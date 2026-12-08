@@ -1,8 +1,11 @@
+
 <script>
   import { ContentType } from "$lib/taleem-player/enums";
-
+  import EditableField from "../components/EditableField.svelte";
+  
   export let slide;
   export let onChange = () => {};
+  export let runningTime = 0;
 
   const C = ContentType;
 
@@ -40,20 +43,15 @@
         <button type="button" on:click={() => removeItem(name)}>Remove</button>
       </header>
 
-      <textarea
-        rows={name === C.TITLE ? 2 : 5}
-        placeholder={name === C.TITLE ? "Enter slide title" : "Enter slide text"}
-        value={item.content}
-        on:input={e => updateItem(name, { content: e.currentTarget.value })}
-      ></textarea>
-
-      <label>Show at (seconds)</label>
-      <input
-        type="number"
-        min="0"
-        value={item.showAt}
-        on:input={e => updateItem(name, { showAt: Number(e.currentTarget.value) })}
+      <EditableField
+        label={name === C.TITLE ? "Title" : "Text"}
+        object={item}
+        property="content"
+        multiline={name === C.TEXT}
+        {runningTime}
       />
+
+      <div class="timing">Show at {Number(item.showAt ?? 0).toFixed(1)}s</div>
     </section>
   {/each}
 
@@ -70,28 +68,7 @@
   .editor { display: grid; gap: 12px; }
   .item { display: grid; gap: 8px; padding: 12px; border: 1px solid #444; border-radius: 8px; }
   header { display: flex; justify-content: space-between; align-items: center; }
-  label { font-size: 0.85rem; opacity: 0.8; }
- 
   button { padding: 6px 10px; cursor: pointer; }
   .actions { display: flex; gap: 8px; }
-
-  textarea, input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px;
-  background: #0d192e;
-  color: #e2e8f0;
-  border: 1px solid #2b4264;
-  border-radius: 4px;
-  font: inherit;
-}
-
-textarea:focus, input:focus {
-  outline: none;
-  border-color: #4776ad;
-}
-
-textarea::placeholder {
-  color: #718096;
-}
+  .timing { font-size: 0.85rem; opacity: 0.65; }
 </style>

@@ -1,7 +1,3 @@
-// src/routes/admin/timings/publish/+server.js
-// POST (multipart): slug + audio (webm)  →  content/audio/<slug>.opus + Audio row (if missing)
-// If <slug>.opus already exists, a copy goes to the archive before it is replaced.
-// Teacher of the lesson's course (super passes). Does NOT touch the deck — the page saves the deck after this succeeds.
 
 import { json } from "@sveltejs/kit";
 import { writeFileSync, existsSync, unlinkSync } from "fs";
@@ -10,12 +6,29 @@ import { tmpdir } from "os";
 import { db } from "$lib/server/db.js";
 import { from } from "$lib/server/access.js";
 import { guard, errorResponse } from "$lib/server/http.js";
-import { AUDIO_DIR, encodeOpus, archiveRaw, archiveCopy, fileSizeMb } from "$lib/server/files/audioFiles.js";
+import { AUDIO_DIR, encodeOpus, archiveRaw, fileSizeMb } from "$lib/server/files/audioFiles.js";
 
 const SLUG_RX = /^[a-zA-Z0-9._-]+$/;
 
+async function authorize(request, slug) {
+	if (!SLUG_RX.test(slug)) throw new Error("Invalid slug");
+	await guard(request, { access: "teacher", course: from.library }, { slug });
+	const lesson = await db.library.findUnique({ where: { slug }, select: { type: true } });
+	if (!lesson) throw new Error(`No lesson "${slug}"`);
+	if (lesson.type !== "PLAYER") throw new Error(`"${slug}" is not a Player`);
+}
+
+export async function GET({ request, url }) {
+	const slug = url.searchParams.get("slug") ?? "";
+	try {
+		await authorize(request, slug);
+		return json({ exists: existsSync(join(AUDIO_DIR, `${slug}.opus`)), audio: `${slug}.opus` });
+	} catch (err) {
+		return errorResponse(err);
+	}
+}
+
 export async function POST({ request }) {
-	// 1. Input (needed first: access depends on the lesson's course)
 	let form;
 	try {
 		form = await request.formData();
@@ -26,11 +39,8 @@ export async function POST({ request }) {
 	const slug = String(form.get("slug") ?? "");
 	const file = form.get("audio");
 
-	if (!SLUG_RX.test(slug)) return json({ error: "Invalid slug" }, { status: 400 });
-
-	// 2. Access: teacher of this lesson's course (401 / 403 / 404 if no such lesson)
 	try {
-		await guard(request, { access: "teacher", course: from.library }, { slug });
+		await authorize(request, slug);
 	} catch (err) {
 		return errorResponse(err);
 	}
@@ -39,33 +49,33 @@ export async function POST({ request }) {
 		return json({ error: "No audio file received" }, { status: 400 });
 	}
 
-	// 3. Must be a PLAYER lesson
-		const lesson = await db.library.findUnique({ where: { slug }, select: { type: true } });
-	if (!lesson) return json({ error: `No lesson "${slug}"` }, { status: 404 });
-	if (lesson.type !== "PLAYER") return json({ error: `"${slug}" is not a Player` }, { status: 400 });
-
-	// 4. Process
 	const name = `${slug}.opus`;
 	const out = join(AUDIO_DIR, name);
-	const tmp = join(tmpdir(), `${slug}-${Date.now()}.webm`);
 
+	// This page must never replace existing deck audio.
+	if (existsSync(out)) {
+		return json({ error: `${name} already exists. Manage existing audio in the Audio Manager.` }, { status: 409 });
+	}
+
+	const tmp = join(tmpdir(), `${slug}-${Date.now()}.webm`);
 	try {
 		writeFileSync(tmp, Buffer.from(await file.arrayBuffer()));
 
-		const replaced = existsSync(out);
-		if (replaced) archiveCopy(out, slug); // old version kept before it is replaced
+		// Recheck immediately before encoding.
+		if (existsSync(out)) {
+			return json({ error: `${name} already exists.` }, { status: 409 });
+		}
 
-		encodeOpus(tmp, out); // content/audio/<slug>.opus
-		archiveRaw(tmp, slug); // raw .webm kept in the archive folder
+		encodeOpus(tmp, out);
+		archiveRaw(tmp, slug);
 
-		// 5. Audio row only if missing
 		const existing = await db.audio.findUnique({ where: { slug: name } });
 		if (!existing) await db.audio.create({ data: { slug: name, title: name } });
 
-		return json({ ok: true, audio: name, sizeMb: fileSizeMb(out), created: !existing, replaced });
+		return json({ ok: true, audio: name, sizeMb: fileSizeMb(out), created: !existing });
 	} catch (err) {
 		console.error(err);
-		return json({ error: err.message }, { status: 500 }); // admin-only route: ffmpeg's message is useful
+		return json({ error: err.message }, { status: 500 });
 	} finally {
 		if (existsSync(tmp)) unlinkSync(tmp);
 	}

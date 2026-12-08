@@ -40,19 +40,20 @@ function getFormat(fileName) {
 }
 
 export async function loadLesson(rawDeck, {
-	imageBase = DEFAULT_IMAGE_BASE,
-	audioBase = DEFAULT_AUDIO_BASE,
-	strict = false,
-	signal,
-	onProgress
+    slug,
+    imageBase = DEFAULT_IMAGE_BASE,
+    audioBase = DEFAULT_AUDIO_BASE,
+    strict = false,
+    signal,
+    onProgress
 } = {}) {
 
 	// never mutate the caller's deck
 	const deck = structuredClone(rawDeck);
  
 	resolveAssetPaths(deck, imageBase);
-
-	const audioFileName = getAudioFileName(deck);
+const audioFileName = await getAudioFileName(deck, slug, audioBase);
+	// const audioFileName = getAudioFileName(deck);
 	const audioUrl = audioFileName ? audioBase + audioFileName : null;
 	const imageUrls = collectImageUrls(deck);
 

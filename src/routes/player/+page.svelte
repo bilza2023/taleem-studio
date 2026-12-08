@@ -4,7 +4,7 @@
 	import { page } from "$app/stores";
 	import { get } from "svelte/store";
 	import { send } from "$lib/send";
-	import { loadLesson } from "$lib/utils/player-utils";
+	import { loadLesson } from "$lib/utils/player-utils/loadLesson.js";
 	import PlayerShell from "$lib/components/playerShell/PlayerShell.svelte";
 	import LoadingScreen from "$lib/components/playerShell/LoadingScreen.svelte";
 	import Rating from "$lib/components/Rating.svelte";
@@ -32,11 +32,12 @@
 			try {
 				const item = await send("library", "get", { slug: lessonSlug });
 				
-				loaded = await loadLesson(JSON.parse(item.body), {
-					strict: false,
-					signal: controller.signal,
-					onProgress: (p) => (progress = p)
-				});
+loaded = await loadLesson(JSON.parse(item.body), {
+    slug: lessonSlug,
+    strict: false,
+    signal: controller.signal,
+    onProgress: (p) => (progress = p)
+});
 ////////////////////////////////////////////////
 				// console.log("loaded" ,loaded);
 

@@ -1,3 +1,4 @@
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-player/specs/deckSchema.js
 import { z } from "zod";
 import {
   DeckVersion,
@@ -15,7 +16,7 @@ export const zodDeck = z.object({
   version: z.literal(DeckVersion.V3),
   name: z.string(),
   theme: z.enum(Object.values(TaleemPlayerThemes)),
-  audio: z.string().optional(),
+ audio: z.string().nullable().optional(),
   background: zodBackground.optional(),
   slides: z.array(zodSlide).min(1)
 });
