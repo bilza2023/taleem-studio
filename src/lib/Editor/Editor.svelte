@@ -127,11 +127,13 @@ async function handleSave() {
 
 	<!-- Background + audio file name -->
 	<div class="settings-bar">
-		<Settings
-			bind:background={deck.background}
-			audio={deck.audio}
-			onUse={(filename) => (deck.audio = filename)}
-		/>
+<Settings
+    bind:background={deck.background}
+    audio={deck.audio}
+    onUse={(filename) => (deck.audio = filename)}
+    theme={deck.theme}
+    onThemeChange={(value) => (deck.theme = value)}
+/>
 	</div>
 
 	<Slides {deck} bind:collapsed bind:currentSlideIndex />

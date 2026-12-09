@@ -1,4 +1,5 @@
 <script>
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/taleem-player/themes/TaleemTheme.svelte
     import { defaultTheme } from "./index.js";
 
     export let theme = defaultTheme;

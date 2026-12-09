@@ -1,6 +1,6 @@
 
 <script>
-    // /src/lib/taleem-slides/templates/TitleAndText.svelte
+    // src/lib/taleem-slides/templates/TitleAndText.svelte
     import { getBaseFont } from "../utils/layout.js";
 
     export let slide;
@@ -10,7 +10,10 @@
 
     $: title = slide.data.find(x => x.name === "title");
     $: subtitle = slide.data.find(x => x.name === "subtitle");
-    $: para = slide.data.find(x => x.name === "para");
+
+    // Support the editor's current "text" name and legacy "para".
+    $: bodyText = slide.data.find(x => x.name === "text" || x.name === "para");
+
     $: baseFont = getBaseFont(width, height);
     $: variant = subtitle ? "subtitle" : "para";
 </script>
@@ -43,9 +46,9 @@
                 </div>
             {/if}
 
-            {#if para}
-                <div class="paraBox" class:visible={currentTime >= para.showAt}>
-                    <p>{para.content}</p>
+            {#if bodyText && currentTime >= bodyText.showAt}
+                <div class="paraBox visible">
+                    <p>{bodyText.content}</p>
                 </div>
             {/if}
         </div>
@@ -98,7 +101,7 @@
     color:var(--player-secondary);
 }
 
-/* Title + Paragraph */
+/* Title + Text */
 
 .para-layout {
     padding:var(--base-font);
