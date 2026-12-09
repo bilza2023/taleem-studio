@@ -15,9 +15,11 @@
 	export let deck = { slides: [] };
 	export let onExport;
 
-	let collapsed = {};
-	let currentSlideIndex;
-	let allCollapsed = false;
+let collapsed = Object.fromEntries(
+    (deck.slides ?? []).map((_, i) => [i, true])
+);
+let currentSlideIndex;
+let allCollapsed = true;
 
 function toggleCollapseAll() {
 	allCollapsed = !allCollapsed;
@@ -102,18 +104,27 @@ function handleDownload() {
 
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+let toast = "";
+let toastType = "success";
+let toastTimer;
 
+function showToast(message, type = "success") {
+    toast = message;
+    toastType = type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast = "", 3000);
+}
 async function handleSave() {
-	const presentation = preparePresentation();
-	if (!presentation) return;
+    const presentation = preparePresentation();
+    if (!presentation) return;
 
-	try {
-		await onExport(presentation);
-		alert("Presentation saved");
-	} catch (err) {
-		console.error(err);
-		alert(err.message);
-	}
+    try {
+        await onExport(presentation);
+        showToast("Presentation saved");
+    } catch (err) {
+        console.error(err);
+        showToast(err.message || "Save failed", "error");
+    }
 }
 </script>
 
@@ -137,9 +148,36 @@ async function handleSave() {
 	</div>
 
 	<Slides {deck} bind:collapsed bind:currentSlideIndex />
+
+{#if toast}
+    <div class:success={toastType === "success"} class:error={toastType === "error"} class="toast">
+        {toast}
+    </div>
+{/if}
+
 </div>
 
 <style>
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    box-shadow: 0 5px 20px #0006;
+    animation: toast-in .2s ease-out;
+}
+.toast.success { background: #166534; }
+.toast.error { background: #991b1b; }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 	.editor {
 		--editor-danger: #ef4444;
 		--editor-surface: color-mix(in srgb, var(--theme-panel) 85%, white);
