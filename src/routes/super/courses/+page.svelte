@@ -40,7 +40,9 @@
   function deleteChapters(slug) {
     goto(`/super/create/delete-group?course=${encodeURIComponent(slug)}`);
   }
-
+function openCourse(slug) {
+  goto(`/super/course?course=${encodeURIComponent(slug)}`);
+}
   onMount(loadCourses);
 </script>
 
@@ -105,6 +107,10 @@
           </div>
 
           <div class="card-actions">
+          <button class="action manage" onclick={() => openCourse(course.slug)}>
+          <span class="action-icon">⚙</span>
+          <span>Manage Course</span>
+        </button>
             <button class="action add" onclick={() => addChapter(course.slug)}>
               <span class="action-icon">＋</span>
               <span>Add Chapter</span>
@@ -127,6 +133,16 @@
 </div>
 
 <style>
+.action.manage {
+  grid-column: 1 / -1;
+  background: #30303b;
+  border-color: #56536c;
+  color: #d0cbea;
+}
+.action.manage:hover {
+  background: #403d50;
+  border-color: #77718f;
+}
   .courses-page { min-height:100%; padding:28px; color:#eee5e6; background:#211d1e; }
   .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
   .eyebrow { color:#d17b84; font-size:10px; font-weight:800; letter-spacing:1.5px; }

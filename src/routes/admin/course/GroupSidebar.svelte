@@ -1,4 +1,5 @@
 <script>
+///home/bilal-tariq/00--TALEEM/taleem/src/routes/admin/course/GroupSidebar.svelte
 	let { groups = [], counts = {}, total = 0, value = "", onSelect } = $props();
 </script>
 

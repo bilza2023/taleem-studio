@@ -18,13 +18,14 @@
         { label: "Courses", href: "/super/courses", icon: "▤" },
         { label: "Create Course", href: "/super/create/course", icon: "🐞" },
         { label: "Administrators", href: "/super/admins", icon: "♙" }
+      
       ]
     },
     {
       title: "Assets",
       items: [
-        { label: "Asset Library", href: "/super/assets", icon: "▣" },
-        { label: "Asset Audit", href: "/super/assets/audit", icon: "⌕" }
+        { label: "Asset", href: "/super/assets", icon: "▣" },
+        { label: "Svgs", href: "/super/svgs", icon: "⌕" }
       ]
     },
     {
