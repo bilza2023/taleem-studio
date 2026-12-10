@@ -62,7 +62,7 @@ async function init() {
 
 	try {
 		const [itemData, courseList] = await Promise.all([
-			send("adminLibrary", "get", { slug }),
+			send("library", "get", { slug }),
 			send("course", "list", {})
 		]);
 
@@ -101,9 +101,9 @@ async function submitMove() {
 	error = "";
 
 	try {
-		await send("adminLibrary", "update", {
+		await send("library", "update", {
 			slug,
-			data: {
+			changes: {
 				courseSlug: selectedCourse,
 				groupSlug: selectedGroup
 			}
@@ -118,6 +118,7 @@ async function submitMove() {
 		);
 	} catch (e) {
 		error = e.message;
+	} finally {
 		saving = false;
 	}
 }

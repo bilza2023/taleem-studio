@@ -58,7 +58,7 @@ async function init() {
 
 	try {
 		const [itemData, courseList] = await Promise.all([
-			send("adminLibrary", "get", { slug: sourceSlug }),
+			send("library", "get", { slug: sourceSlug }),
 			send("course", "list", {})
 		]);
 
@@ -97,7 +97,7 @@ async function submitCopy() {
 	error = "";
 
 	try {
-		await send("adminLibrary", "create", {
+		await send("library", "create", {
 			slug: trimmedSlug,
 			title: item.title,
 			description: item.description,
@@ -118,6 +118,7 @@ async function submitCopy() {
 		);
 	} catch (e) {
 		error = e.message;
+	} finally {
 		saving = false;
 	}
 }
@@ -140,9 +141,7 @@ init();
 		<div class="item-summary">
 			<strong>{item?.title || sourceSlug}</strong>
 			<span>{sourceSlug} · {item?.type}</span>
-			<span class="current">
-				Currently in: {originalCourse} / {originalGroup}
-			</span>
+			<span class="current">Currently in: {originalCourse} / {originalGroup}</span>
 		</div>
 
 		{#if error}
@@ -151,12 +150,8 @@ init();
 
 		<label>
 			New slug
-			<input
-				type="text"
-				bind:value={newSlug}
-				placeholder={`e.g. ${sourceSlug}-2`}
-				disabled={saving}
-			/>
+			<input type="text" bind:value={newSlug}
+				placeholder={`e.g. ${sourceSlug}-2`} disabled={saving} />
 		</label>
 
 		<label>
@@ -171,11 +166,8 @@ init();
 
 		<label>
 			Group
-			<select
-				value={selectedGroup}
-				onchange={onGroupChange}
-				disabled={saving || groupsLoading || !selectedCourse}
-			>
+			<select value={selectedGroup} onchange={onGroupChange}
+				disabled={saving || groupsLoading || !selectedCourse}>
 				<option value="" disabled>
 					{groupsLoading ? "Loading groups..." : "Select a group"}
 				</option>
