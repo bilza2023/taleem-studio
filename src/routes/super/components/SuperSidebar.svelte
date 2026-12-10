@@ -9,39 +9,39 @@
     {
       title: "Overview",
       items: [
-        { label: "Dashboard", href: "/super", icon: "◫" }
+        { label: "Dashboard", href: "/super", icon: "📈" }
       ]
     },
     {
       title: "Platform",
       items: [
-        { label: "Courses", href: "/super/courses", icon: "▤" },
-        { label: "Create Course", href: "/super/create/course", icon: "🐞" },
-        { label: "Administrators", href: "/super/admins", icon: "♙" }
-      
+        { label: "Courses", href: "/super/courses", icon: "📚" },
+        { label: "Create Course", href: "/super/create/course", icon: "➕" },
+        { label: "Administrators", href: "/super/admins", icon: "💼" }
       ]
     },
     {
       title: "Assets",
       items: [
-        { label: "Asset", href: "/super/assets", icon: "▣" },
-        { label: "Svgs", href: "/super/svgs", icon: "⌕" }
+        { label: "Images", href: "/super/assets/images", icon: "🖼️" },
+        { label: "Svgs", href: "/super/assets/svgs", icon: "📟" },
+        { label: "Audio", href: "/super/assets/audio", icon: "🎵" }
       ]
     },
     {
       title: "Operations",
       items: [
-        { label: "Subscriptions", href: "/super/subscriptions", icon: "◷" },
-        { label: "Notifications", href: "/super/notifications", icon: "♢" }
+        { label: "Subscriptions", href: "/super/subscriptions", icon: "⏱️" },
+        { label: "Notifications", href: "/super/notifications", icon: "🔔" }
       ]
     },
     {
       title: "Insights",
       items: [
-        { label: "Analytics", href: "/super/analytics", icon: "▥" },
-        { label: "Ratings & Feedback", href: "/super/ratings", icon: "☆" },
-        { label: "Summary", href: "/super/summary", icon: "▤" },
-        { label: "Inquiries", href: "/super/inquiries", icon: "✉" }
+        { label: "Analytics", href: "/super/analytics", icon: "📊" },
+        { label: "Ratings & Feedback", href: "/super/ratings", icon: "⭐" },
+        { label: "Summary", href: "/super/summary", icon: "📋" },
+        { label: "Inquiries", href: "/super/inquiries", icon: "📧" }
       ]
     }
   ];

@@ -220,11 +220,18 @@
     </div>
 
     <div class="header-count">
+       <a class="create" href={`${config.basePath}/super/create/svg`}>
+    + Upload SVG
+  </a>
+  
       {#if isSearch}
         {searching ? "Searching..." : `${results.length} found`}
       {:else}
         {total} SVGs
       {/if}
+
+   
+
     </div>
   </header>
 
@@ -362,4 +369,8 @@
   .state{padding:45px;text-align:center;color:#a7979a}
   .notice{margin:15px 0;padding:12px;border:1px solid #75434a;border-radius:7px;color:#e5a0a5;font-size:13px}
   @media(max-width:650px){.page{padding:16px}.header{align-items:flex-start}}
+
+  .header-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.create{padding:8px 14px;border:1px solid #75434a;border-radius:6px;background:#512b30;color:#f4dfe1;font-size:12px;text-decoration:none;white-space:nowrap}
+.create:hover{background:#65363c}
 </style>
