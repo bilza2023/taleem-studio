@@ -40,7 +40,11 @@
   function deleteChapters(slug) {
     goto(`/super/create/delete-group?course=${encodeURIComponent(slug)}`);
   }
-function openCourse(slug) {
+function manageCourse(slug) {
+  goto(`/super/edit/course?slug=${encodeURIComponent(slug)}`);
+}
+
+function manageLibrary(slug) {
   goto(`/super/course?course=${encodeURIComponent(slug)}`);
 }
   onMount(loadCourses);
@@ -107,10 +111,16 @@ function openCourse(slug) {
           </div>
 
           <div class="card-actions">
-          <button class="action manage" onclick={() => openCourse(course.slug)}>
-          <span class="action-icon">⚙</span>
-          <span>Manage Course</span>
-        </button>
+         
+            <button class="action manage" onclick={() => manageCourse(course.slug)}>
+    <span class="action-icon">⚙</span>
+  <span>Manage Course</span>
+</button>
+
+            <button class="action library" onclick={() => manageLibrary(course.slug)}>
+              <span class="action-icon">▤</span>
+              <span>Manage Library</span>
+            </button>
             <button class="action add" onclick={() => addChapter(course.slug)}>
               <span class="action-icon">＋</span>
               <span>Add Chapter</span>
