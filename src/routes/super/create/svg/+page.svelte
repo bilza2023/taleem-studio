@@ -11,18 +11,22 @@
 
 	let message = "";
 
-	async function submit() {
-		message = "Saving...";
 
-		try {
-			const data = await send("svg", "create", form);
+async function submit() {
+  message = "Saving...";
+  try {
+    const tags = JSON.parse(form.tags);
+    if (!Array.isArray(tags) || !tags.every(t => typeof t === "string")) {
+      throw new Error("Tags must be an array of strings.");
+    }
+    const data = await send("svg", "create", { ...form, tags });
+    message = `Created: ${data.slug}`;
+  } catch (error) {
+    console.error(error);
+    message = `Error: ${error.message}`;
+  }
+}
 
-			message = `Created: ${data.slug}`;
-		} catch (error) {
-			console.error(error);
-			message = `Error: ${error.message}`;
-		}
-	}
 </script>
 <div class="page">
   <h1>Create SVG</h1>
@@ -78,26 +82,37 @@
     font-weight: 600;
   }
 
-  input, textarea {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #bbb;
-    border-radius: 5px;
-    font: inherit;
-    font-weight: 400;
-    background: white;
-  }
+input, textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #48404a;
+  border-radius: 5px;
+  font: inherit;
+  font-weight: 400;
+  color: #eee;
+  background: #302b30;
+  caret-color: white;
+  color-scheme: dark;
+  outline: none;
+}
 
-  textarea {
-    min-height: 90px;
-    resize: vertical;
-  }
+input:focus, textarea:focus {
+  border-color: #a66b78;
+  box-shadow: 0 0 0 2px #a66b7833;
+}
 
-  textarea.body {
-    min-height: 400px;
-    font-family: monospace;
-  }
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+textarea.body {
+  min-height: 400px;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
 
   button {
     width: fit-content;
