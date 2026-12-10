@@ -268,7 +268,15 @@
 </div>
 
 <style>
-	.page{max-width:900px;min-height:100%;padding:1.5rem 2rem 4rem;box-sizing:border-box;color:#eee5e6}
+	.page {
+  width: 100%;
+  max-width: 900px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 4rem;
+  box-sizing: border-box;
+  color: #eee5e6;
+}
 	.head{display:flex;align-items:baseline;gap:1rem;margin-bottom:1.25rem}
 	.head h1{margin:0;font-size:1.6rem;color:#f5e9ea}
 	.subtitle{margin:.35rem 0 0;color:#a99799;font-size:.85rem}
