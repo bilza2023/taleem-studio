@@ -1,6 +1,5 @@
 // /src/lib/mcq/resolveMcqAssets.js
-import { resolveAssetPaths } from "$lib/utils/player-utils/resolveAssetPaths.js";
-
+import { resolveAssetPaths } from "$lib/taleem-player/utils/resolveAssetPaths.js";
 export const MCQ_ASSET_BASE = "/content/images/";
 
 /**

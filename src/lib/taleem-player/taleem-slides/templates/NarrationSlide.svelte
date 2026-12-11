@@ -53,6 +53,104 @@
 </section>
 
 <style>
+/* PLAYER STYLES */
+
+.slide{
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:calc(var(--base-font));
+    box-sizing:border-box;
+    color:var(--text);
+}
+
+.panel{
+    width:min(90%,1100px);
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:calc(var(--base-font));
+    padding:calc(var(--base-font)*1.5);
+    background:var(--panel);
+    border:2px solid var(--border);
+    border-radius:calc(var(--base-font)*.45);
+    box-sizing:border-box;
+}
+
+h1{
+    margin:0;
+    width:100%;
+    text-align:center;
+    font-size:calc(var(--base-font)*1.8);
+    line-height:1.2;
+}
+
+h2{
+    margin:0;
+    width:100%;
+    text-align:center;
+    font-size:calc(var(--base-font)*1.5);
+    line-height:1.3;
+}
+
+p{
+    margin:0;
+    width:100%;
+    font-size:calc(var(--base-font)*1);
+    line-height:1.5;
+    text-align:justify;
+}
+
+.image-container{
+    width:100%;
+    min-height:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+img{
+    display:block;
+    max-width:100%;
+    max-height:65vh;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+    border-radius:calc(var(--base-font)*.25);
+}
+
+.icon-content{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:calc(var(--base-font)*.7);
+    text-align:center;
+}
+
+.visual-icon{
+    font-size:calc(var(--base-font)*5);
+    line-height:1.2;
+}
+
+.icon-caption{
+    text-align:center;
+    font-size:calc(var(--base-font)*1.2);
+}
+
+@media(max-width:700px){
+    h1{font-size:calc(var(--base-font)*1.8)}
+    h2{font-size:calc(var(--base-font)*1.6)}
+    p{font-size:calc(var(--base-font)*1.85)}
+    .visual-icon{font-size:calc(var(--base-font)*4)}
+}
+
+/* EDITOR STYLES — PRESERVED */
+
 .narration-editor{display:flex;flex-direction:column;gap:5px}
 .toolbar,.item-header,.picker-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .toolbar{font-size:12px;color:var(--theme-text)}
@@ -85,5 +183,8 @@ textarea{width:100%;resize:vertical}
 .custom small{color:#94a3b8}
 .custom button{justify-self:end}
 .add-item{display:flex;flex-wrap:wrap;gap:5px}
-@media(max-width:500px){.item-header{align-items:flex-start;flex-direction:column}.icon-editor{align-items:flex-start}}
+@media(max-width:500px){
+    .item-header{align-items:flex-start;flex-direction:column}
+    .icon-editor{align-items:flex-start}
+}
 </style>

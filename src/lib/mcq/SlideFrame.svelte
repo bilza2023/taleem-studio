@@ -1,9 +1,8 @@
 <!-- /src/lib/mcq/SlideFrame.svelte -->
 <script>
-	import Scene from "$lib/taleemUI/Scene.svelte";
-	import Background from "$lib/taleemUI/Background.svelte";
-	import TaleemSlide from "$lib/taleem-slides/TaleemSlide.svelte";
-
+	import Scene from "$lib/taleem-player/taleemUI/Scene.svelte";
+import Background from "$lib/taleem-player/taleemUI/Background.svelte";
+import TaleemSlide from "$lib/taleem-player/taleem-slides/TaleemSlide.svelte";
 	// slide: the exact slide to draw (question / hint / answer), chosen by the MCQ engine
 	let { slide, background = undefined, theme = undefined } = $props();
 

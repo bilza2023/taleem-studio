@@ -41,7 +41,8 @@
         { label: "Analytics", href: "/super/analytics", icon: "📊" },
         { label: "Ratings & Feedback", href: "/super/ratings", icon: "⭐" },
         { label: "Summary", href: "/super/summary", icon: "📋" },
-        { label: "Inquiries", href: "/super/inquiries", icon: "📧" }
+        { label: "Inquiries", href: "/super/inquiries", icon: "📧" },
+        { label: "Docs", href: "/super/docs", icon: "📚" }
       ]
     }
   ];
