@@ -12,7 +12,7 @@ export async function publishAudio(slug, blob) {
 
 	let res;
 	try {
-		res = await fetch(`${config.basePath}/admin/timings/publish`, {
+		res = await fetch(`${config.basePath}/super/timings/publish`, {
 			method: "POST",
 			headers: token ? { Authorization: `Bearer ${token}` } : {},
 			body: form

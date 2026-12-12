@@ -91,13 +91,13 @@ async function handleExport(presentation) {
 			<div><strong>Group:</strong> {item.groupSlug}</div>
 			<a
 				class="back"
-				href={`${config.basePath}/admin/edit/content?course=${encodeURIComponent(item.courseSlug)}&group=${encodeURIComponent(item.groupSlug)}&slug=${encodeURIComponent(item.slug)}`}
+				href={`${config.basePath}/super/edit/content?course=${encodeURIComponent(item.courseSlug)}&group=${encodeURIComponent(item.groupSlug)}&slug=${encodeURIComponent(item.slug)}`}
 			>
 				🛠️
 			</a>
 			<a
 				class="back"
-			href={`${config.basePath}/admin/timings?slug=${encodeURIComponent(item.slug)}`}
+			href={`${config.basePath}/super/timings?slug=${encodeURIComponent(item.slug)}`}
 			>
 				⏱️
 			</a>
