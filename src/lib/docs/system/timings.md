@@ -1,20 +1,21 @@
-
 # Timings Page — Architecture and Workflow
 
 ## 1. Purpose
 
-The Timings page has one responsibility: create audio or update presentation timings.
+The Timings page is responsible for creating and updating presentation timings.
 
 It supports two workflows:
 
 1. Synchronize timings against existing audio.
 2. Record new audio while marking timings simultaneously.
 
+The page does not assign audio to a deck or manage existing audio files.
+
 Recording and marking are intentionally performed together. The teacher marks each slide or item at the exact moment it is narrated. Recording first and marking later requires listening again, consumes additional time, and can produce inaccurate timings, especially around pauses.
 
 ## 2. Audio Ownership
 
-Audio management is separated from timing management.
+Audio responsibilities are divided between three areas.
 
 ### Editor
 
@@ -24,56 +25,80 @@ The Editor manages the optional `deck.audio` reference:
 - Change the assigned audio.
 - Clear the assignment.
 
-The Editor does not manage the deck-specific `${slug}.opus` file.
+The Editor only manages the reference in the deck. It does not manage the physical audio file.
 
 ### Audio Manager
 
-A separate Audio Manager page will manage deck-specific audio files:
+The Audio Manager manages physical audio files, including deck-specific narration files:
 
 - Rename existing audio.
 - Remove existing audio.
 - Replace existing audio.
 
-This is deliberately outside the Timings page.
+It does not assign audio to a deck.
+
+### Timings Page
+
+The Timings page:
+
+- Checks for available audio sources.
+- Resolves the audio source according to the defined priority.
+- Synchronizes timings against existing audio.
+- Records new audio when no existing audio is available.
+
+It does not provide audio assignment, removal, or replacement controls.
 
 ## 3. Audio Resolution
 
-When the Timings page loads, it resolves the audio source in this order:
+When the Timings page loads, it checks for audio in the following order:
 
 1. `${slug}.opus` — deck-specific narration.
-2. `deck.audio` — shared audio reference.
+2. `deck.audio` — shared audio reference assigned through the Editor.
 3. No audio — recording mode.
 
-If both sources exist, `${slug}.opus` always takes precedence. The shared audio reference is ignored for playback.
+The first available audio source takes priority.
 
-The Timings page does not provide audio assignment, removal, or replacement controls.
+If `${slug}.opus` exists, it is used even when `deck.audio` is also assigned.
+
+If `${slug}.opus` does not exist, the page checks and loads `deck.audio`.
+
+If neither source is available, the page offers the Record New workflow.
+
+**Important:** The Timings page does not decide which audio should be assigned to the deck. It only resolves which available audio source to use.
 
 ## 4. Workflow A — Existing Audio
 
 When either audio source is available:
 
-1. Load the resolved audio automatically.
-2. Open the deck's timing targets.
-3. Allow the teacher to play, mark, and adjust timings.
-4. Save the deck with its updated timings.
+1. Resolve the audio source using the priority defined above.
+2. Load the audio automatically.
+3. Open the deck's timing targets.
+4. Allow the teacher to play, mark, and adjust timings.
+5. Save the deck with its updated timings.
 
 There is no Record New option in this mode.
 
 The existing audio file is never modified by this workflow.
 
-If the teacher wants to replace the audio, they must use the separate Audio Manager to rename or remove the existing deck-specific audio, then return to the Timings page.
+If the teacher wants to use `deck.audio` instead of an existing `${slug}.opus` file, the teacher must remove the deck-specific file through the Audio Manager.
+
+The Timings page will then automatically fall back to `deck.audio`.
+
+If the teacher wants to change the shared audio reference, that assignment must be changed through the Editor.
 
 ## 5. Workflow B — No Existing Audio
 
-When neither `${slug}.opus` nor `deck.audio` exists:
+When neither `${slug}.opus` nor a valid `deck.audio` source is available:
 
 1. Offer the Record New workflow.
 2. Start recording and marking timings simultaneously.
 3. Allow the teacher to review the recording and timing marks.
-4. Publish the new audio as `${slug}.opus`.
+4. Publish the new recording as `${slug}.opus`.
 5. Save the deck with its updated timings.
 
 The recording and timing marks share the same recording clock. This preserves the accuracy of simultaneous narration and marking.
+
+After publishing, `${slug}.opus` becomes the preferred audio source because it has the highest resolution priority.
 
 ## 6. Save and Publish
 
@@ -86,7 +111,7 @@ Its behavior depends on the active workflow.
 ### Existing Audio
 
 - Save the deck with updated timings.
-- Do not upload, replace, rename, or modify the audio file.
+- Do not upload, replace, rename, or modify the existing audio file.
 
 ### New Recording
 
@@ -95,17 +120,17 @@ Its behavior depends on the active workflow.
 
 Publishing must succeed before the operation is considered complete. If audio publishing fails, report the failure clearly and do not report the entire operation as successful.
 
-The teacher does not need separate Save Timings and Publish Audio buttons. The single action completes the workflow.
+The teacher does not need separate Save Timings and Publish Audio buttons. The single action completes the active workflow.
 
 ## 7. Protection Against Accidental Overwriting
 
 The Timings page cannot overwrite an existing `${slug}.opus` file.
 
-Recording is offered only when neither an owned audio file nor a shared audio reference is available.
+Recording is offered only when neither an available deck-specific audio file nor a valid shared audio reference exists.
 
-Replacing existing narration requires an explicit operation in the separate Audio Manager.
+Replacing or removing existing narration requires an explicit operation through the Audio Manager.
 
-This separation protects existing audio from accidental replacement.
+This protects existing audio from accidental replacement.
 
 ## 8. Timing Model
 
@@ -130,13 +155,17 @@ Rejected because the teacher must listen to the recording again to establish tim
 
 Rejected because it mixes synchronization with audio replacement and creates a risk of accidentally overwriting existing narration.
 
-### Manage audio assignment on the Timings page
+### Assign audio through the Timings page
 
-Rejected because assigning or clearing shared audio belongs to the Editor.
+Rejected because audio assignment belongs to the Editor. The Timings page should not manage deck configuration.
 
-### Manage audio replacement on the Timings page
+### Manage audio files through the Timings page
 
-Rejected because renaming, removing, and replacing existing audio belongs to the Audio Manager.
+Rejected because physical audio-file management belongs to the Audio Manager.
+
+### Use `deck.audio` before `${slug}.opus`
+
+Rejected because deck-specific narration must take priority over a shared audio reference.
 
 ### Separate Save Timings and Publish Audio buttons
 
@@ -144,13 +173,11 @@ Rejected in favor of one **Save and Publish** action, whose internal behavior de
 
 ## 10. Final Architecture Decision
 
-The responsibilities are:
-
 | Area | Responsibility |
 |---|---|
 | Editor | Assign, change, and clear `deck.audio` |
-| Audio Manager | Rename, remove, and replace `${slug}.opus` |
-| Timings page | Synchronize existing audio OR record and mark new audio simultaneously |
+| Audio Manager | Manage physical audio files, including `${slug}.opus` |
+| Timings page | Resolve audio by priority, synchronize timings, or record new audio |
 | Save and Publish | Complete the active timing workflow |
 
-**Core principle:** One page, one responsibility. The Timings page manages timing creation and synchronization, while audio assignment and audio-file management remain separate concerns.
+**Core principle:** The Editor assigns audio references. The Audio Manager manages physical audio files. The Timings page only resolves available audio and manages presentation timings or new recording.

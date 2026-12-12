@@ -43,7 +43,7 @@
 			// Resolve deck-specific audio before shared deck.audio.
 			const token = localStorage.getItem("taleem-admin-token");
 			const res = await fetch(
-				`${config.basePath}/admin/timings/publish?slug=${encodeURIComponent(slug)}`,
+				`${config.basePath}/super/timings/publish?slug=${encodeURIComponent(slug)}`,
 				{ headers: token ? { Authorization: `Bearer ${token}` } : {} }
 			);
 			const audioStatus = await res.json().catch(() => ({}));
