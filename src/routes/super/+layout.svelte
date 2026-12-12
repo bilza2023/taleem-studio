@@ -1,6 +1,5 @@
 
 <script>
-  import { onMount } from "svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { send } from "$lib/send";
@@ -15,35 +14,64 @@
   let collapsed = $state(false);
 
   const path = $derived(page.url.pathname);
+  const isSignin = $derived(path === "/super/signin");
+
   const pageTitle = $derived(
     path === "/super" ? "Dashboard" :
     path.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ").replace(/\b\w/g, c => c.toUpperCase()) || "Super Admin"
   );
 
-  onMount(async () => {
-    try {
-      const result = await send("admin", "me", {});
-      admin = result?.admin ?? result;
-      authed = !!admin && !!admin.isSuper;
-    } catch (error) {
-      console.error("Super Admin authentication failed:", error);
+  // Recheck authentication whenever the route changes.
+  $effect(() => {
+    const currentPath = path;
+    let cancelled = false;
+
+    if (currentPath === "/super/signin") {
+      admin = null;
       authed = false;
-    } finally {
       loading = false;
+      return () => { cancelled = true; };
     }
 
-    if (!authed) goto("/admin/signin");
+    loading = true;
+
+    async function verify() {
+      try {
+        const result = await send("admin", "me", {});
+
+        if (cancelled) return;
+
+        admin = result?.admin ?? result;
+        authed = !!admin?.isSuper;
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Super Admin authentication failed:", error);
+        admin = null;
+        authed = false;
+      } finally {
+        if (!cancelled) loading = false;
+      }
+
+      if (!cancelled && !authed) {
+        localStorage.removeItem("taleem-admin-token");
+        localStorage.removeItem("taleem-admin-email");
+        goto("/super/signin");
+      }
+    }
+
+    verify();
+
+    return () => { cancelled = true; };
   });
 
-  async function logout() {
-    try {
-      await send("admin", "logout", {});
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
+  function logout() {
+    localStorage.removeItem("taleem-admin-token");
+    localStorage.removeItem("taleem-admin-email");
     admin = null;
     authed = false;
-    goto("/admin/signin");
+    window.dispatchEvent(new Event("adminAuthChanged"));
+    goto("/super/signin");
   }
 </script>
 
@@ -51,7 +79,9 @@
   <title>{pageTitle} | Taleem Super Admin</title>
 </svelte:head>
 
-{#if loading}
+{#if isSignin}
+  {@render children()}
+{:else if loading}
   <div class="loading">Loading Super Admin...</div>
 {:else if authed}
   <div class="super-shell">

@@ -1,9 +1,9 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { ContentType, EqSidePanelType } from "../../src/lib/taleem-player/enums/index.js";
+import { preloadImages, revokeImageMap } from "../../src/lib/taleem-player/utils/preloadImages.js";
 import { mapDeckAssets } from "../../src/lib/taleem-player/utils/mapDeckAssets.js";
 import { resolveAssetPaths } from "../../src/lib/taleem-player/utils/resolveAssetPaths.js";
-import { preloadImages, revokeImageMap } from "../../src/lib/taleem-player/utils/preloadImages.js";
 
 describe("mapDeckAssets", () => {
   const mapper = src => `mapped/${src}`;
@@ -112,8 +112,7 @@ describe("preloadImages", () => {
   it("preserves SVG MIME type", async () => {
     mockFetch();
     await preloadImages(["diagram.svg"]);
-    const blob = URL.createObjectURL.mock.calls;
-    expect(blob).toHaveLength(1);
+    expect(URL.createObjectURL.mock.calls).toHaveLength(1);
   });
 
   it("logs failures when strict mode is false", async () => {

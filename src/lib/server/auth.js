@@ -10,7 +10,7 @@ const secret = process.env.JWT_SECRET;
 if (!secret) throw new Error("auth.js: JWT_SECRET is not set (check .env).");
 
 // ── tokens ───────────────────────────────────────────────
-export const signToken = (payload) => jwt.sign(payload, secret);
+export const signToken = (payload) => jwt.sign(payload, secret, { expiresIn: "180d" });
 export const verifyToken = (token) => jwt.verify(token, secret); // throws if invalid
 
 export const makeAdminToken = (admin) => signToken({ email: admin.email, type: "admin" });
