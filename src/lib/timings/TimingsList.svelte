@@ -1,7 +1,7 @@
 
-// src/lib/timings/TimingsList.svelte
 
 <script>
+	// src/lib/timings/TimingsList.svelte
 	import ItemPreview from "./ItemPreview.svelte";
 
 	let { deck, list, cursor = 0, marks = [], onPick = () => {} } = $props();
