@@ -1,6 +1,5 @@
 
 <!-- src/lib/timings/ItemPreview.svelte -->
-<!-- Read-only content of one timed item (or a whole slide when index is null). -->
 <script>
 	import katex from "katex";
 	import "katex/dist/katex.min.css";
@@ -39,6 +38,30 @@
 		<span class="muted">(whole slide)</span>
 	{/if}
 
+{:else if slide.type === "eq" && item.name === "math"}
+	<!-- EQ: expression and its narration side-panel content -->
+	<div class="eq-preview">
+		<div class="eq-math">
+			<span class="label">MATH</span>
+			<span class="math">{@html math(item.content)}</span>
+		</div>
+
+		{#if Array.isArray(item.spItems) && item.spItems.length}
+			<div class="eq-side-panel">
+				<div class="side-heading">NARRATION / SIDE PANEL</div>
+				{#each item.spItems as sideItem, i}
+					<div class="side-item">
+						{#if sideItem.name === "math"}
+							<span class="side-math">{@html math(sideItem.content)}</span>
+						{:else}
+							<span>{sideItem.content}</span>
+						{/if}
+					</div>
+				{/each}
+			</div>
+		{/if}
+	</div>
+
 {:else if item.name === "image"}
 	{#if broken || !item.content}
 		<span class="muted">🖼 {item.content || "(no image)"}</span>
@@ -47,7 +70,6 @@
 	{/if}
 
 {:else if item.name === "item" && item.content?.icon !== undefined}
-	<!-- IconGrid -->
 	<div class="icon-preview">
 		<span class="icon">{item.content.icon}</span>
 		{#if item.content.text}
@@ -56,7 +78,6 @@
 	</div>
 
 {:else if item.name === "item" && item.content?.image}
-	<!-- ImageGrid -->
 	<div class="image-preview">
 		{#if broken}
 			<span class="muted">🖼 {item.content.image}</span>
@@ -69,14 +90,12 @@
 	</div>
 
 {:else if item.name === "progress"}
-	<!-- ProgressBar -->
 	<div class="progress-preview">
 		<strong>{item.content?.label || "Progress"}</strong>
 		<span>{Math.max(0, Math.min(100, Number(item.content?.value) || 0))}%</span>
 	</div>
 
 {:else if item.name === "icon"}
-	<!-- NarrationSlide icon -->
 	<div class="icon-preview">
 		<span class="icon">{item.content?.icon}</span>
 		{#if item.content?.caption}
@@ -126,8 +145,54 @@
 	}
 
 	.muted { color: #6b7280; }
-
 	.math { font-size: 1.05rem; }
+
+	.eq-preview {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		width: 100%;
+	}
+
+	.eq-math {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+	}
+
+	.eq-math .math {
+		font-size: 1.15rem;
+	}
+
+	.eq-side-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding: 0.7rem 0.9rem;
+		border-left: 3px solid #64748b;
+		border-radius: 3px;
+		background: #ffffff08;
+		color: #b9c2d0;
+		font-size: 0.85rem;
+		line-height: 1.5;
+	}
+
+	.side-heading {
+		font-size: 0.65rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: #8492a6;
+		margin-bottom: 0.2rem;
+	}
+
+	.side-item {
+		padding: 0.1rem 0;
+	}
+
+	.side-math {
+		font-size: 1rem;
+	}
 
 	.icon-preview {
 		display: flex;
