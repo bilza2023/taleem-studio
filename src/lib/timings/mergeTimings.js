@@ -1,5 +1,5 @@
 
- // src/lib/timings/mergeTimings.js
+// src/lib/timings/mergeTimings.js
 
 import { buildTapList } from "./buildTapList.js";
 
@@ -13,37 +13,72 @@ function fail(message) {
 // duration: total recording length in seconds
 export function mergeTimings(deck, taps, duration) {
 	const targets = buildTapList(deck);
-	if (targets.length === 0) return fail("Deck has no slides");
+	if (!targets.length) return fail("Deck has no slides");
+	if (!Array.isArray(taps)) return fail("Invalid timing marks");
 
 	const needed = targets.length - 1;
-	if (taps.length < needed) {
-		return fail(`Not enough taps: ${taps.length} of ${needed}`);
-	}
-
-	// Target 0 = recording start; extra taps are ignored.
-	const times = [0, ...taps.slice(0, needed).map(round)];
+	const count = Math.min(taps.length, needed);
 	const end = round(duration);
 
-	if (end <= times[times.length - 1]) {
-		return fail("Recording ended before the last tap");
+	if (!Number.isFinite(end) || end <= 0) return fail("Invalid recording duration");
+
+	const times = [0];
+
+	for (let i = 0; i < count; i++) {
+		const t = taps[i];
+		if (!Number.isFinite(t) || t < 0) return fail(`Invalid timing mark ${i + 1}`);
+
+		const value = round(t);
+		if (value <= times[times.length - 1]) {
+			return fail(`Timing marks ${i} and ${i + 1} are too close or out of order`);
+		}
+		if (value >= end) return fail("A timing mark is beyond the recording duration");
+		times.push(value);
 	}
 
 	const out = structuredClone(deck);
 	const slides = out.slides;
+	const markedTargets = targets.slice(0, times.length);
+	const updatedSlideStarts = new Set();
 
-	targets.forEach((t, k) => {
-		const slide = slides[t.slide];
-		const isFirstOfSlide = k === 0 || targets[k - 1].slide !== t.slide;
+	// Apply only targets for which a mark exists.
+	markedTargets.forEach((target, k) => {
+		const slide = slides[target.slide];
+		const isFirstOfSlide = k === 0 || targets[k - 1].slide !== target.slide;
 
-		if (isFirstOfSlide) slide.start = times[k];
-		if (t.item !== null) slide.data[t.item].showAt = times[k];
+		if (isFirstOfSlide) {
+			slide.start = times[k];
+			updatedSlideStarts.add(target.slide);
+		}
+
+		if (target.item !== null) {
+			slide.data[target.item].showAt = times[k];
+		}
 	});
 
-	for (let s = 0; s < slides.length; s++) {
-		slides[s].end = s < slides.length - 1 ? slides[s + 1].start : end;
+	// Update a slide's end only when the next slide's start was marked.
+	for (let s = 0; s < slides.length - 1; s++) {
+		if (updatedSlideStarts.has(s + 1)) {
+			slides[s].end = slides[s + 1].start;
+		}
+	}
 
-		if (slides[s].start >= slides[s].end) {
-			return fail(`Slide ${s + 1} has zero length (taps too close)`);
+	// The recording duration is the final end only when every target was marked.
+	const complete = times.length === targets.length;
+	if (complete) {
+		slides[slides.length - 1].end = end;
+	}
+
+	// Validate the resulting slide ranges.
+	for (let s = 0; s < slides.length; s++) {
+		const slide = slides[s];
+
+		if (!Number.isFinite(slide.start) || !Number.isFinite(slide.end)) {
+			return fail(`Slide ${s + 1} has invalid start or end timing`);
+		}
+
+		if (slide.start < 0 || slide.start >= slide.end) {
+			return fail(`Slide ${s + 1} has an invalid or zero-length timing range`);
 		}
 	}
 

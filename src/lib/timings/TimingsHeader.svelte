@@ -2,7 +2,7 @@
 <script>
 	import { config } from "$lib/config.js";
 
-	let { item, canDeck = false, canSave = false, onDownloadDeck, onSaveAndPublish } = $props();
+	let { item, canDeck = false, canSave = false, onDownloadDeck, onSaveDeck } = $props();
 
 	const enc = encodeURIComponent;
 	const editorHref = $derived(`${config.basePath}/super/edit/editor?course=${enc(item.courseSlug)}&group=${enc(item.groupSlug)}&slug=${enc(item.slug)}`);
@@ -17,7 +17,7 @@
 	<a class="back" href={editorHref}>Editor</a>
 	<a class="back" href={playHref}>Play</a>
 	<button class="back" disabled={!canDeck} onclick={click(onDownloadDeck)}>⬇ Deck</button>
-	<button class="back save" disabled={!canSave} onclick={click(onSaveAndPublish)}>💾 Save and Publish</button>
+	<button class="back save" disabled={!canSave} onclick={click(onSaveDeck)}>💾 Save Deck</button>
 </div>
 
 <style>

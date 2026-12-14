@@ -1,5 +1,5 @@
 
-<!-- src/routes/admin/timings/+page.svelte -->
+<!-- src/routes/super/timings/+page.svelte -->
 <!-- Coordinates timing state, audio recording/sync, marking, checking and publishing. -->
 
 <script>
@@ -22,14 +22,11 @@
 	const slug = page.url.searchParams.get("slug");
 	const ownAudio = `${slug}.opus`;
 
-	/* ───────────── Load ───────────── */
-
 	let item = $state.raw(null);
 	let original = $state.raw(null);
 	let deck = $state.raw(null);
 	let merged = $state.raw(null);
 	let message = $state("Loading...");
-
 	let mode = $state("record"); // record | sync
 	let activeAudio = $state(null);
 
@@ -40,7 +37,7 @@
 			original = loaded.deck;
 			deck = loaded.deck;
 
-			// Resolve deck-specific audio before shared deck.audio.
+			// Deck-specific audio takes priority over shared deck.audio.
 			const token = localStorage.getItem("taleem-admin-token");
 			const res = await fetch(
 				`${config.basePath}/super/timings/publish?slug=${encodeURIComponent(slug)}`,
@@ -58,19 +55,13 @@
 		}
 	});
 
-	// One row per timed item.
 	const list = $derived(deck ? buildTapList(deck) : []);
 	const last = $derived(list.length - 1);
 
-	// Absolute timestamps for the deck currently displayed.
-	const times = $derived(
-		list.map((t) => {
-			const s = deck.slides[t.slide];
-			return t.item === null ? s.start : s.data[t.item]?.showAt;
-		})
-	);
-
-	/* ───────────── Layout ───────────── */
+	const times = $derived(list.map((t) => {
+		const s = deck.slides[t.slide];
+		return t.item === null ? s.start : s.data[t.item]?.showAt;
+	}));
 
 	let stickyTop = $state(0);
 
@@ -81,8 +72,6 @@
 		stickyTop = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
 	});
 
-	/* ───────────── Clock state ───────────── */
-
 	let clock = null;
 	let cursor = $state(0);
 	let status = $state("idle"); // idle | starting | recording | paused | stopped
@@ -91,9 +80,9 @@
 	let note = $state("");
 	let canDownload = $state(false);
 	let saveStatus = $state(null); // null | saving | saved | error
+	let publishing = $state(false);
 	let blob = $state.raw(null);
 
-	let audioSaved = false;
 	let audioPublished = false;
 	let raf = 0;
 
@@ -112,6 +101,11 @@
 	}
 
 	async function start() {
+		if (publishing || (blob && !audioPublished)) {
+			note = "Publish or download the previous recording before starting another.";
+			return;
+		}
+
 		stopCheck();
 		note = "";
 		status = "starting";
@@ -136,7 +130,6 @@
 			return;
 		}
 
-		// First row always starts at 0.
 		deck = original;
 		merged = null;
 		saveStatus = null;
@@ -144,7 +137,6 @@
 		cursor = 0;
 		canDownload = false;
 		blob = null;
-		audioSaved = false;
 		audioPublished = false;
 		status = "recording";
 		tick();
@@ -163,8 +155,10 @@
 		tick();
 	}
 
-	// Stop recording or synchronization. Nothing is saved here.
+	// Stop only captures the recording and prepares any available timings.
 	async function stop() {
+		if (!clock || status === "stopped") return;
+
 		cancelAnimationFrame(raf);
 		status = "stopped";
 
@@ -183,14 +177,20 @@
 		if (res.ok) {
 			merged = res.deck;
 			deck = res.deck;
-			note = "Timings added — not saved yet · ▶ Check to play them";
+			note = "Timings prepared — not saved yet. You can save the deck independently.";
 		} else {
 			merged = null;
-			note = `Can't add timings: ${res.error} — mark every row before Stop`;
+			deck = original;
+			note = `Recording stopped. Timings could not be prepared: ${res.error}`;
 		}
 	}
 
 	function reset() {
+		if (publishing || (blob && !audioPublished)) {
+			note = "Publish or download the recording before resetting.";
+			return;
+		}
+
 		stopCheck();
 		cancelAnimationFrame(raf);
 		dropClock();
@@ -198,7 +198,6 @@
 		marks = [];
 		elapsed = 0;
 		blob = null;
-		audioSaved = false;
 		audioPublished = false;
 		canDownload = false;
 		merged = null;
@@ -208,7 +207,7 @@
 		cursor = 0;
 	}
 
-	/* ───────────── Check playback ───────────── */
+	/* Check playback */
 
 	let checking = $state(false);
 	let checkClock = null;
@@ -229,7 +228,6 @@
 			if (typeof times[i] === "number" && times[i] <= t) k = i;
 		}
 		if (k !== cursor) cursor = k;
-
 		checkRaf = requestAnimationFrame(checkTick);
 	}
 
@@ -267,12 +265,11 @@
 		checkClock?.seek(times[k] ?? 0);
 	}
 
-	/* ───────────── Output ───────────── */
+	/* Output */
 
 	function downloadAudio() {
 		if (!blob) return;
 		downloadFile(blob, `${slug}.webm`);
-		audioSaved = true;
 	}
 
 	function downloadDeck() {
@@ -281,37 +278,39 @@
 		}
 	}
 
-	// One completion action for both workflows.
-	async function saveAndPublish() {
+	// Publish the recording independently of deck timing completion or saving.
+	async function publishRecording() {
+		if (!blob || audioPublished || publishing || mode !== "record") return;
+		if (status !== "stopped" && status !== "idle") return;
+
+		stopCheck();
+		publishing = true;
+		note = "Publishing recording…";
+
+		try {
+			const out = await publishAudio(slug, blob);
+			audioPublished = true;
+			activeAudio = out.audio;
+			mode = "sync";
+			note = "Recording published successfully.";
+		} catch (err) {
+			console.error(err);
+			note = `Recording not published — ${err?.message ?? err}`;
+		} finally {
+			publishing = false;
+		}
+	}
+
+	// Save timings independently of audio publication.
+	async function saveTimings() {
 		if (!merged || busy || status !== "stopped") return;
 
 		stopCheck();
 		saveStatus = "saving";
-
-		// New recording: publish first. The server rejects existing files.
-		// Remember success so a failed deck save can be retried safely.
-		if (mode === "record" && blob && !audioPublished) {
-			note = "Publishing audio…";
-
-			try {
-				const out = await publishAudio(slug, blob);
-				audioPublished = true;
-				audioSaved = true;
-				activeAudio = out.audio;
-				mode = "sync";
-			} catch (err) {
-				console.error(err);
-				saveStatus = "error";
-				note = `Audio not published — ${err?.message ?? err}`;
-				return;
-			}
-		}
-
 		note = "Saving deck and timings…";
 
 		try {
 			const saved = await saveDeck(slug, merged);
-
 			original = saved;
 			deck = saved;
 			merged = null;
@@ -320,19 +319,16 @@
 			dropClock();
 			status = "idle";
 			saveStatus = "saved";
-			note = "Saved and published ✓";
+			note = "Deck timings saved successfully.";
 		} catch (err) {
 			console.error(err);
 			saveStatus = "error";
-			note = audioPublished
-				? `Audio published, but deck not saved — ${err?.message ?? err}. Press Save and Publish to retry.`
-				: `Not saved — ${err?.message ?? err}`;
+			note = `Deck not saved — ${err?.message ?? err}`;
 		}
 	}
 
-	/* ───────────── Marking ───────────── */
+	/* Marking */
 
-	// Sync mode only: move audio back to the current row's mark.
 	function rewind() {
 		if (mode === "sync") {
 			clock?.seek(marks[cursor] ?? 0);
@@ -376,7 +372,7 @@
 		if (status === "idle" || status === "stopped") cursor = k;
 	}
 
-	/* ───────────── Keyboard ───────────── */
+	/* Keyboard */
 
 	function onKey(e) {
 		const tag = e.target?.tagName;
@@ -414,10 +410,10 @@
 		cursor = down ? Math.min(cursor + 1, last) : Math.max(cursor - 1, 0);
 	}
 
-	// Warn before leaving with unfinished work.
 	function onBeforeUnload(e) {
-		if (status === "recording" || status === "paused" || merged || (blob && !audioSaved)) {
+		if (status === "recording" || status === "paused" || merged || (blob && !audioPublished)) {
 			e.preventDefault();
+			e.returnValue = "";
 		}
 	}
 
@@ -440,7 +436,7 @@
 				canDeck={!!merged}
 				canSave={!!merged && !busy && status === "stopped"}
 				onDownloadDeck={downloadDeck}
-				onSaveAndPublish={saveAndPublish}
+				onSaveDeck={saveTimings}
 			/>
 
 			<div class="body">
@@ -457,6 +453,9 @@
 					{note}
 					{canDownload}
 					{saveStatus}
+					canPublish={!!blob && !audioPublished && !publishing && mode === "record" && (status === "stopped" || status === "idle")}
+					{publishing}
+					onPublish={publishRecording}
 					onStart={start}
 					onPause={pause}
 					onResume={resume}
@@ -476,32 +475,8 @@
 </div>
 
 <style>
-	.page {
-		width: 100%;
-		color: aliceblue;
-		font-family: system-ui, sans-serif;
-	}
-
-	.head {
-		position: sticky;
-		z-index: 40;
-		background: #0f1a33;
-		padding-bottom: 2px;
-	}
-
-	.body {
-		max-width: 1000px;
-		margin: 0 auto;
-		padding: 0 1rem;
-		box-sizing: border-box;
-	}
-
-	.message {
-		max-width: 800px;
-		margin: 40px auto;
-		padding: 12px;
-		background: #eee;
-		color: #222;
-		border-radius: 5px;
-	}
+	.page { width:100%; color:aliceblue; font-family:system-ui,sans-serif; }
+	.head { position:sticky; z-index:40; background:#0f1a33; padding-bottom:2px; }
+	.body { max-width:1000px; margin:0 auto; padding:0 1rem; box-sizing:border-box; }
+	.message { max-width:800px; margin:40px auto; padding:12px; background:#eee; color:#222; border-radius:5px; }
 </style>
