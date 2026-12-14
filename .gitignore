@@ -24,6 +24,7 @@ vite.config.ts.timestamp-*
 
 # Content (media assets - not version controlled)
 /content
-
+///backup -folder 0 v important
+/bk-up
 # Prisma local database
 /prisma
