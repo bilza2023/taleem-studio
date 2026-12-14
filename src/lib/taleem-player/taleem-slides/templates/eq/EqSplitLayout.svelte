@@ -126,7 +126,7 @@
     min-width:0;
     min-height:0;
     height:100%;
-    overflow-y:auto;
+    overflow:hidden;
     padding:8px;
     box-sizing:border-box;
     background:color-mix(in srgb,var(--player-surface) 65%,black 35%);

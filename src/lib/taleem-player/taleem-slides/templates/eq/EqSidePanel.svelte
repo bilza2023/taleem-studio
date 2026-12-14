@@ -36,7 +36,6 @@
         {/if}
     </div>
 {/if}
-
 <style>
 .sidePanel {
     width:100%;
@@ -54,14 +53,14 @@
     box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 8px 18px rgba(0,0,0,.12);
     color:var(--player-text);
 }
-
 .sidePanel.withImages {
     grid-template-columns:minmax(0,58%) minmax(0,42%);
 }
-
 .sidePanel.split {
-    height:100%;
-    min-height:0;
+    width:100%;
+    height:auto;
+    min-height:100%;
+    flex:0 0 auto;
     margin:0;
     padding:20px 14px;
     display:flex;
@@ -73,7 +72,6 @@
     border-radius:0;
     box-shadow:none;
 }
-
 .sidePanel.split.withImages {
     display:grid;
     grid-template-columns:minmax(0,1fr);
@@ -81,7 +79,6 @@
     justify-items:center;
     gap:16px;
 }
-
 .left {
     min-width:0;
     display:flex;
@@ -89,25 +86,21 @@
     gap:10px;
     justify-content:center;
 }
-
 .split .left {
     width:100%;
 }
-
 .right {
     min-width:0;
     display:flex;
     align-items:center;
     justify-content:center;
     gap:10px;
-    overflow:hidden;
+    overflow:visible;
 }
-
 .split .right {
     width:100%;
-    max-height:60%;
+    max-height:none;
 }
-
 .spCard {
     box-sizing:border-box;
     width:100%;
@@ -119,13 +112,11 @@
     box-shadow:0 2px 8px rgba(0,0,0,.12);
     color:var(--player-text);
 }
-
 .spText {
     font-size:max(11px,calc(var(--base-font)*.5));
     line-height:1.3;
     font-weight:500;
 }
-
 .spMath {
     min-height:max(28px,calc(var(--base-font)*1.6));
     display:flex;
@@ -133,16 +124,13 @@
     justify-content:center;
     overflow:hidden;
 }
-
 .spMath :global(.katex-display) {
     margin:0;
 }
-
 .spMath :global(.katex) {
     font-size:max(11px,calc(var(--base-font)*.5));
     color:var(--player-text);
 }
-
 .spImage {
     display:block;
     width:100%;
@@ -152,26 +140,21 @@
     object-fit:contain;
     border-radius:10px;
 }
-
 .split .spImage {
     max-height:360px;
 }
-
 @media(max-width:700px) {
     .sidePanel.withImages {
         grid-template-columns:1fr;
     }
-
     .right {
         max-height:110px;
     }
-
     .spImage {
         max-height:105px;
         width:auto;
         max-width:100%;
     }
-
     .sidePanel.split {
         padding:12px 8px;
         gap:12px;
