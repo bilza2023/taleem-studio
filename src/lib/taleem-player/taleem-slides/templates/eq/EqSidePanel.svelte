@@ -4,23 +4,22 @@
 
     export let currentLine = null;
     export let width = 0;
+    export let variant = "focus";
 
     $: items = currentLine?.spItems ?? [];
     $: textItems = items.filter(item => item.name === "text" || item.type === "text");
     $: mathItems = items.filter(item => item.name === "math" || item.type === "math");
     $: imageItems = items.filter(item => item.name === "image" || item.type === "image");
     $: hasImages = imageItems.length > 0;
+    $: isSplit = variant === "split";
 </script>
 
 {#if items.length}
-    <div class="sidePanel" class:compact={width < 700} class:withImages={hasImages}>
+    <div class="sidePanel" class:compact={width < 700} class:withImages={hasImages} class:split={isSplit}>
         <div class="left">
             {#each textItems as item}
-                <div class="spCard spText">
-                    {item.content}
-                </div>
+                <div class="spCard spText">{item.content}</div>
             {/each}
-
             {#each mathItems as item}
                 <div class="spCard spMath">
                     <Math tex={item.content} displayMode={true}/>
@@ -60,12 +59,39 @@
     grid-template-columns:minmax(0,58%) minmax(0,42%);
 }
 
+.sidePanel.split {
+    height:100%;
+    min-height:0;
+    margin:0;
+    padding:20px 14px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:18px;
+    background:color-mix(in srgb,var(--player-surface) 75%,black 25%);
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+}
+
+.sidePanel.split.withImages {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-content:center;
+    justify-items:center;
+    gap:16px;
+}
+
 .left {
     min-width:0;
     display:flex;
     flex-direction:column;
     gap:10px;
     justify-content:center;
+}
+
+.split .left {
+    width:100%;
 }
 
 .right {
@@ -75,6 +101,11 @@
     justify-content:center;
     gap:10px;
     overflow:hidden;
+}
+
+.split .right {
+    width:100%;
+    max-height:60%;
 }
 
 .spCard {
@@ -122,6 +153,10 @@
     border-radius:10px;
 }
 
+.split .spImage {
+    max-height:360px;
+}
+
 @media(max-width:700px) {
     .sidePanel.withImages {
         grid-template-columns:1fr;
@@ -135,6 +170,11 @@
         max-height:105px;
         width:auto;
         max-width:100%;
+    }
+
+    .sidePanel.split {
+        padding:12px 8px;
+        gap:12px;
     }
 }
 </style>
