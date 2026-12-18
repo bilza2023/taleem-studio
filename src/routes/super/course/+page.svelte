@@ -19,7 +19,7 @@ let items = $state([]);
 let loaded = $state(false);
 let error = $state("");
 
-let sidebarOpen = $state(true);
+let sidebarOpen = $state(false);
 let isMobile = $state(false);
 let search = $state("");
 
@@ -122,11 +122,15 @@ $effect(() => {
 $effect(() => {
 	const mq = window.matchMedia("(max-width: 768px)");
 
-	const apply = () => {
-		isMobile = mq.matches;
-		sidebarOpen = !mq.matches;
-	};
+	// const apply = () => {
+	// 	isMobile = mq.matches;
+	// 	sidebarOpen = !mq.matches;
+	// };
 
+	const apply = () => {
+    isMobile = mq.matches;
+    sidebarOpen = mq.matches;
+};
 	apply();
 	mq.addEventListener("change", apply);
 	return () => mq.removeEventListener("change", apply);

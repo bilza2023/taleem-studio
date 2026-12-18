@@ -3,7 +3,7 @@
   import SuperNavSection from "./SuperNavSection.svelte";
 
   export let currentPath = "/super";
-  export let collapsed = false;
+  export let collapsed = true;
 
   const navigation = [
     {

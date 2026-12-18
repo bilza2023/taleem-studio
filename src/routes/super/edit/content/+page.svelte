@@ -5,10 +5,13 @@
 	import { goto } from "$app/navigation";
 	import { send } from "$lib/send";
 	import { config } from "$lib/config.js";
+	import { onMount } from "svelte";
 	import Tags from "$lib/components/Tags.svelte";
 	import ImagePicker from "$lib/components/ImagePicker.svelte";
 	import tagsList from "$lib/utils/tags-list.json";
 
+	let toast = $state("");
+	let toastTimer;
 	let deleting = $state(false);
 	let archiving = $state(false);
 	let bundling = $state(false);
@@ -29,6 +32,12 @@
 
 	const coursePageUrl = () =>
 		`${base}/super/course?course=${enc(form.courseSlug)}&group=${enc(form.groupSlug)}`;
+
+	function showToast(text) {
+		toast = text;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => toast = "", 2500);
+	}
 
 	function useThumbnail(slug) {
 		form.thumbnail = slug;
@@ -82,6 +91,8 @@
 	}
 
 	async function submit() {
+		if (saving) return;
+
 		message = "Saving...";
 		saving = true;
 
@@ -105,9 +116,11 @@
 
 			if (data?.status) form.status = data.status;
 			message = `Saved: ${data?.slug ?? form.slug}`;
+			showToast("✓ Content saved successfully");
 		} catch (error) {
 			console.error(error);
 			message = `Error: ${error.message}`;
+			showToast("✕ Save failed");
 		} finally {
 			saving = false;
 		}
@@ -123,6 +136,7 @@
 			const data = await send("library", "archive", { slug: form.slug });
 			form.status = data?.status ?? "ARCHIVED";
 			message = "Archived.";
+			showToast("Content archived");
 		} catch (error) {
 			console.error(error);
 			message = `Error: ${error.message}`;
@@ -173,6 +187,22 @@
 		}
 	}
 
+	onMount(() => {
+		function handleKeydown(e) {
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+				e.preventDefault();
+				if (!loading && !saving) submit();
+			}
+		}
+
+		window.addEventListener("keydown", handleKeydown);
+
+		return () => {
+			window.removeEventListener("keydown", handleKeydown);
+			clearTimeout(toastTimer);
+		};
+	});
+
 	$effect(() => {
 		load();
 	});
@@ -182,16 +212,18 @@
 	{#if loading}
 		<p>{message}</p>
 	{:else}
-		<div class="eyebrow">CONTENT MANAGEMENT</div>
+		<div class="eyebrow">TALEEM / PLATFORM CONTROL</div>
 		<h1>Edit {form.type === "PLAYER" ? "Player" : form.type === "MCQ" ? "MCQ" : "Article"}</h1>
 
+		<!-- Compact identity strip -->
 		<div class="identity">
-			<div><strong>Slug:</strong> {form.slug}</div>
-			<div><strong>Course:</strong> {form.courseSlug}</div>
-			<div><strong>Group:</strong> {form.groupSlug}</div>
-			<div><strong>Status:</strong> <span class:published={form.status === "PUBLISHED"}>{form.status}</span></div>
+			<div><span>SLUG</span><strong>{form.slug}</strong></div>
+			<div><span>COURSE</span><strong>{form.courseSlug}</strong></div>
+			<div><span>GROUP</span><strong>{form.groupSlug}</strong></div>
+			<div><span>STATUS</span><strong class:published={form.status === "PUBLISHED"}>{form.status}</strong></div>
 		</div>
 
+		<!-- Toolbar -->
 		<div class="toolbar">
 			<a class="editor-link" href={coursePageUrl()}>← Back to chapter</a>
 
@@ -211,6 +243,7 @@
 			<a class="editor-link" href={`${base}/super/narration?course=${enc(form.courseSlug)}&group=${enc(form.groupSlug)}&slug=${enc(form.slug)}`}>Narration 📢</a>
 		</div>
 
+		<!-- Tags -->
 		<div class="tags-section">
 			<Tags
 				available={tagsList}
@@ -220,33 +253,32 @@
 		</div>
 
 		<form onsubmit={(e) => { e.preventDefault(); submit(); }}>
-			<label>
-				Type
-				<select bind:value={form.type}>
-					<option value="ARTICLE">Article</option>
-					<option value="PLAYER">Player</option>
-					<option value="MCQ">MCQ</option>
-				</select>
-			</label>
 
-			<label>
-				Status
-				<select bind:value={form.status}>
-					<option value="DRAFT">Draft</option>
-					<option value="PUBLISHED">Published</option>
-					<option value="ARCHIVED">Archived</option>
-				</select>
-			</label>
+			<!-- Compact first row -->
+			<div class="top-fields">
+				<label>
+					Type
+					<select bind:value={form.type}>
+						<option value="ARTICLE">Article</option>
+						<option value="PLAYER">Player</option>
+						<option value="MCQ">MCQ</option>
+					</select>
+				</label>
 
-			<label>
-				Title
-				<input bind:value={form.title} required />
-			</label>
+				<label>
+					Status
+					<select bind:value={form.status}>
+						<option value="DRAFT">Draft</option>
+						<option value="PUBLISHED">Published</option>
+						<option value="ARCHIVED">Archived</option>
+					</select>
+				</label>
 
-			<label>
-				Description
-				<textarea bind:value={form.description}></textarea>
-			</label>
+				<label class="title-field">
+					Title
+					<input bind:value={form.title} required />
+				</label>
+			</div>
 
 			<label>
 				Thumbnail
@@ -256,6 +288,11 @@
 			<label>
 				{form.type === "PLAYER" ? "Deck JSON" : "Body"}
 				<textarea class="body" bind:value={form.body}></textarea>
+			</label>
+
+			<label>
+				Description
+				<textarea bind:value={form.description}></textarea>
 			</label>
 
 			{#if form.type === "PLAYER"}
@@ -269,15 +306,17 @@
 				</label>
 			{/if}
 
-			<label>
-				Sort Order
-				<input type="number" bind:value={form.sortOrder} />
-			</label>
+			<div class="secondary-fields">
+				<label>
+					Sort Order
+					<input type="number" bind:value={form.sortOrder} />
+				</label>
 
-			<label class="check">
-				<input type="checkbox" bind:checked={form.allowCommunication} />
-				Allow rating
-			</label>
+				<label class="check">
+					<input type="checkbox" bind:checked={form.allowCommunication} />
+					Allow rating
+				</label>
+			</div>
 
 			<label>
 				Meta
@@ -285,6 +324,7 @@
 			</label>
 
 			<div class="form-actions">
+				<span class="shortcut-hint">Ctrl + S to save</span>
 				<button type="submit" disabled={saving}>
 					{saving ? "Saving..." : "Save Content"}
 				</button>
@@ -295,6 +335,7 @@
 			<p class="message">{message}</p>
 		{/if}
 
+		<!-- Danger zone -->
 		<div class="danger-zone">
 			<div>
 				<h3>Danger zone</h3>
@@ -322,55 +363,379 @@
 			</div>
 		</div>
 	{/if}
+
+	{#if toast}
+		<div class="save-toast">{toast}</div>
+	{/if}
 </div>
 
 <style>
 	.page {
-		max-width:900px;
-		margin:30px auto 60px;
+		max-width:1100px;
+		margin:22px auto 50px;
 		padding:0 24px;
 		box-sizing:border-box;
-		color:#eee5e6;
+		color:#e8e1e2;
 		font-family:inherit;
 	}
-	.eyebrow { color:#d17b84; font-size:10px; font-weight:800; letter-spacing:1.5px; margin-bottom:7px; }
-	h1 { margin:0 0 20px; color:#f1dadd; font-size:26px; }
-	h3 { margin:0 0 5px; color:#e8c6cb; font-size:15px; }
-	.identity { display:grid; gap:7px; margin-bottom:20px; padding:16px 18px; background:#292426; border:1px solid #403638; border-radius:9px; color:#cbbfc1; font-size:13px; }
-	.identity strong { color:#f1dadd; }
-	.identity .published { color:#a5d5b3; }
-	.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:20px; }
-	.editor-link { display:inline-flex; align-items:center; justify-content:center; gap:6px; margin:0; padding:8px 13px; width:fit-content; border:1px solid #594044; border-radius:7px; background:#302629; color:#e5c4c8; font-size:12px; font-weight:600; text-decoration:none; cursor:pointer; transition:background .15s,border-color .15s; }
-	.editor-link:hover { background:#493036; border-color:#a45c67; }
-	button.editor-link { font-family:inherit; }
-	.tags-section { margin:15px 0 20px; padding:14px; background:#292426; border:1px solid #403638; border-radius:9px; }
-	form { display:grid; gap:18px; padding:22px; background:#292426; border:1px solid #403638; border-radius:10px; }
-	label { display:grid; gap:7px; color:#e7dadd; font-size:13px; font-weight:600; }
-	input,textarea,select { box-sizing:border-box; width:100%; margin:0; padding:10px 12px; border:1px solid #493b3e; border-radius:7px; font:inherit; font-size:13px; font-weight:400; background:#211d1e; color:#eee5e6; outline:none; }
-	input:focus,textarea:focus,select:focus { border-color:#b76570; box-shadow:0 0 0 2px #b7657025; }
-	input::placeholder,textarea::placeholder { color:#887b7e; }
-	select option { background:#292426; color:#eee5e6; }
-	textarea { min-height:100px; resize:vertical; }
-	textarea.body { min-height:400px; font-family:monospace; line-height:1.55; }
-	textarea.narration { min-height:250px; line-height:1.6; }
-	.check { display:flex; align-items:center; gap:10px; font-weight:400; }
-	.check input { width:auto; accent-color:#b76570; }
-	button { width:fit-content; margin:0; padding:10px 20px; border:1px solid #75434a; border-radius:7px; background:#512f35; color:#f3dadd; font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s,border-color .15s; }
-	button:hover:not(:disabled) { background:#693840; border-color:#a45c67; }
-	button:disabled { opacity:.5; cursor:default; }
-	.form-actions { display:flex; justify-content:flex-end; padding-top:5px; }
-	.message { margin-top:18px; padding:12px 15px; background:#302629; color:#e8c6cb; border:1px solid #594044; border-radius:7px; font-size:13px; }
-	.danger-zone { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-top:35px; padding:20px; border:1px solid #674047; border-radius:9px; background:#292426; }
-	.danger-zone p { margin:0; color:#a7979a; font-size:12px; }
-	.danger-actions { display:flex; flex-wrap:wrap; gap:9px; }
-	.archive { background:#39301f; border-color:#665333; color:#e4c477; }
-	.archive:hover:not(:disabled) { background:#514126; border-color:#94733d; }
-	.delete { background:#382427; border-color:#75434a; color:#e5a0a5; }
-	.delete:hover:not(:disabled) { background:#512b30; border-color:#a65b66; }
 
-	@media(max-width:600px) {
-		.page { padding:0 14px 35px; margin:20px auto; }
-		form { padding:15px; }
-		.danger-zone { align-items:flex-start; }
+	.eyebrow {
+		color:#d17b84;
+		font-size:10px;
+		font-weight:800;
+		letter-spacing:1.7px;
+		margin-bottom:5px;
+	}
+
+	h1 {
+		margin:0 0 14px;
+		color:#f2dfe2;
+		font-size:25px;
+	}
+
+	h3 {
+		margin:0 0 5px;
+		color:#e8c6cb;
+		font-size:15px;
+	}
+
+	/* Identity strip */
+	.identity {
+		display:flex;
+		align-items:center;
+		flex-wrap:wrap;
+		gap:10px 26px;
+		margin-bottom:14px;
+		padding:10px 15px;
+		background:#292426;
+		border:1px solid #49383c;
+		border-left:3px solid #a95c68;
+		border-radius:7px;
+		color:#d5c5c8;
+		font-size:12px;
+	}
+
+	.identity div {
+		display:flex;
+		align-items:center;
+		gap:6px;
+		min-width:0;
+	}
+
+	.identity div span {
+		color:#a87980;
+		font-size:9px;
+		font-weight:800;
+		letter-spacing:1px;
+	}
+
+	.identity strong {
+		color:#e9dadd;
+		font-weight:600;
+		overflow-wrap:anywhere;
+	}
+
+	.identity .published {
+		color:#9dd7b0;
+	}
+
+	/* Toolbar */
+	.toolbar {
+		display:flex;
+		flex-wrap:wrap;
+		align-items:center;
+		gap:6px;
+		margin-bottom:12px;
+	}
+
+	.editor-link {
+		display:inline-flex;
+		align-items:center;
+		justify-content:center;
+		gap:6px;
+		margin:0;
+		padding:7px 11px;
+		width:fit-content;
+		border:1px solid #594044;
+		border-radius:6px;
+		background:#302629;
+		color:#e5c4c8;
+		font-size:11px;
+		font-weight:600;
+		text-decoration:none;
+		cursor:pointer;
+		transition:background .15s,border-color .15s;
+	}
+
+	.editor-link:hover {
+		background:#493036;
+		border-color:#a45c67;
+	}
+
+	button.editor-link {
+		font-family:inherit;
+	}
+
+	/* Tags */
+	.tags-section {
+		margin:12px 0 14px;
+		padding:10px 13px;
+		background:#292426;
+		border:1px solid #49383c;
+		border-radius:7px;
+	}
+
+	/* Main form */
+	form {
+		display:grid;
+		gap:13px;
+		padding:17px;
+		background:#292426;
+		border:1px solid #49383c;
+		border-radius:9px;
+		box-shadow:0 5px 20px #0002;
+	}
+
+	label {
+		display:grid;
+		gap:5px;
+		color:#e7dadd;
+		font-size:12px;
+		font-weight:600;
+	}
+
+	/* Type + Status + Title */
+	.top-fields {
+		display:grid;
+		grid-template-columns:150px 160px minmax(200px,1fr);
+		gap:12px;
+		align-items:end;
+		padding:12px;
+		background:#211d1f;
+		border:1px solid #463438;
+		border-radius:7px;
+	}
+
+	.title-field {
+		min-width:0;
+	}
+
+	input,textarea,select {
+		box-sizing:border-box;
+		width:100%;
+		min-width:0;
+		margin:0;
+		padding:8px 10px;
+		border:1px solid #514044;
+		border-radius:6px;
+		font:inherit;
+		font-size:12px;
+		font-weight:400;
+		background:#211d1e;
+		color:#eee5e6;
+		outline:none;
+	}
+
+	input:focus,textarea:focus,select:focus {
+		border-color:#b76570;
+		box-shadow:0 0 0 2px #b7657025;
+	}
+
+	input::placeholder,textarea::placeholder {
+		color:#887b7e;
+	}
+
+	select option {
+		background:#292426;
+		color:#eee5e6;
+	}
+
+	textarea {
+		min-height:85px;
+		resize:vertical;
+	}
+
+	textarea.body {
+		min-height:380px;
+		font-family:monospace;
+		line-height:1.55;
+	}
+
+	textarea.narration {
+		min-height:180px;
+		line-height:1.6;
+	}
+
+	.secondary-fields {
+		display:flex;
+		align-items:center;
+		gap:22px;
+		flex-wrap:wrap;
+	}
+
+	.secondary-fields label:not(.check) {
+		width:130px;
+	}
+
+	.check {
+		display:flex;
+		align-items:center;
+		gap:9px;
+		font-weight:400;
+	}
+
+	.check input {
+		width:auto;
+		accent-color:#b76570;
+	}
+
+	/* Buttons */
+	button {
+		width:fit-content;
+		margin:0;
+		padding:9px 17px;
+		border:1px solid #75434a;
+		border-radius:6px;
+		background:#512f35;
+		color:#f3dadd;
+		font:inherit;
+		font-size:12px;
+		font-weight:600;
+		cursor:pointer;
+		transition:background .15s,border-color .15s;
+	}
+
+	button:hover:not(:disabled) {
+		background:#693840;
+		border-color:#a45c67;
+	}
+
+	button:disabled {
+		opacity:.5;
+		cursor:default;
+	}
+
+	.form-actions {
+		display:flex;
+		align-items:center;
+		justify-content:space-between;
+		padding-top:5px;
+		border-top:1px solid #453539;
+	}
+
+	.shortcut-hint {
+		color:#a58e93;
+		font-size:11px;
+	}
+
+	.message {
+		margin-top:12px;
+		padding:10px 13px;
+		background:#302629;
+		color:#e8c6cb;
+		border:1px solid #594044;
+		border-radius:6px;
+		font-size:12px;
+	}
+
+	/* Danger zone */
+	.danger-zone {
+		display:flex;
+		align-items:center;
+		justify-content:space-between;
+		gap:15px;
+		flex-wrap:wrap;
+		margin-top:25px;
+		padding:15px;
+		border:1px solid #674047;
+		border-radius:8px;
+		background:#292426;
+	}
+
+	.danger-zone p {
+		margin:0;
+		color:#a7979a;
+		font-size:11px;
+	}
+
+	.danger-actions {
+		display:flex;
+		flex-wrap:wrap;
+		gap:8px;
+	}
+
+	.archive {
+		background:#39301f;
+		border-color:#665333;
+		color:#e4c477;
+	}
+
+	.archive:hover:not(:disabled) {
+		background:#514126;
+		border-color:#94733d;
+	}
+
+	.delete {
+		background:#382427;
+		border-color:#75434a;
+		color:#e5a0a5;
+	}
+
+	.delete:hover:not(:disabled) {
+		background:#512b30;
+		border-color:#a65b66;
+	}
+
+	/* Save notification */
+	.save-toast {
+		position:fixed;
+		right:25px;
+		bottom:25px;
+		z-index:9999;
+		padding:12px 20px;
+		background:#245b43;
+		border:1px solid #438c68;
+		border-radius:7px;
+		color:#d1fae5;
+		font-size:13px;
+		font-weight:600;
+		box-shadow:0 4px 15px #0006;
+	}
+
+	@media(max-width:750px) {
+		.page {
+			padding:0 15px 35px;
+			margin:18px auto;
+		}
+
+		.top-fields {
+			grid-template-columns:1fr 1fr;
+		}
+
+		.title-field {
+			grid-column:1 / -1;
+		}
+	}
+
+	@media(max-width:480px) {
+		form {
+			padding:12px;
+		}
+
+		.top-fields {
+			grid-template-columns:1fr;
+		}
+
+		.title-field {
+			grid-column:auto;
+		}
+
+		.identity {
+			gap:9px 15px;
+		}
+
+		.form-actions {
+			gap:10px;
+		}
 	}
 </style>

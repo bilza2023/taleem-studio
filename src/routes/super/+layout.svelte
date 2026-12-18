@@ -11,7 +11,7 @@
   let admin = $state(null);
   let authed = $state(false);
   let loading = $state(true);
-  let collapsed = $state(false);
+  let collapsed = $state(true);
 
   const path = $derived(page.url.pathname);
   const isSignin = $derived(path === "/super/signin");
