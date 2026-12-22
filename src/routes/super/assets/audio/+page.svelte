@@ -153,9 +153,9 @@
             <span class="type">AUDIO</span>
             {#if tagText(asset)}<small>{tagText(asset)}</small>{/if}
           </div>
-
+<br/>
           <div class="actions">
-            <a class="edit" href={editUrl(asset)}>Edit</a>
+            <!-- <a class="edit" href={editUrl(asset)}>Edit</a> -->
             <button
               class="danger"
               disabled={deleting !== null}

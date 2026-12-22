@@ -104,7 +104,7 @@
 
   function editUrl(slug) {
     // Temporary: the dedicated editor will move to /super later.
-    return `${config.basePath}/admin/edit/svg?slug=${encodeURIComponent(slug)}`;
+    return `${config.basePath}/super/edit/svg?slug=${encodeURIComponent(slug)}`;
   }
 
   function viewUrl(slug) {

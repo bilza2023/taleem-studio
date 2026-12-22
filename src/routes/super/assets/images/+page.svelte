@@ -149,15 +149,15 @@
             </a>
           </div>
 
-          <div class="info">
+          <!-- <div class="info">
             <strong>{asset.slug}</strong>
             {#if asset.title}<span>{asset.title}</span>{/if}
             <span class="type">IMAGE</span>
             {#if tagText(asset)}<small>{tagText(asset)}</small>{/if}
-          </div>
-
+          </div> -->
+<br/>
           <div class="actions">
-            <a class="edit" href={editUrl(asset)}>Edit</a>
+            <!-- <a class="edit" href={editUrl(asset)}>Edit</a> -->
             <button
               class="danger"
               disabled={deleting !== null}
@@ -204,7 +204,7 @@
   .info span{color:#c8b9bc;font-size:12px}
   .info small{color:#a7979a;font-size:11px;overflow-wrap:anywhere}
   .info .type{color:#d17b84;font-size:10px;font-weight:800;letter-spacing:1px}
-  .actions{display:flex;gap:8px;padding:0 13px 13px}
+  .actions{display:flex;gap:8px;padding:0 13px 13px;}
   button,.edit{padding:8px 12px;border:1px solid #493b3e;border-radius:6px;background:#352c2e;color:#e8dadd;font-size:12px;text-decoration:none;cursor:pointer}
   button:disabled{opacity:.4;cursor:not-allowed}
   .edit{flex:1;text-align:center}
