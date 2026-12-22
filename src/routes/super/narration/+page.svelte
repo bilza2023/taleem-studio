@@ -43,7 +43,7 @@
 	async function load() {
 		try {
 			if (!slug) throw new Error("Slug is required");
-			const data = await send("adminLibrary", "get", { slug });
+			const data = await send("library", "get", { slug });
 			if (!data) throw new Error(`"${slug}" not found`);
 			item = data;
 			message = "";
@@ -78,7 +78,7 @@
 		<div class="links">
 			<a
 				class="editor-link"
-				href={`${config.basePath}/admin/edit/content?course=${encodeURIComponent(course)}&group=${encodeURIComponent(group)}&slug=${encodeURIComponent(slug)}`}
+				href={`${config.basePath}/super/edit/content?course=${encodeURIComponent(course)}&group=${encodeURIComponent(group)}&slug=${encodeURIComponent(slug)}`}
 			>
 				✏️ Edit
 			</a>

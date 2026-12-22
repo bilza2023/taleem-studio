@@ -1,7 +1,13 @@
-
 <script>
+  import { onMount } from "svelte";
+  import { send } from "$lib/send";
+
   export let stats = { courses: null, administrators: null, content: null, students: null };
   export let admin = null;
+
+  let courses = [];
+  let loadingCourses = true;
+  let courseError = "";
 
   const metrics = [
     { label: "Courses", key: "courses", icon: "📚", href: "/super/courses" },
@@ -17,16 +23,24 @@
     { label: "Upload SVG", description: "Add a vector graphic", icon: "✏️", href: "/super/create/svg" }
   ];
 
-  const sections = [
-    { title: "Courses", description: "Manage courses, chapters and course libraries.", icon: "📚", href: "/super/courses" },
-    { title: "Administrators", description: "Manage platform administrators and permissions.", icon: "👥", href: "/super/admins" },
-    { title: "Asset Library", description: "Browse and manage shared images, SVGs and audio.", icon: "🗂️", href: "/super/assets/images" },
-    { title: "Subscriptions", description: "Review memberships and subscription records.", icon: "💳", href: "/super/subscriptions" },
-    { title: "Notifications", description: "Manage platform communications.", icon: "🔔", href: "/super/notifications" },
-    { title: "Analytics", description: "Explore platform performance and activity.", icon: "📊", href: "/super/analytics" },
-    { title: "Ratings & Feedback", description: "Review feedback from the Taleem community.", icon: "⭐", href: "/super/ratings" },
-    { title: "Inquiries", description: "Review and respond to incoming inquiries.", icon: "📧", href: "/super/inquiries" }
-  ];
+  async function loadCourses() {
+    loadingCourses = true;
+    courseError = "";
+    try {
+      courses = await send("course", "list", {});
+    } catch (error) {
+      console.error(error);
+      courseError = error.message || "Unable to load courses.";
+    } finally {
+      loadingCourses = false;
+    }
+  }
+
+  function manageLibrary(slug) {
+    return `/super/course?course=${encodeURIComponent(slug)}`;
+  }
+
+  onMount(loadCourses);
 </script>
 
 <div class="dashboard">
@@ -60,6 +74,7 @@
         <p>Frequently used platform operations.</p>
       </div>
     </div>
+
     <div class="actions-grid">
       {#each actions as action}
         <a class="action-card" href={action.href}>
@@ -74,26 +89,35 @@
     </div>
   </section>
 
+  <!-- COURSES -->
   <section class="section">
     <div class="section-heading">
       <div>
-        <div class="eyebrow">PLATFORM OPERATIONS</div>
-        <h2>Management Areas</h2>
-        <p>Everything you need to run Taleem.</p>
+        <div class="eyebrow">PLATFORM CONTENT</div>
+        <h2>Courses</h2>
+        <p>Select a course to manage its library.</p>
       </div>
     </div>
-    <div class="management-grid">
-      {#each sections as item}
-        <a class="management-card" href={item.href}>
-          <span class="management-icon">{item.icon}</span>
-          <span class="management-content">
-            <strong>{item.title}</strong>
-            <small>{item.description}</small>
-          </span>
-          <span class="management-arrow">→</span>
-        </a>
-      {/each}
-    </div>
+
+    {#if loadingCourses}
+      <p class="state">Loading courses...</p>
+    {:else if courseError}
+      <p class="error">{courseError}</p>
+    {:else if courses.length === 0}
+      <p class="state">No courses available.</p>
+    {:else}
+      <div class="course-grid">
+        {#each courses as course (course.slug)}
+          <a class="course-card" href={manageLibrary(course.slug)}>
+            <span class="course-info">
+              <strong>{course.title || course.slug}</strong>
+              <small>{course.slug}</small>
+            </span>
+            <span class="course-arrow">→</span>
+          </a>
+        {/each}
+      </div>
+    {/if}
   </section>
 
   <footer class="dashboard-footer">
@@ -125,18 +149,27 @@
   .action-card{min-height:82px;padding:15px;display:flex;align-items:center;gap:12px;border:1px solid #574044;border-radius:9px;background:#302528;color:inherit;text-decoration:none;transition:.18s}
   .action-card:hover{border-color:#bd6972;background:#392a2e;transform:translateY(-2px)}
   .action-icon{width:38px;height:38px;min-width:38px;display:grid;place-items:center;border-radius:8px;background:#482d32;font-size:19px}
-  .action-text,.management-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-  .action-text strong,.management-content strong{font-size:12px;color:#ead9db}
-  .action-text small,.management-content small{font-size:10px;color:#a7979a;line-height:1.45}
-  .action-arrow,.management-arrow{color:#c77a83;font-size:18px}
-  .management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-  .management-card{min-height:75px;padding:14px;display:flex;align-items:center;gap:13px;border:1px solid #403638;border-radius:9px;background:#292426;color:inherit;text-decoration:none;transition:.18s}
-  .management-card:hover{border-color:#99545c;background:#302729}
-  .management-icon{width:38px;height:38px;min-width:38px;display:grid;place-items:center;border-radius:8px;background:#482d32;font-size:19px}
+  .action-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .action-text strong{font-size:12px;color:#ead9db}
+  .action-text small{font-size:10px;color:#a7979a;line-height:1.45}
+  .action-arrow{color:#c77a83;font-size:18px}
+
+  /* Course list */
+  .course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .course-card{min-height:65px;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #403638;border-radius:9px;background:#292426;color:inherit;text-decoration:none;transition:.18s}
+  .course-card:hover{border-color:#99545c;background:#302729}
+  .course-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .course-info strong{font-size:12px;color:#ead9db}
+  .course-info small{font-size:10px;color:#a7979a}
+  .course-arrow{font-size:19px;color:#c77a83}
+  .state,.error{padding:15px;color:#a7979a;font-size:12px}
+  .error{color:#e5a0a5}
+
   .dashboard-footer{margin-top:32px;padding-top:15px;border-top:1px solid #382d2f;display:flex;justify-content:space-between;color:#927f82;font-size:9px;letter-spacing:1px}
   .dashboard-footer span:first-child{display:flex;align-items:center;gap:8px}
   .status-dot{width:7px;height:7px;border-radius:50%;background:#6ba783}
+
   @media(max-width:1000px){.actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:750px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.management-grid{grid-template-columns:1fr}}
+  @media(max-width:750px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.course-grid{grid-template-columns:1fr}}
   @media(max-width:520px){.dashboard{padding:16px}.welcome{padding:22px}.welcome-badge{width:55px;height:55px;font-size:40px}h1{font-size:21px}.actions-grid{grid-template-columns:1fr}}
 </style>
