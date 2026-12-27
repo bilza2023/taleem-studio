@@ -33,6 +33,7 @@
 		"vitest": "^4.1.11"
 	},
 	"dependencies": {
+		"@casl/ability": "^7.1.4",
 		"@picocss/pico": "^2.1.1",
 		"@prisma/client": "^6.19.3",
 		"@sveltejs/adapter-node": "^5.5.7",

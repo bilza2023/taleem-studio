@@ -1,5 +1,4 @@
 <script>
-	///home/bilal-tariq/00--TALEEM/taleem/src/routes/player/+page.svelte
 	import { onMount } from "svelte";
 	import { page } from "$app/stores";
 	import { get } from "svelte/store";
@@ -7,7 +6,7 @@
 	import { loadLesson } from "$lib/utils/player-utils/loadLesson.js";
 	import PlayerShell from "$lib/components/playerShell/PlayerShell.svelte";
 	import LoadingScreen from "$lib/components/playerShell/LoadingScreen.svelte";
-	import Rating from "$lib/components/Rating.svelte";
+	// import Rating from "$lib/components/Rating.svelte";
 	import Locked from "$lib/components/Locked.svelte";
 
 	let lesson = null;
@@ -17,11 +16,6 @@
 
 	const lessonSlug = get(page).url.searchParams.get("lesson");
 
-	function trackEvent(name) {
-		send("analytics", "track", { name, slug: lessonSlug }, "user").catch(() => {});
-	}
-
-	// paid course, no active subscription
 	const isLocked = (e) => e?.status === 403 || /subscription/i.test(e?.message ?? "");
 
 	onMount(() => {
@@ -30,20 +24,17 @@
 
 		(async () => {
 			try {
-				const item = await send("library", "get", { slug: lessonSlug });
-				
-loaded = await loadLesson(JSON.parse(item.body), {
-    slug: lessonSlug,
-    strict: false,
-    signal: controller.signal,
-    onProgress: (p) => (progress = p)
-});
-////////////////////////////////////////////////
-				// console.log("loaded" ,loaded);
+				const item = await send("actions.player", "play", { slug: lessonSlug });
+
+				loaded = await loadLesson(JSON.parse(item.body), {
+					slug: lessonSlug,
+					strict: false,
+					signal: controller.signal,
+					onProgress: (p) => (progress = p)
+				});
 
 				if (controller.signal.aborted) return loaded.destroy();
 				lesson = loaded;
-				trackEvent("lesson.open");
 			} catch (e) {
 				if (e?.name === "AbortError") return;
 				if (isLocked(e)) {
@@ -61,12 +52,11 @@ loaded = await loadLesson(JSON.parse(item.body), {
 		};
 	});
 </script>
-
 {#if locked}
 	<Locked />
 {:else if lesson}
 	<PlayerShell deck={lesson.deck} timer={lesson.timer} />
-	<Rating librarySlug={lessonSlug} />
+	<!-- <Rating librarySlug={lessonSlug} /> -->
 {:else}
 	<LoadingScreen {progress} {error} />
 {/if}
