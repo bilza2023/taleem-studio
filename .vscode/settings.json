@@ -4,5 +4,6 @@
        "editor.fontSize": 16,
 	"files.exclude": {
 		"**/.*": true
-	}
+	},
+	"files.autoSave": "afterDelay"
 }

@@ -1,5 +1,6 @@
 
 <script>
+///home/bilal-tariq/00--TALEEM/taleem/src/routes/super/assets/svgs/+page.svelte
   import { config } from "$lib/config";
   import { send } from "$lib/send";
 

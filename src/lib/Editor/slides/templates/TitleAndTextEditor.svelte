@@ -1,6 +1,7 @@
 
 <script>
-  import { ContentType } from "$lib/taleem-player/enums";
+///home/bilal-tariq/00--TALEEM/taleem/src/lib/Editor/slides/templates/TitleAndTextEditor.svelte
+import { ContentType } from "$lib/taleem-player/enums";
   import EditableField from "../components/EditableField.svelte";
   
   export let slide;

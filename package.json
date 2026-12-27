@@ -44,6 +44,7 @@
 		"jsonwebtoken": "^9.0.3",
 		"katex": "^0.16.47",
 		"marked": "^18.2.0",
+		"taleem-core": "^3.0.0",
 		"taleem-pam": "^1.0.1",
 		"zod": "^4.4.3"
 	}
