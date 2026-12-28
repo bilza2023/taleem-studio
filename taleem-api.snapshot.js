@@ -1,5 +1,5 @@
 ]633;E;printf '// TALEEM API SNAPSHOT\\n// Generated: %s\\n\\n' "$(date -Iseconds)";64244347-dfaa-4f0e-a1f4-afbcf4666978]633;C// TALEEM API SNAPSHOT
-// Generated: 2026-12-29T02:11:05+05:00
+// Generated: 2026-12-29T04:13:30+05:00
 
 
 // ========================================
@@ -3565,6 +3565,267 @@ export const Student = {
 };
 
 // ========================================
+// FILE: src/lib/server/taleem-backend/super/superAnalytics/SuperAnalytics.js
+// ========================================
+
+import db from "../../../db.js";
+import { fail } from "../../../system/fail.js";
+
+const blank = () => ({
+  total: 0,
+  student: 0,
+  admin: 0,
+  anonymous: 0
+});
+
+function actor(row) {
+  if (row.role === "admin") return "admin";
+
+  if (row.userId != null && ["student", "user"].includes(row.role))
+    return "student";
+
+  return "anonymous";
+}
+
+function add(opens, role, count) {
+  opens[role] += count;
+  opens.total += count;
+}
+
+export const SuperAnalytics = {
+
+  async summary(filters = {}) {
+    const days = Number(filters.days ?? 0);
+
+    if (!Number.isInteger(days) || days < 0)
+      fail(400, "Invalid number of days.");
+
+    const where = { name: "lesson.open" };
+
+    if (days) {
+      where.createdAt = {
+        gte: new Date(Date.now() - days * 86400000)
+      };
+    }
+
+    const [rows, courses, items] = await Promise.all([
+      db.analyticsEvent.groupBy({
+        by: ["courseSlug", "slug", "role", "userId"],
+        where,
+        _count: { _all: true }
+      }),
+      db.course.findMany({
+        orderBy: [{ sortOrder: "asc" }, { slug: "asc" }]
+      }),
+      db.library.findMany({
+        select: { slug: true, title: true }
+      })
+    ]);
+
+    const totals = { opens: blank(), students: new Set() };
+    const stats = new Map();
+
+    for (const row of rows) {
+      const count = row._count._all;
+      const role = actor(row);
+
+      if (!stats.has(row.courseSlug)) {
+        stats.set(row.courseSlug, {
+          opens: blank(),
+          students: new Set(),
+          lessons: new Map()
+        });
+      }
+
+      const course = stats.get(row.courseSlug);
+
+      if (!course.lessons.has(row.slug)) {
+        course.lessons.set(row.slug, {
+          slug: row.slug,
+          opens: blank(),
+          students: new Set()
+        });
+      }
+
+      const lesson = course.lessons.get(row.slug);
+
+      add(totals.opens, role, count);
+      add(course.opens, role, count);
+      add(lesson.opens, role, count);
+
+      if (role === "student") {
+        totals.students.add(row.userId);
+        course.students.add(row.userId);
+        lesson.students.add(row.userId);
+      }
+    }
+
+    const titles = new Map(items.map(item => [item.slug, item.title]));
+
+    return {
+      totals: {
+        opens: totals.opens,
+        uniqueStudents: totals.students.size
+      },
+
+      courses: courses.map(course => {
+        const data = stats.get(course.slug);
+
+        return {
+          courseSlug: course.slug,
+          title: course.title,
+          opens: data?.opens ?? blank(),
+          uniqueStudents: data?.students.size ?? 0,
+
+          lessons: data
+            ? [...data.lessons.values()].map(lesson => ({
+                slug: lesson.slug,
+                title: titles.get(lesson.slug) ?? lesson.slug,
+                opens: lesson.opens,
+                uniqueStudents: lesson.students.size
+              })).sort((a, b) => b.opens.total - a.opens.total)
+            : []
+        };
+      })
+    };
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superDashboard/SuperDashboard.js
+// ========================================
+
+import db from "../../../db.js";
+import {
+  AdminRole, ContentType, LibraryStatus, InquiryStatus
+} from "@prisma/client";
+import { SuperEvents } from "../superEvents/SuperEvents.js";
+
+export const SuperDashboard = {
+
+  async getDashboard() {
+    const now = new Date();
+    const player = { type: ContentType.PLAYER };
+
+    const queries = {
+      Courses: db.course.count(),
+      Groups: db.group.count(),
+      Students: db.user.count(),
+
+      Teachers: db.admin.count({
+        where: { role: AdminRole.ADMIN }
+      }),
+
+      ActiveTeachers: db.admin.count({
+        where: { role: AdminRole.ADMIN, isActive: true }
+      }),
+
+      Decks: db.library.count({ where: player }),
+
+      UnassignedDraftDecks: db.library.count({
+        where: {
+          ...player,
+          status: LibraryStatus.DRAFT,
+          deckAssignedToId: null,
+          frozenAt: null,
+          submittedAt: null
+        }
+      }),
+
+      AssignedDecks: db.library.count({
+        where: {
+          ...player,
+          deckAssignedToId: { not: null },
+          frozenAt: null
+        }
+      }),
+
+      SubmittedDecks: db.library.count({
+        where: {
+          ...player,
+          deckAssignedToId: { not: null },
+          submittedAt: { not: null },
+          frozenAt: null
+        }
+      }),
+
+      FrozenDecks: db.library.count({
+        where: {
+          ...player,
+          frozenAt: { not: null }
+        }
+      }),
+
+      AssignedAudios: db.library.count({
+        where: {
+          ...player,
+          audioAssignedToId: { not: null },
+          frozenAt: { not: null }
+        }
+      }),
+
+      AssignedRetimings: db.audio.count({
+        where: {
+          retimingAssignedToId: { not: null },
+          publishedAt: null,
+          primaryFor: { is: null },
+          library: {
+            is: { ...player, frozenAt: { not: null } }
+          }
+        }
+      }),
+
+      Versions: db.audio.count({
+        where: { librarySlug: { not: null } }
+      }),
+
+      UnreviewedVersions: db.audio.count({
+        where: {
+          librarySlug: { not: null },
+          viewedAt: null
+        }
+      }),
+
+      PublishedDecks: db.library.count({
+        where: {
+          ...player,
+          status: LibraryStatus.PUBLISHED
+        }
+      }),
+
+      ActiveSubscriptions: db.subscription.count({
+        where: {
+          startsAt: { lte: now },
+          cancelledAt: null,
+          OR: [{ endsAt: null }, { endsAt: { gte: now } }]
+        }
+      }),
+
+      OpenInquiries: db.inquiry.count({
+        where: { status: InquiryStatus.OPEN }
+      }),
+
+      Images: db.image.count(),
+      SVGs: db.svg.count()
+    };
+
+    const entries = Object.entries(queries);
+
+    const [values, recentEvents] = await Promise.all([
+      Promise.all(entries.map(([, query]) => query)),
+      SuperEvents.list({ limit: 10 })
+    ]);
+
+    return {
+      counts: Object.fromEntries(
+        entries.map(([name], i) => [name, values[i]])
+      ),
+      recentEvents
+    };
+  }
+};
+
+// ========================================
 // FILE: src/lib/server/taleem-backend/super/superDeck/SuperDeck.js
 // ========================================
 
@@ -3683,6 +3944,276 @@ export const SuperDeck = {
 };
 
 // ========================================
+// FILE: src/lib/server/taleem-backend/super/superEvents/SuperEvents.js
+// ========================================
+
+import db from "../../../db.js";
+import { fail } from "../../../system/fail.js";
+
+function shape(event) {
+  let metadata = null;
+
+  try {
+    metadata = JSON.parse(event.metadata);
+  } catch {}
+
+  return { ...event, metadata };
+}
+
+function date(value) {
+  const result = new Date(value);
+  if (Number.isNaN(result.getTime())) fail(400, "Invalid date.");
+  return result;
+}
+
+function paginate(items, filters) {
+  const limit = Math.min(500, Math.max(1, Math.floor(Number(filters.limit) || 100)));
+  const offset = Math.max(0, Math.floor(Number(filters.offset) || 0));
+
+  return items.slice(offset, offset + limit);
+}
+
+async function readEvents(filters = {}) {
+  const where = {};
+
+  if (filters.type) where.type = filters.type;
+
+  if (filters.name) {
+    where.name = Array.isArray(filters.name)
+      ? { in: filters.name }
+      : filters.name;
+  }
+
+  if (filters.from || filters.to) {
+    where.createdAt = {};
+
+    if (filters.from) where.createdAt.gte = date(filters.from);
+    if (filters.to) where.createdAt.lte = date(filters.to);
+  }
+
+  const events = await db.events.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }]
+  });
+
+  return events.map(shape);
+}
+
+export const SuperEvents = {
+
+  async list(filters = {}) {
+    return paginate(await readEvents(filters), filters);
+  },
+
+  async getTeacherEvents(teacherId, filters = {}) {
+    if (!Number.isInteger(teacherId) || teacherId < 1)
+      fail(400, "Invalid Teacher ID.");
+
+    const events = await readEvents(filters);
+
+    return paginate(events.filter(({ metadata: m }) =>
+      m && (
+        m.teacherId === teacherId ||
+        m.fromTeacherId === teacherId ||
+        m.toTeacherId === teacherId
+      )
+    ), filters);
+  },
+
+  async getDeckEvents(deckId, filters = {}) {
+    if (typeof deckId !== "string" || !deckId.trim())
+      fail(400, "Invalid Deck ID.");
+
+    const [versions, history, events] = await Promise.all([
+      db.audio.findMany({
+        where: { librarySlug: deckId },
+        select: { slug: true }
+      }),
+      db.events.findMany({
+        where: { metadata: { contains: JSON.stringify(deckId) } }
+      }),
+      readEvents(filters)
+    ]);
+
+    const audioSlugs = new Set(versions.map(v => v.slug));
+
+    // Include historical Versions that may have been deleted.
+    for (const event of history.map(shape)) {
+      const m = event.metadata;
+
+      if (m?.deckSlug === deckId && m.audioSlug)
+        audioSlugs.add(m.audioSlug);
+
+      if (m?.sourceDeckSlug === deckId && m.sourceAudioSlug)
+        audioSlugs.add(m.sourceAudioSlug);
+    }
+
+    return paginate(events.filter(({ metadata: m }) =>
+      m && (
+        m.deckSlug === deckId ||
+        m.sourceDeckSlug === deckId ||
+        audioSlugs.has(m.audioSlug) ||
+        audioSlugs.has(m.sourceAudioSlug)
+      )
+    ), filters);
+  },
+
+  async getVersionEvents(audioId, filters = {}) {
+    if (typeof audioId !== "string" || !audioId.trim())
+      fail(400, "Invalid Version ID.");
+
+    const events = await readEvents(filters);
+
+    return paginate(events.filter(({ metadata: m }) =>
+      m && (
+        m.audioSlug === audioId ||
+        m.sourceAudioSlug === audioId ||
+        m.previousPrimary === audioId
+      )
+    ), filters);
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superInquiries/SuperInquiries.js
+// ========================================
+
+import db from "../../../db.js";
+import { AdminRole, InquiryStatus } from "@prisma/client";
+import { fail } from "../../../system/fail.js";
+
+const USER_SELECT = { id: true, email: true, name: true };
+const STATUSES = Object.values(InquiryStatus);
+
+function shape(row) {
+  let tags = [];
+  try {
+    const parsed = JSON.parse(row.tags ?? "[]");
+    if (Array.isArray(parsed)) tags = parsed;
+  } catch {}
+
+  return { ...row, tags };
+}
+
+async function mustExist(client, inquiryId) {
+  if (!Number.isInteger(inquiryId) || inquiryId < 1)
+    fail(400, "Invalid Inquiry ID.");
+
+  const inquiry = await client.inquiry.findUnique({
+    where: { id: inquiryId },
+    include: { user: { select: USER_SELECT } }
+  });
+
+  if (!inquiry) fail(404, "Inquiry not found.");
+  return inquiry;
+}
+
+export const SuperInquiries = {
+
+  async list(filters = {}) {
+    const where = {};
+
+    if (filters.status !== undefined) {
+      if (!STATUSES.includes(filters.status))
+        fail(400, "Invalid Inquiry status.");
+
+      where.status = filters.status;
+    }
+
+    if (filters.courseSlug) where.courseSlug = filters.courseSlug;
+    if (filters.userId) where.userId = filters.userId;
+
+    if (filters.tag)
+      where.tags = { contains: JSON.stringify(filters.tag) };
+
+    const page = Math.max(1, Math.floor(Number(filters.page) || 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(Number(filters.pageSize) || 20)));
+
+    const [items, total] = await Promise.all([
+      db.inquiry.findMany({
+        where,
+        include: { user: { select: USER_SELECT } },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize
+      }),
+      db.inquiry.count({ where })
+    ]);
+
+    return {
+      items: items.map(shape),
+      total,
+      page,
+      pageSize,
+      pages: Math.max(1, Math.ceil(total / pageSize))
+    };
+  },
+
+  async get(inquiryId) {
+    return shape(await mustExist(db, inquiryId));
+  },
+
+  async reply(inquiryId, text, superId) {
+    const reply = typeof text === "string" ? text.trim() : "";
+    if (!reply) fail(400, "Write a reply first.");
+
+    if (!Number.isInteger(superId) || superId < 1)
+      fail(400, "Invalid Super ID.");
+
+    return db.$transaction(async tx => {
+      const superAdmin = await tx.admin.findFirst({
+        where: {
+          id: superId,
+          role: AdminRole.SUPER_ADMIN,
+          isActive: true
+        }
+      });
+
+      if (!superAdmin) fail(403, "Super unavailable.");
+
+      await mustExist(tx, inquiryId);
+
+      return shape(await tx.inquiry.update({
+        where: { id: inquiryId },
+        data: {
+          reply,
+          repliedBy: superAdmin.email,
+          repliedAt: new Date(),
+          replyReadAt: null,
+          status: InquiryStatus.ANSWERED
+        }
+      }));
+    });
+  },
+
+  async setStatus(inquiryId, status) {
+    if (!STATUSES.includes(status))
+      fail(400, "Invalid Inquiry status.");
+
+    await mustExist(db, inquiryId);
+
+    return shape(await db.inquiry.update({
+      where: { id: inquiryId },
+      data: { status }
+    }));
+  },
+
+  async setTags(inquiryId, tags) {
+    if (!Array.isArray(tags) || !tags.every(t => typeof t === "string"))
+      fail(400, "Invalid tags.");
+
+    await mustExist(db, inquiryId);
+
+    return shape(await db.inquiry.update({
+      where: { id: inquiryId },
+      data: {
+        tags: JSON.stringify([...new Set(tags.map(t => t.trim()).filter(Boolean))])
+      }
+    }));
+  }
+};
+
+// ========================================
 // FILE: src/lib/server/taleem-backend/super/Super.js
 // ========================================
 
@@ -3690,72 +4221,1068 @@ import { SuperTeacher } from "./superTeacher/SuperTeacher.js";
 import { SuperDeck } from "./superDeck/SuperDeck.js";
 import { SuperVersions } from "./superVersions/SuperVersions.js";
 
+import { SuperTeacherManagement } from "./superTeacher/SuperTeacherManagement.js";
+import { SuperTeacherQueries } from "./superTeacher/SuperTeacherQueries.js";
+import { SuperStudentManagement } from "./superStudent/SuperStudentManagement.js";
+import { SuperCourse } from "./superSyllabus/SuperCourse.js";
+import { SuperGroup } from "./superSyllabus/SuperGroup.js";
+import { SuperSyllabus } from "./superSyllabus/SuperSyllabus.js";
+import { SuperMedia } from "./superMedia/SuperMedia.js";
+import { SuperSubscriptions } from "./superSubscriptions/SuperSubscriptions.js";
+import { SuperInquiries } from "./superInquiries/SuperInquiries.js";
+import { SuperEvents } from "./superEvents/SuperEvents.js";
+import { SuperAnalytics } from "./superAnalytics/SuperAnalytics.js";
+import { SuperDashboard } from "./superDashboard/SuperDashboard.js";
+
 export const Super = {
+  ...SuperDashboard,
+  ...SuperTeacherManagement,
+  ...SuperStudentManagement,
 
-  async getDashboard() {},
-
-  // Teacher management
-  async makeTeacher(data) {},
-  async getTeacher(teacherId) {},
-  async getTeachers() {},
-  async deleteTeacher(teacherId) {},
-
-  // Student management
-  async makeStudent(data) {},
-  async getStudent(studentId) {},
-  async getStudents() {},
-  async deleteStudent(studentId) {},
-
-  // Business modules
-  Teacher: SuperTeacher,
+  Teacher: { ...SuperTeacher, ...SuperTeacherQueries },
   Deck: SuperDeck,
-  Versions: SuperVersions
-
+  Versions: SuperVersions,
+  Syllabus: { ...SuperCourse, ...SuperGroup, ...SuperSyllabus },
+  Media: SuperMedia,
+  Subscriptions: SuperSubscriptions,
+  Inquiries: SuperInquiries,
+  Events: SuperEvents,
+  Analytics: SuperAnalytics
 };
 
-/*
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superMedia/SuperMedia.js
+// ========================================
 
-// Future independent module: SuperSyllabus.js
+import db from "../../../db.js";
+import { config } from "../../../../config.js";
+import { fail } from "../../../system/fail.js";
+import { makeAssetHandlers, str, shape } from "../../../modules/_asset.js";
+import * as svg from "../../../modules/svg.js";
+import { join, basename, extname } from "node:path";
+import { mkdir, open, access, unlink } from "node:fs/promises";
 
-Syllabus: {
-  async getCourses() {},
-  async getCourse(courseId) {},
-  async createCourse(data) {},
-  async updateCourse(courseId, data) {},
+const images = makeAssetHandlers("image");
+const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
+const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
-  async getGroups(courseId) {},
-  async getGroup(groupId) {},
-  async createGroup(data) {},
-  async updateGroup(groupId, data) {},
+function imagePath(slug) {
+  if (!slug || basename(slug) !== slug || /[\\/]/.test(slug))
+    fail(400, "Invalid Image filename.");
 
-  async getDecks(filters) {},
-  async getDeck(deckId) {},
-  async createDeck(data) {},
-  async wipeSyllabusHook(deckId) {}
-},
+  if (!IMAGE_EXTENSIONS.includes(extname(slug).toLowerCase()))
+    fail(400, "Unsupported Image extension.");
 
-// Future independent module: SuperMedia.js
-
-Media: {
-  async getImages() {},
-  async getSVGs() {},
-  async getImage(imageId) {},
-  async getSVG(svgId) {},
-  async uploadImage(data) {},
-  async createSVG(data) {},
-  async updateSVG(svgId, data) {}
-},
-
-// Future independent module: SuperEvents.js
-
-Events: {
-  async list(filters) {},
-  async getTeacherEvents(teacherId) {},
-  async getDeckEvents(deckId) {},
-  async getVersionEvents(audioId) {}
+  return join(config.imageDir, slug);
 }
 
-*/
+async function removeFile(path) {
+  try {
+    await unlink(path);
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+}
+
+function references(value, names) {
+  if (typeof value === "string") {
+    let decoded = value;
+
+    try {
+      decoded = decodeURIComponent(value);
+    } catch {}
+
+    return names.some(name =>
+      value.toLowerCase().includes(name) ||
+      decoded.toLowerCase().includes(name)
+    );
+  }
+
+  if (value && typeof value === "object")
+    return Object.values(value).some(v => references(v, names));
+
+  return false;
+}
+
+async function requireUnused(client, slug, isSVG = false) {
+  const names = [slug.toLowerCase()];
+
+  if (isSVG && !slug.toLowerCase().endsWith(".svg"))
+    names.push(`${slug.toLowerCase()}.svg`);
+
+  const items = await client.library.findMany({
+    select: { slug: true, body: true, thumbnail: true }
+  });
+
+  for (const item of items) {
+    let body = item.body;
+
+    try {
+      body = JSON.parse(body);
+    } catch {}
+
+    if (references(body, names) || references(item.thumbnail, names))
+      fail(409, `Asset is used by Library item "${item.slug}".`);
+  }
+
+  const [courses, groups] = await Promise.all([
+    client.course.findMany({ select: { slug: true, thumbnail: true } }),
+    client.group.findMany({ select: { slug: true, thumbnail: true } })
+  ]);
+
+  if ([...courses, ...groups].some(item => references(item.thumbnail, names)))
+    fail(409, "Asset is used as a Course or Group thumbnail.");
+}
+
+export const SuperMedia = {
+
+  // Images
+
+  async getImages(filters = {}) {
+    return images.list(filters);
+  },
+
+  async getImage(imageId) {
+    return images.get({ slug: imageId });
+  },
+
+  async createImage(input) {
+    const slug = str(input.slug);
+    const path = imagePath(slug);
+
+    try {
+      await access(path);
+    } catch (err) {
+      if (err.code === "ENOENT") fail(404, "Image file not found.");
+      throw err;
+    }
+
+    return images.create({ ...input, slug });
+  },
+
+  async uploadImage(input) {
+    const file = input.file;
+
+    if (!file || typeof file.arrayBuffer !== "function")
+      fail(400, "Image file is required.");
+
+    if (!IMAGE_TYPES.includes(file.type))
+      fail(400, "Unsupported Image type.");
+
+    const slug = str(file.name);
+    const path = imagePath(slug);
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    if (!buffer.length) fail(400, "Empty Image file.");
+
+    await mkdir(config.imageDir, { recursive: true });
+
+    let created = false;
+
+    try {
+      const handle = await open(path, "wx");
+      created = true;
+
+      try {
+        await handle.writeFile(buffer);
+      } finally {
+        await handle.close();
+      }
+
+      return await images.create({
+        slug,
+        title: input.title,
+        tags: input.tags
+      });
+    } catch (err) {
+      if (created) await removeFile(path);
+      if (err.code === "EEXIST") fail(409, "Image already exists.");
+      throw err;
+    }
+  },
+
+  async updateImage(imageId, changes) {
+    return images.update({ slug: imageId, changes });
+  },
+
+  async deleteImage(imageId) {
+    const slug = str(imageId);
+    const path = imagePath(slug);
+
+    await db.$transaction(async tx => {
+      const item = await tx.image.findUnique({ where: { slug } });
+      if (!item) fail(404, "Image not found.");
+
+      await requireUnused(tx, slug);
+      await tx.image.delete({ where: { slug } });
+    });
+
+    try {
+      await removeFile(path);
+    } catch {
+      return { deleted: true, cleanupPending: true };
+    }
+
+    return { deleted: true };
+  },
+
+  // SVGs
+
+  async getSVGs(filters = {}) {
+    return svg.list(filters);
+  },
+
+  async getSVG(svgId) {
+    return svg.get({ slug: svgId });
+  },
+
+  async createSVG(input) {
+    return svg.create(input);
+  },
+
+  async updateSVG(svgId, changes) {
+    return svg.update({ slug: svgId, changes });
+  },
+
+  async bulkCreateSVGs(slugs) {
+    return svg.bulkCreate({ slugs });
+  },
+
+  async deleteSVG(svgId) {
+    const slug = str(svgId);
+
+    return db.$transaction(async tx => {
+      const item = await tx.svg.findUnique({ where: { slug } });
+      if (!item) fail(404, "SVG not found.");
+
+      await requireUnused(tx, slug, true);
+      await tx.svg.delete({ where: { slug } });
+
+      return { deleted: true };
+    });
+  },
+
+  // Combined shared Media catalogue
+
+  async getAssets(filters = {}) {
+    const search = str(filters.search);
+    const where = search ? {
+      OR: [
+        { slug: { contains: search } },
+        { title: { contains: search } }
+      ]
+    } : {};
+
+    const select = {
+      slug: true, title: true, tags: true, createdAt: true
+    };
+
+    const [images, svgs, audios] = await Promise.all([
+      db.image.findMany({ where, select }),
+      db.svg.findMany({ where, select }),
+      db.audio.findMany({
+        where: { ...where, librarySlug: null },
+        select
+      })
+    ]);
+
+    return [
+      ...images.map(item => ({ type: "image", ...shape(item) })),
+      ...svgs.map(item => ({ type: "svg", ...shape(item) })),
+      ...audios.map(item => ({ type: "audio", ...shape(item) }))
+    ];
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superStudent/SuperStudentManagement.js
+// ========================================
+
+import db from "../../../db.js";
+import { fail } from "../../../system/fail.js";
+
+const SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  createdAt: true
+};
+
+export const SuperStudentManagement = {
+
+  async getStudents(filters = {}) {
+    const where = {};
+    const search = typeof filters.search === "string"
+      ? filters.search.trim()
+      : "";
+
+    if (search) {
+      where.OR = [
+        { email: { contains: search } },
+        { name: { contains: search } }
+      ];
+    }
+
+    return db.user.findMany({
+      where,
+      select: SELECT,
+      orderBy: { createdAt: "desc" }
+    });
+  },
+
+  async getStudent(studentId) {
+    if (!Number.isInteger(studentId) || studentId < 1)
+      fail(400, "Invalid Student ID.");
+
+    const student = await db.user.findUnique({
+      where: { id: studentId },
+      select: SELECT
+    });
+
+    if (!student) fail(404, "Student not found.");
+    return student;
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superSubscriptions/SuperSubscriptions.js
+// ========================================
+
+import db from "../../../db.js";
+import { fail } from "../../../system/fail.js";
+
+const str = value => typeof value === "string" ? value.trim() : "";
+
+function isActive(s, now = new Date()) {
+  return s.startsAt <= now &&
+    !s.cancelledAt &&
+    (s.endsAt === null || s.endsAt >= now);
+}
+
+function addMonths(date, months) {
+  const result = new Date(date);
+  result.setMonth(result.getMonth() + months);
+  return result;
+}
+
+export const SuperSubscriptions = {
+
+  async list(filters = {}) {
+    const where = {};
+
+    if (filters.courseSlug)
+      where.courseSlug = str(filters.courseSlug);
+
+    if (filters.userEmail) {
+      const user = await db.user.findUnique({
+        where: { email: str(filters.userEmail) }
+      });
+
+      if (!user) return [];
+      where.userId = user.id;
+    }
+
+    const rows = await db.subscription.findMany({
+      where,
+      include: {
+        user: { select: { id: true, email: true, name: true } },
+        course: { select: { slug: true, title: true } }
+      },
+      orderBy: { startsAt: "desc" }
+    });
+
+    const now = new Date();
+    const result = rows.map(s => ({ ...s, active: isActive(s, now) }));
+
+    return typeof filters.active === "boolean"
+      ? result.filter(s => s.active === filters.active)
+      : result;
+  },
+
+  async grant(input) {
+    const userEmail = str(input.userEmail);
+    const courseSlug = str(input.courseSlug);
+    const lifetime = input.lifetime === true;
+    const months = Number(input.months);
+
+    if (!userEmail) fail(400, "Student email is required.");
+    if (!courseSlug) fail(400, "Course slug is required.");
+
+    if (!lifetime && (!Number.isInteger(months) || months < 1 || months > 36))
+      fail(400, "Subscription duration must be between 1 and 36 months.");
+
+    const amount = input.amount == null ? null : Number(input.amount);
+
+    if (amount !== null && (!Number.isInteger(amount) || amount < 0))
+      fail(400, "Invalid subscription amount.");
+
+    return db.$transaction(async tx => {
+      const user = await tx.user.findUnique({
+        where: { email: userEmail }
+      });
+
+      if (!user) fail(404, "Student not found.");
+
+      const course = await tx.course.findUnique({
+        where: { slug: courseSlug }
+      });
+
+      if (!course) fail(404, "Course not found.");
+
+      const now = new Date();
+
+      const existing = await tx.subscription.findMany({
+        where: {
+          userId: user.id,
+          courseSlug,
+          cancelledAt: null
+        }
+      });
+
+      const active = existing.filter(s => isActive(s, now) || s.startsAt > now);
+
+      if (active.some(s => s.endsAt === null))
+        fail(409, "Student already has lifetime access to this Course.");
+
+      const startsAt = active.reduce(
+        (latest, s) => s.endsAt > latest ? s.endsAt : latest,
+        now
+      );
+
+      const endsAt = lifetime ? null : addMonths(startsAt, months);
+
+      return tx.subscription.create({
+        data: {
+          userId: user.id,
+          courseSlug,
+          startsAt,
+          endsAt,
+          amount
+        }
+      });
+    });
+  },
+
+  async revoke(subscriptionId) {
+    if (!Number.isInteger(subscriptionId) || subscriptionId < 1)
+      fail(400, "Invalid Subscription ID.");
+
+    return db.$transaction(async tx => {
+      const subscription = await tx.subscription.findUnique({
+        where: { id: subscriptionId }
+      });
+
+      if (!subscription) fail(404, "Subscription not found.");
+      if (subscription.cancelledAt) fail(409, "Subscription already cancelled.");
+
+      return tx.subscription.update({
+        where: { id: subscriptionId },
+        data: { cancelledAt: new Date() }
+      });
+    });
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superSyllabus/SuperCourse.js
+// ========================================
+
+
+import db from "../../../db.js";
+import { CourseAccess } from "@prisma/client";
+import { fail } from "../../../system/fail.js";
+
+const ORDER = [{ sortOrder: "asc" }, { slug: "asc" }];
+const ACCESS = Object.values(CourseAccess);
+
+function str(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseList(value) {
+  try {
+    const list = JSON.parse(value ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function fields(src) {
+  const data = {};
+
+  if (src.title !== undefined) {
+    if (!str(src.title)) fail(400, "Title cannot be empty.");
+    data.title = str(src.title);
+  }
+
+  if (src.description !== undefined) data.description = src.description;
+  if (src.thumbnail !== undefined) data.thumbnail = src.thumbnail;
+
+  if (src.access !== undefined) {
+    if (!ACCESS.includes(src.access)) fail(400, "Invalid Course access.");
+    data.access = src.access;
+  }
+
+  if (src.price !== undefined) {
+    const price = Number(src.price);
+    if (!Number.isInteger(price) || price < 0) fail(400, "Invalid price.");
+    data.price = price;
+  }
+
+  if (src.sortOrder !== undefined) {
+    const sortOrder = Number(src.sortOrder);
+    if (!Number.isInteger(sortOrder)) fail(400, "Invalid sort order.");
+    data.sortOrder = sortOrder;
+  }
+
+  if (src.isActive !== undefined) {
+    if (typeof src.isActive !== "boolean") fail(400, "Invalid active state.");
+    data.isActive = src.isActive;
+  }
+
+  return data;
+}
+
+async function mustExist(client, slug) {
+  const course = await client.course.findUnique({ where: { slug } });
+  if (!course) fail(404, `Course "${slug}" not found.`);
+  return course;
+}
+
+export const SuperCourse = {
+
+  async getCourses(filters = {}) {
+    const where = {};
+
+    if (filters.access !== undefined) {
+      if (!ACCESS.includes(filters.access)) fail(400, "Invalid Course access.");
+      where.access = filters.access;
+    }
+
+    if (filters.isActive !== undefined) {
+      if (typeof filters.isActive !== "boolean") fail(400, "Invalid active state.");
+      where.isActive = filters.isActive;
+    }
+
+    return db.course.findMany({ where, orderBy: ORDER });
+  },
+
+  async getCourse(courseId) {
+    return mustExist(db, str(courseId));
+  },
+
+  async createCourse(input) {
+    const slug = str(input.slug);
+    if (!slug) fail(400, "Course slug is required.");
+    if (!str(input.title)) fail(400, "Course title is required.");
+
+    try {
+      return await db.course.create({
+        data: { slug, ...fields(input) }
+      });
+    } catch (err) {
+      if (err.code === "P2002") fail(409, `Course "${slug}" already exists.`);
+      throw err;
+    }
+  },
+
+  async updateCourse(courseId, changes) {
+    const slug = str(courseId);
+    await mustExist(db, slug);
+
+    const data = fields(changes ?? {});
+    if (!Object.keys(data).length) fail(400, "Nothing to update.");
+
+    return db.course.update({ where: { slug }, data });
+  },
+
+  async deleteCourse(courseId) {
+    const slug = str(courseId);
+
+    return db.$transaction(async tx => {
+      await mustExist(tx, slug);
+
+      const [groups, decks, subscriptions] = await Promise.all([
+        tx.group.count({ where: { courseSlug: slug } }),
+        tx.library.count({ where: { courseSlug: slug } }),
+        tx.subscription.count({ where: { courseSlug: slug } })
+      ]);
+
+      if (groups || decks || subscriptions)
+        fail(409, "Course contains Groups, Library items or Subscriptions.");
+
+      await tx.course.delete({ where: { slug } });
+
+      const admins = await tx.admin.findMany({
+        select: { id: true, courseSlugs: true }
+      });
+
+      for (const admin of admins) {
+        const courses = parseList(admin.courseSlugs);
+
+        if (courses.includes(slug)) {
+          await tx.admin.update({
+            where: { id: admin.id },
+            data: { courseSlugs: JSON.stringify(courses.filter(s => s !== slug)) }
+          });
+        }
+      }
+
+      return { ok: true };
+    });
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superSyllabus/SuperGroup.js
+// ========================================
+
+
+import db from "../../../db.js";
+import { fail } from "../../../system/fail.js";
+
+const ORDER = [{ sortOrder: "asc" }, { id: "asc" }];
+
+function str(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function fields(src) {
+  const data = {};
+
+  if (src.title !== undefined) {
+    if (!str(src.title)) fail(400, "Title cannot be empty.");
+    data.title = str(src.title);
+  }
+
+  if (src.description !== undefined) data.description = src.description;
+  if (src.thumbnail !== undefined) data.thumbnail = src.thumbnail;
+
+  return data;
+}
+
+async function mustExist(client, groupId) {
+  if (!Number.isInteger(groupId) || groupId < 1)
+    fail(400, "Invalid Group ID.");
+
+  const group = await client.group.findUnique({ where: { id: groupId } });
+  if (!group) fail(404, "Group not found.");
+  return group;
+}
+
+export const SuperGroup = {
+
+  async getGroups(courseId) {
+    const courseSlug = str(courseId);
+    if (!courseSlug) fail(400, "Course slug is required.");
+
+    return db.group.findMany({
+      where: { courseSlug },
+      orderBy: ORDER
+    });
+  },
+
+  async getGroup(groupId) {
+    return mustExist(db, groupId);
+  },
+
+  async createGroup(input) {
+    const courseSlug = str(input.courseSlug);
+    const slug = str(input.slug);
+
+    if (!courseSlug) fail(400, "Course slug is required.");
+    if (!slug) fail(400, "Group slug is required.");
+    if (!str(input.title)) fail(400, "Group title is required.");
+
+    try {
+      return await db.$transaction(async tx => {
+        const course = await tx.course.findUnique({
+          where: { slug: courseSlug }
+        });
+
+        if (!course) fail(404, "Course not found.");
+
+        const last = await tx.group.findFirst({
+          where: { courseSlug },
+          orderBy: { sortOrder: "desc" },
+          select: { sortOrder: true }
+        });
+
+        return tx.group.create({
+          data: {
+            courseSlug,
+            slug,
+            ...fields(input),
+            sortOrder: (last?.sortOrder ?? -1) + 1
+          }
+        });
+      });
+    } catch (err) {
+      if (err.code === "P2002") fail(409, "Group already exists in this Course.");
+      throw err;
+    }
+  },
+
+  async updateGroup(groupId, changes) {
+    await mustExist(db, groupId);
+
+    const data = fields(changes ?? {});
+    if (!Object.keys(data).length) fail(400, "Nothing to update.");
+
+    return db.group.update({
+      where: { id: groupId },
+      data
+    });
+  },
+
+  async deleteGroup(groupId) {
+    return db.$transaction(async tx => {
+      const group = await mustExist(tx, groupId);
+
+      const count = await tx.library.count({
+        where: {
+          courseSlug: group.courseSlug,
+          groupSlug: group.slug
+        }
+      });
+
+      if (count) fail(409, "Group contains Library items.");
+
+      await tx.group.delete({ where: { id: groupId } });
+
+      return { ok: true };
+    });
+  },
+
+  async reorderGroups(courseId, slugs) {
+    const courseSlug = str(courseId);
+    if (!courseSlug) fail(400, "Course slug is required.");
+
+    return db.$transaction(async tx => {
+      const course = await tx.course.findUnique({
+        where: { slug: courseSlug }
+      });
+
+      if (!course) fail(404, "Course not found.");
+
+      const groups = await tx.group.findMany({
+        where: { courseSlug },
+        select: { id: true, slug: true }
+      });
+
+      const known = new Map(groups.map(g => [g.slug, g.id]));
+
+      const valid =
+        Array.isArray(slugs) &&
+        slugs.length === known.size &&
+        new Set(slugs).size === slugs.length &&
+        slugs.every(slug => known.has(slug));
+
+      if (!valid)
+        fail(400, "Supply every Group slug exactly once.");
+
+      for (const [sortOrder, slug] of slugs.entries()) {
+        await tx.group.update({
+          where: { id: known.get(slug) },
+          data: { sortOrder }
+        });
+      }
+
+      return tx.group.findMany({
+        where: { courseSlug },
+        orderBy: ORDER
+      });
+    });
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superSyllabus/SuperSyllabus.js
+// ========================================
+
+
+import db from "../../../db.js";
+import { ContentType, LibraryStatus } from "@prisma/client";
+import { fail } from "../../../system/fail.js";
+import { trackEvent } from "../../../modules/analytics.js";
+
+const TYPES = Object.values(ContentType);
+const STATUSES = Object.values(LibraryStatus);
+const PLACEHOLDER_AUDIO = ["music.mp3", "music.opus"];
+const ORDER = [{ sortOrder: "asc" }, { slug: "asc" }];
+const str = value => typeof value === "string" ? value.trim() : "";
+
+function parseList(value) {
+  try {
+    const list = JSON.parse(value ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function shape(item) {
+  return { ...item, tags: parseList(item.tags) };
+}
+
+function withFlags(item) {
+  const { body, narration, ...rest } = item;
+  let hasDeck = false;
+  let hasAudio = !!item.primaryAudioSlug;
+
+  try {
+    const deck = JSON.parse(body);
+    hasDeck = Array.isArray(deck?.deck) && deck.deck.length > 0;
+    hasAudio ||= !!deck?.audio && !PLACEHOLDER_AUDIO.includes(deck.audio);
+  } catch {}
+
+  return { ...shape(rest), hasDeck, hasAudio, hasNarration: !!narration?.trim() };
+}
+
+function jsonText(value) {
+  if (value === null || typeof value === "string") return value;
+  if (typeof value === "object") return JSON.stringify(value);
+  fail(400, "Invalid content.");
+}
+
+function fields(input) {
+  const data = {};
+
+  if (input.title !== undefined) {
+    if (!str(input.title)) fail(400, "Title cannot be empty.");
+    data.title = str(input.title);
+  }
+
+  for (const key of ["description", "thumbnail", "narration"]) {
+    if (input[key] !== undefined) data[key] = input[key];
+  }
+
+  if (input.body !== undefined) data.body = jsonText(input.body);
+  if (input.meta !== undefined) data.meta = jsonText(input.meta);
+
+  if (input.tags !== undefined) {
+    if (!Array.isArray(input.tags) ||
+        !input.tags.every(tag => typeof tag === "string" && tag.trim()))
+      fail(400, "Invalid tags.");
+
+    data.tags = JSON.stringify([...new Set(input.tags.map(str))]);
+  }
+
+  if (input.sortOrder !== undefined) {
+    const sortOrder = Number(input.sortOrder);
+    if (!Number.isInteger(sortOrder)) fail(400, "Invalid sort order.");
+    data.sortOrder = sortOrder;
+  }
+
+  if (input.allowCommunication !== undefined) {
+    if (typeof input.allowCommunication !== "boolean")
+      fail(400, "Invalid communication setting.");
+
+    data.allowCommunication = input.allowCommunication;
+  }
+
+  return data;
+}
+
+async function mustExist(client, deckId) {
+  const item = await client.library.findUnique({
+    where: { slug: str(deckId) }
+  });
+
+  if (!item) fail(404, "Library item not found.");
+  return item;
+}
+
+async function requireGroup(client, courseSlug, groupSlug) {
+  const group = await client.group.findUnique({
+    where: { courseSlug_slug: { courseSlug, slug: groupSlug } }
+  });
+
+  if (!group) fail(404, "Group not found in Course.");
+}
+
+function hasAssignment(item) {
+  return item.deckAssignedToId !== null ||
+    item.audioAssignedToId !== null ||
+    item.submittedAt !== null;
+}
+
+async function requireNoAssignments(client, item) {
+  const retimings = await client.audio.count({
+    where: {
+      librarySlug: item.slug,
+      retimingAssignedToId: { not: null }
+    }
+  });
+
+  if (hasAssignment(item) || retimings)
+    fail(409, "Library item has outstanding assignments.");
+}
+
+function recordPublish(item) {
+  trackEvent("lesson.publish", {
+    slug: item.slug,
+    courseSlug: item.courseSlug,
+    role: "admin"
+  });
+}
+
+export const SuperSyllabus = {
+
+  async getDecks(filters = {}) {
+    const where = {};
+
+    if (filters.courseSlug) where.courseSlug = str(filters.courseSlug);
+    if (filters.groupSlug) where.groupSlug = str(filters.groupSlug);
+    if (filters.tag) where.tags = { contains: JSON.stringify(filters.tag) };
+
+    if (filters.type) {
+      if (!TYPES.includes(filters.type)) fail(400, "Invalid content type.");
+      where.type = filters.type;
+    }
+
+    if (filters.status) {
+      const statuses = Array.isArray(filters.status)
+        ? filters.status : [filters.status];
+
+      if (!statuses.every(s => STATUSES.includes(s)))
+        fail(400, "Invalid Library status.");
+
+      where.status = { in: statuses };
+    }
+
+    const items = await db.library.findMany({ where, orderBy: ORDER });
+    return items.map(withFlags);
+  },
+
+  async getDeck(deckId) {
+    return shape(await mustExist(db, deckId));
+  },
+
+  async createDeck(input) {
+    const slug = str(input.slug);
+    const courseSlug = str(input.courseSlug);
+    const groupSlug = str(input.groupSlug);
+    const type = input.type ?? ContentType.PLAYER;
+    const status = input.status ?? LibraryStatus.DRAFT;
+
+    if (!slug || !courseSlug || !groupSlug)
+      fail(400, "Slug, Course and Group are required.");
+
+    if (!TYPES.includes(type)) fail(400, "Invalid content type.");
+
+    if (![LibraryStatus.DRAFT, LibraryStatus.PUBLISHED].includes(status))
+      fail(400, "Invalid initial status.");
+
+    if (type === ContentType.PLAYER && status !== LibraryStatus.DRAFT)
+      fail(400, "A new Deck must begin as a Draft.");
+
+    try {
+      const item = await db.$transaction(async tx => {
+        await requireGroup(tx, courseSlug, groupSlug);
+
+        return tx.library.create({
+          data: {
+            ...fields(input),
+            slug,
+            courseSlug,
+            groupSlug,
+            type,
+            status,
+            title: str(input.title) || slug
+          }
+        });
+      });
+
+      if (item.status === LibraryStatus.PUBLISHED) recordPublish(item);
+      return shape(item);
+    } catch (err) {
+      if (err.code === "P2002") fail(409, "Library slug already exists.");
+      throw err;
+    }
+  },
+
+  async updateDeck(deckId, changes = {}) {
+    const result = await db.$transaction(async tx => {
+      const item = await mustExist(tx, deckId);
+      const data = fields(changes);
+
+      const editingContent =
+        changes.body !== undefined || changes.narration !== undefined;
+
+      if (item.type === ContentType.PLAYER && editingContent &&
+          (item.status !== LibraryStatus.DRAFT || item.frozenAt || hasAssignment(item)))
+        fail(409, "Deck content is locked.");
+
+      if (changes.status !== undefined && changes.status !== item.status) {
+        if (item.type === ContentType.PLAYER)
+          fail(409, "Use the Deck production workflow to change publication status.");
+
+        if (![LibraryStatus.DRAFT, LibraryStatus.PUBLISHED].includes(changes.status))
+          fail(400, "Invalid status.");
+
+        data.status = changes.status;
+      }
+
+      if (changes.courseSlug !== undefined || changes.groupSlug !== undefined) {
+        data.courseSlug = str(changes.courseSlug ?? item.courseSlug);
+        data.groupSlug = str(changes.groupSlug ?? item.groupSlug);
+        await requireGroup(tx, data.courseSlug, data.groupSlug);
+      }
+
+      if (!Object.keys(data).length) fail(400, "Nothing to update.");
+
+      const updated = await tx.library.update({
+        where: { slug: item.slug },
+        data
+      });
+
+      return {
+        item: updated,
+        published: item.status !== LibraryStatus.PUBLISHED &&
+          updated.status === LibraryStatus.PUBLISHED
+      };
+    });
+
+    if (result.published) recordPublish(result.item);
+    return shape(result.item);
+  },
+
+  async archiveDeck(deckId) {
+    return db.$transaction(async tx => {
+      const item = await mustExist(tx, deckId);
+      await requireNoAssignments(tx, item);
+
+      return shape(await tx.library.update({
+        where: { slug: item.slug },
+        data: { status: LibraryStatus.ARCHIVED }
+      }));
+    });
+  },
+
+  // Only unused Drafts can be permanently deleted.
+  async deleteDeck(deckId) {
+    return db.$transaction(async tx => {
+      const item = await mustExist(tx, deckId);
+      await requireNoAssignments(tx, item);
+
+      if (item.status !== LibraryStatus.DRAFT || item.frozenAt)
+        fail(409, "Only unfrozen Drafts can be deleted.");
+
+      const [versions, feedback] = await Promise.all([
+        tx.audio.count({ where: { librarySlug: item.slug } }),
+        tx.feedback.count({ where: { librarySlug: item.slug } })
+      ]);
+
+      if (versions || feedback || withFlags(item).hasAudio)
+        fail(409, "Library item has dependent content or history.");
+
+      await tx.library.delete({ where: { slug: item.slug } });
+      return { ok: true };
+    });
+  }
+};
 
 // ========================================
 // FILE: src/lib/server/taleem-backend/super/superTeacher/AudioAssignment.js
@@ -4239,6 +5766,249 @@ export const SuperTeacher = {
   ...AudioAssignment,
   ...RetimingAssignment
 
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superTeacher/SuperTeacherManagement.js
+// ========================================
+
+
+import db from "../../../db.js";
+import { AdminRole } from "@prisma/client";
+import { fail } from "../../../system/fail.js";
+import { hashPassword } from "../../../system/auth.js";
+
+function parseList(value) {
+  try {
+    const list = JSON.parse(value ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function shape(teacher) {
+  const { password, ...safe } = teacher;
+  return { ...safe, courseSlugs: parseList(safe.courseSlugs) };
+}
+
+function slugList(value) {
+  if (!Array.isArray(value) || !value.every(s => typeof s === "string" && s.trim()))
+    fail(400, "Invalid Course slug list.");
+
+  return JSON.stringify([...new Set(value.map(s => s.trim()))]);
+}
+
+function validatePassword(password) {
+  if (typeof password !== "string" || password.length < 6)
+    fail(400, "Password must be at least 6 characters.");
+}
+
+async function mustExist(client, teacherId) {
+  if (!Number.isInteger(teacherId) || teacherId < 1)
+    fail(400, "Invalid Teacher ID.");
+
+  const teacher = await client.admin.findFirst({
+    where: { id: teacherId, role: AdminRole.ADMIN }
+  });
+
+  if (!teacher) fail(404, "Teacher not found.");
+  return teacher;
+}
+
+export const SuperTeacherManagement = {
+
+  async getTeachers(filters = {}) {
+    const where = { role: AdminRole.ADMIN };
+
+    if (filters.isActive !== undefined) {
+      if (typeof filters.isActive !== "boolean")
+        fail(400, "Invalid active state.");
+      where.isActive = filters.isActive;
+    }
+
+    const teachers = await db.admin.findMany({
+      where,
+      orderBy: { email: "asc" }
+    });
+
+    return teachers.map(shape);
+  },
+
+  async getTeacher(teacherId) {
+    return shape(await mustExist(db, teacherId));
+  },
+
+  async makeTeacher(input) {
+    const email = typeof input.email === "string" ? input.email.trim() : "";
+
+    if (!email || !email.includes("@"))
+      fail(400, "A valid email is required.");
+
+    validatePassword(input.password);
+
+    if (input.role !== undefined && input.role !== AdminRole.ADMIN)
+      fail(403, "Only Teacher accounts can be created.");
+
+    try {
+      return shape(await db.admin.create({
+        data: {
+          email,
+          password: await hashPassword(input.password),
+          role: AdminRole.ADMIN,
+          courseSlugs: slugList(input.courseSlugs ?? [])
+        }
+      }));
+    } catch (err) {
+      if (err.code === "P2002") fail(409, "Teacher email already exists.");
+      throw err;
+    }
+  },
+
+  async updateTeacher(teacherId, changes = {}) {
+    const data = {};
+
+    if (changes.password !== undefined) {
+      validatePassword(changes.password);
+      data.password = await hashPassword(changes.password);
+    }
+
+    if (changes.courseSlugs !== undefined)
+      data.courseSlugs = slugList(changes.courseSlugs);
+
+    if (changes.role !== undefined && changes.role !== AdminRole.ADMIN)
+      fail(403, "Teacher role cannot be changed.");
+
+    if (changes.isActive !== undefined) {
+      if (typeof changes.isActive !== "boolean")
+        fail(400, "Invalid active state.");
+
+      data.isActive = changes.isActive;
+    }
+
+    if (!Object.keys(data).length) fail(400, "Nothing to update.");
+
+    return db.$transaction(async tx => {
+      await mustExist(tx, teacherId);
+
+      if (data.isActive === false) {
+        const [decks, audios, retimings] = await Promise.all([
+          tx.library.count({ where: { deckAssignedToId: teacherId } }),
+          tx.library.count({ where: { audioAssignedToId: teacherId } }),
+          tx.audio.count({ where: { retimingAssignedToId: teacherId } })
+        ]);
+
+        if (decks || audios || retimings)
+          fail(409, "Unassign all Decks, Audios and Retimings before deactivation.");
+      }
+
+      return shape(await tx.admin.update({
+        where: { id: teacherId },
+        data
+      }));
+    });
+  }
+};
+
+// ========================================
+// FILE: src/lib/server/taleem-backend/super/superTeacher/SuperTeacherQueries.js
+// ========================================
+
+
+import db from "../../../db.js";
+import { fail } from "../../../system/fail.js";
+import { SuperTeacher } from "./SuperTeacher.js";
+import { SuperTeacherManagement } from "./SuperTeacherManagement.js";
+import { SuperEvents } from "../superEvents/SuperEvents.js";
+
+const COMPLETION_EVENTS = Object.freeze([
+  "DeckAccepted",
+  "VersionUploaded",
+  "VersionRetimed"
+]);
+
+export const SuperTeacherQueries = {
+
+  async getVersions(teacherId, filters = {}) {
+    await SuperTeacherManagement.getTeacher(teacherId);
+
+    const where = {
+      uploadedById: teacherId,
+      librarySlug: { not: null }
+    };
+
+    if (filters.unreviewed !== undefined) {
+      if (typeof filters.unreviewed !== "boolean")
+        fail(400, "Invalid review filter.");
+
+      where.viewedAt = filters.unreviewed ? null : { not: null };
+    }
+
+    if (filters.deckId)
+      where.librarySlug = filters.deckId;
+
+    return db.audio.findMany({
+      where,
+      include: {
+        library: {
+          select: {
+            slug: true,
+            title: true,
+            courseSlug: true,
+            groupSlug: true,
+            primaryAudioSlug: true
+          }
+        }
+      },
+      orderBy: [{ createdAt: "desc" }, { slug: "asc" }]
+    });
+  },
+
+  async getRecentlyCompleted(teacherId, filters = {}) {
+    await SuperTeacherManagement.getTeacher(teacherId);
+
+    return SuperEvents.getTeacherEvents(teacherId, {
+      ...filters,
+      limit: filters.limit ?? 20,
+      name: COMPLETION_EVENTS
+    });
+  },
+
+  async getDashboard(teacherId) {
+    const teacher = await SuperTeacherManagement.getTeacher(teacherId);
+
+    const [
+      AssignedDecks,
+      AssignedAudios,
+      AssignedRetimings,
+      Versions,
+      RecentlyCompleted
+    ] = await Promise.all([
+      SuperTeacher.getAssignedDecks(teacherId),
+      SuperTeacher.getAssignedAudios(teacherId),
+      SuperTeacher.getAssignedRetimings(teacherId),
+      SuperTeacherQueries.getVersions(teacherId),
+      SuperTeacherQueries.getRecentlyCompleted(teacherId)
+    ]);
+
+    return {
+      teacher,
+      AssignedDecks,
+      AssignedAudios,
+      AssignedRetimings,
+      Versions,
+      RecentlyCompleted,
+
+      counts: {
+        AssignedDecks: AssignedDecks.length,
+        SubmittedDecks: AssignedDecks.filter(d => d.submittedAt !== null).length,
+        AssignedAudios: AssignedAudios.length,
+        AssignedRetimings: AssignedRetimings.length,
+        Versions: Versions.length,
+        UnreviewedVersions: Versions.filter(v => v.viewedAt === null).length
+      }
+    };
+  }
 };
 
 // ========================================

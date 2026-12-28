@@ -2,11 +2,11 @@ import { AssignedDecks } from "./assignedDecks/AssignedDecks.js";
 import { AssignedAudios } from "./assignedAudios/AssignedAudios.js";
 import { AssignedRetimings } from "./assignedRetimings/AssignedRetimings.js";
 import { Versions } from "./versions/Versions.js";
+import { TeacherAccount } from "./teacherAccount/TeacherAccount.js";
+import { TeacherMedia } from "./teacherMedia/TeacherMedia.js";
 
 export const Teacher = {
-
-  async getDashboard(teacherId) {},
-  async getProfile(teacherId) {},
+  ...TeacherAccount,
 
   AssignedDecks,
 
@@ -15,9 +15,7 @@ export const Teacher = {
 
     async getVersions(teacherId, deckId) {
       const deck = await AssignedAudios.get(teacherId, deckId);
-
       if (!deck) throw new Error("Audio assignment unavailable");
-
       return deck.Versions;
     },
 
@@ -37,11 +35,5 @@ export const Teacher = {
     preview: Versions.previewVersion
   },
 
-  Media: {
-    async getImages() {},
-    async getSVGs() {},
-    async getImage(imageId) {},
-    async getSVG(svgId) {}
-  }
-
+  Media: TeacherMedia
 };
