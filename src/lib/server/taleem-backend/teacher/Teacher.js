@@ -1,4 +1,7 @@
 import { AssignedDecks } from "./assignedDecks/AssignedDecks.js";
+import { AssignedAudios } from "./assignedAudios/AssignedAudios.js";
+import { AssignedRetimings } from "./assignedRetimings/AssignedRetimings.js";
+import { Versions } from "./versions/Versions.js";
 
 export const Teacher = {
 
@@ -8,22 +11,30 @@ export const Teacher = {
   AssignedDecks,
 
   AssignedAudios: {
-    async list(teacherId) {},
-    async get(teacherId, deckId) {},
-    async getVersions(teacherId, deckId) {},
-    async createVersion(teacherId, deckId, audio, timings) {}
+    ...AssignedAudios,
+
+    async getVersions(teacherId, deckId) {
+      const deck = await AssignedAudios.get(teacherId, deckId);
+
+      if (!deck) throw new Error("Audio assignment unavailable");
+
+      return deck.Versions;
+    },
+
+    async createVersion(teacherId, deckId, audio, timings) {
+      return Versions.uploadVersion(teacherId, deckId, {
+        title: audio.title,
+        file: audio.file,
+        timings
+      });
+    }
   },
 
-  AssignedRetimings: {
-    async list(teacherId) {},
-    async get(teacherId, audioId) {},
-    async saveTimings(teacherId, audioId, timings) {}
-  },
+  AssignedRetimings,
 
   Versions: {
-    async list(teacherId) {},
-    async get(teacherId, audioId) {},
-    async preview(teacherId, audioId) {}
+    ...Versions,
+    preview: Versions.previewVersion
   },
 
   Media: {

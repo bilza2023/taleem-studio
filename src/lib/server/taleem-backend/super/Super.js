@@ -1,4 +1,6 @@
 import { SuperTeacher } from "./superTeacher/SuperTeacher.js";
+import { SuperDeck } from "./superDeck/SuperDeck.js";
+import { SuperVersions } from "./superVersions/SuperVersions.js";
 
 export const Super = {
 
@@ -17,18 +19,13 @@ export const Super = {
   async deleteStudent(studentId) {},
 
   // Business modules
-  Teacher: SuperTeacher
+  Teacher: SuperTeacher,
+  Deck: SuperDeck,
+  Versions: SuperVersions
 
 };
 
 /*
-
-// Future independent module: SuperDeck.js
-
-Deck: {
-  async freeze(deckId) {},
-  async unfreeze(deckId) {}
-},
 
 // Future independent module: SuperSyllabus.js
 
@@ -47,17 +44,6 @@ Syllabus: {
   async getDeck(deckId) {},
   async createDeck(data) {},
   async wipeSyllabusHook(deckId) {}
-},
-
-// Future independent module: SuperVersions.js
-
-Versions: {
-  async getVersions(deckId) {},
-  async getVersion(audioId) {},
-  async previewVersion(audioId) {},
-  async publishVersion(audioId) {},
-  async deleteVersion(audioId) {},
-  async createDeckFromVersion(audioId, slug) {}
 },
 
 // Future independent module: SuperMedia.js

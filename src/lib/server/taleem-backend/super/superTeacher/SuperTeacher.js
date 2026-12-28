@@ -1,6 +1,8 @@
 import db from "../../../db.js";
 import { ContentType, LibraryStatus } from "@prisma/client";
 import { DeckSubmission } from "./DeckSubmission.js";
+import { AudioAssignment } from "./AudioAssignment.js";
+import { RetimingAssignment } from "./RetimingAssignment.js";
 
 const EventType = Object.freeze({ PRODUCTION: "PRODUCTION" });
 
@@ -43,6 +45,7 @@ export const SuperTeacher = {
 
   async getAssignedDecks(teacherId) {
     validateTeacherId(teacherId);
+
     return db.library.findMany({
       where: {
         type: ContentType.PLAYER,
@@ -52,8 +55,6 @@ export const SuperTeacher = {
     });
   },
 
-  async getAssignedAudios(teacherId) {},
-  async getAssignedRetimings(teacherId) {},
   async getVersions(teacherId) {},
   async getRecentlyCompleted(teacherId) {},
 
@@ -79,7 +80,9 @@ export const SuperTeacher = {
       if (result.count !== deckSlugs.length)
         throw new Error("One or more Decks cannot be assigned");
 
-      await recordDeckEvents(tx, EventName.DECK_ASSIGNED, deckSlugs, { teacherId });
+      await recordDeckEvents(tx, EventName.DECK_ASSIGNED, deckSlugs, {
+        teacherId
+      });
 
       return { teacherId, deckSlugs, count: result.count };
     });
@@ -104,7 +107,9 @@ export const SuperTeacher = {
       if (result.count !== deckSlugs.length)
         throw new Error("One or more Decks cannot be unassigned");
 
-      await recordDeckEvents(tx, EventName.DECK_UNASSIGNED, deckSlugs, { teacherId });
+      await recordDeckEvents(tx, EventName.DECK_UNASSIGNED, deckSlugs, {
+        teacherId
+      });
 
       return { teacherId, deckSlugs, count: result.count };
     });
@@ -114,6 +119,7 @@ export const SuperTeacher = {
   async reassignDeck(fromTeacherId, toTeacherId, deckId) {
     validateTeacherId(fromTeacherId);
     validateTeacherId(toTeacherId);
+
     if (fromTeacherId === toTeacherId) throw new Error("Same Teacher");
 
     const deckSlugs = normalizeDeckSlugs(deckId);
@@ -143,13 +149,9 @@ export const SuperTeacher = {
     });
   },
 
-  // Future production processes
-  async assignAudio(teacherId, deckId, showExistingVersions) {},
-  async assignRetiming(teacherId, audioId) {},
-  async unassignAudio(teacherId, deckId) {},
-  async unassignRetiming(teacherId, audioId) {},
-
-  // Deck submission and inspection
-  ...DeckSubmission
+  // Production modules
+  ...DeckSubmission,
+  ...AudioAssignment,
+  ...RetimingAssignment
 
 };
