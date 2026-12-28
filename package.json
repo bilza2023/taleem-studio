@@ -11,7 +11,8 @@
 		"lint": "prettier --check . && eslint .",
 		"test": "vitest run --fileParallelism=true",
 		"format": "prettier --write .",
-		"backup": "node scripts/server-backup.js"
+		"backup": "node scripts/server-backup.js",
+		"test:api": "vitest run tests/api --fileParallelism=false"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.4",

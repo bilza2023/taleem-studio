@@ -58,10 +58,25 @@ model Library {
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
   group              Group         @relation(fields: [courseSlug, groupSlug], references: [courseSlug, slug])
- feedbacks Feedback[]
+  feedbacks          Feedback[]
+
+  deckAssignedToId Int?
+  frozenAt         DateTime?
+  deckAssignedTo   Admin?    @relation("DeckAssignments", fields: [deckAssignedToId], references: [id], onDelete: Restrict)
+
+  submittedAt          DateTime?
+  audioAssignedToId    Int?
+  showExistingVersions Boolean   @default(false)
+  primaryAudioSlug     String?   @unique
+
+  audioAssignedTo Admin?  @relation("AudioAssignments", fields: [audioAssignedToId], references: [id], onDelete: Restrict)
+  primaryAudio    Audio?  @relation("PrimaryVersion", fields: [primaryAudioSlug], references: [slug], onDelete: Restrict)
+  Versions        Audio[] @relation("DeckVersions")
 
   @@index([courseSlug])
   @@index([groupSlug])
+  @@index([deckAssignedToId])
+  @@index([audioAssignedToId])
 }
 
 model User {
@@ -84,6 +99,24 @@ model Admin {
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+
+  AssignedDecks Library[] @relation("DeckAssignments")
+
+  AssignedAudios    Library[] @relation("AudioAssignments")
+  AssignedRetimings Audio[]   @relation("RetimingAssignments")
+  Versions          Audio[]   @relation("VersionUploads")
+  RetimedVersions   Audio[]   @relation("VersionRetiming")
+}
+
+model Events {
+  id        Int      @id @default(autoincrement())
+  type      String
+  name      String
+  metadata  String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([name, createdAt])
 }
 
 model Subscription {
@@ -124,6 +157,28 @@ model Audio {
   tags      String   @default("[]")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  librarySlug          String?
+  fileName             String?   @unique
+  timings              String?
+  uploadedById         Int?
+  viewedAt             DateTime?
+  remarks              String?
+  publishedAt          DateTime?
+  retimingAssignedToId Int?
+  retimedById          Int?
+  retimedAt            DateTime?
+
+  library            Library? @relation("DeckVersions", fields: [librarySlug], references: [slug], onDelete: Restrict)
+  uploadedBy         Admin?   @relation("VersionUploads", fields: [uploadedById], references: [id], onDelete: Restrict)
+  retimingAssignedTo Admin?   @relation("RetimingAssignments", fields: [retimingAssignedToId], references: [id], onDelete: Restrict)
+  retimedBy          Admin?   @relation("VersionRetiming", fields: [retimedById], references: [id], onDelete: Restrict)
+  primaryFor         Library? @relation("PrimaryVersion")
+
+  @@index([librarySlug])
+  @@index([uploadedById, createdAt])
+  @@index([retimingAssignedToId])
+  @@index([retimedById])
 }
 
 model AnalyticsEvent {
@@ -180,30 +235,28 @@ model Notification {
   @@index([userId, publishAt])
 }
 
-
 model Feedback {
-  id                  Int      @id @default(autoincrement())
-  userId              Int
-  librarySlug         String
-  courseSlug          String
-  overallRating       Int
-  understanding      Int
-  visualPresentation Int
-  teachingAudio      Int
-  contentDemand       String   @default("[]")
-  improvementComment String?
+  id                    Int      @id @default(autoincrement())
+  userId                Int
+  librarySlug           String
+  courseSlug            String
+  overallRating         Int
+  understanding         Int
+  visualPresentation    Int
+  teachingAudio         Int
+  contentDemand         String   @default("[]")
+  improvementComment    String?
   missingContentComment String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
-  Library             Library  @relation(fields: [librarySlug], references: [slug], onDelete: Cascade)
-  User                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Library Library @relation(fields: [librarySlug], references: [slug], onDelete: Cascade)
+  User    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, librarySlug])
   @@index([librarySlug])
   @@index([courseSlug, createdAt])
 }
-
 
 enum ContentType {
   ARTICLE
