@@ -58,7 +58,7 @@ model Library {
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
   group              Group         @relation(fields: [courseSlug, groupSlug], references: [courseSlug, slug])
-  Rating             Rating[]
+ feedbacks Feedback[]
 
   @@index([courseSlug])
   @@index([groupSlug])
@@ -71,7 +71,7 @@ model User {
   name          String?
   createdAt     DateTime       @default(now())
   inquiries     Inquiry[]
-  Rating        Rating[]
+  feedbacks     Feedback[]
   subscriptions Subscription[]
 }
 
@@ -180,23 +180,30 @@ model Notification {
   @@index([userId, publishAt])
 }
 
-model Rating {
-  id          Int      @id @default(autoincrement())
-  userId      Int
-  librarySlug String
-  courseSlug  String
-  stars       Int
-  options     String   @default("[]")
-  comment     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime
-  Library     Library  @relation(fields: [librarySlug], references: [slug], onDelete: Cascade)
-  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+model Feedback {
+  id                  Int      @id @default(autoincrement())
+  userId              Int
+  librarySlug         String
+  courseSlug          String
+  overallRating       Int
+  understanding      Int
+  visualPresentation Int
+  teachingAudio      Int
+  contentDemand       String   @default("[]")
+  improvementComment String?
+  missingContentComment String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  Library             Library  @relation(fields: [librarySlug], references: [slug], onDelete: Cascade)
+  User                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, librarySlug])
-  @@index([courseSlug, createdAt])
   @@index([librarySlug])
+  @@index([courseSlug, createdAt])
 }
+
 
 enum ContentType {
   ARTICLE
