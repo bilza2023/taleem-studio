@@ -61,7 +61,6 @@
   let selectedDeck = $state(null);
   let selectedVersion = $state(null);
   let previewDeck = $state(null);
-
   let confirmation = $state(null);
 
   let assignmentTitle = $derived(
@@ -415,7 +414,7 @@
     try {
       const [details, preview] = await Promise.allSettled([
         ProductionApi.getVersion(version.slug),
-        ProductionApi.previewVersion(version.slug)
+        ProductionApi.prepareForReview(version.librarySlug, version.slug)
       ]);
 
       if (key !== panelKey) return;
@@ -481,7 +480,7 @@
       `Publish "${version.slug}" as the primary audio version of this deck?`,
       "Publish",
       () => mutate(
-        () => ProductionApi.publishVersion(version.slug),
+        () => ProductionApi.publish(version.librarySlug, version.slug),
         "Version published successfully."
       )
     );
@@ -655,7 +654,7 @@
         onDelete={deleteVersion}
         onAssignRetiming={version =>
           openAssignment(WorkKind.RETIMING, [version.slug])}
-        onPublication={openPublication}
+        onPublication={publishVersion}
       />
 
     {:else if panel === "publication"}

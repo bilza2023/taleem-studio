@@ -56,7 +56,12 @@ export const ProductionApi = {
 		versions("markVersionViewed", { audioId, remarks }),
 
 	publishVersion: audioId => versions("publishVersion", { audioId }),
-	deleteVersion: audioId => versions("deleteVersion", { audioId })
+	deleteVersion: audioId => versions("deleteVersion", { audioId }),
+	prepareForReview: (deckId, audioId) =>
+  send("super.versions", "prepareForReview", { deckId, audioId }),
+
+publish: (deckId, audioId) =>
+  send("super.versions", "publish", { deckId, audioId }),
 };
 
 export async function loadProduction() {
