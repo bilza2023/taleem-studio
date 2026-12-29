@@ -5,6 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { join, basename, extname } from "node:path";
 import { constants } from "node:fs";
 import { access, copyFile, rename, rm } from "node:fs/promises";
+import { prepareForReview as buildReviewDeck } from "../../common/prepareForReview.js";
 
 const EventType = Object.freeze({ PRODUCTION: "PRODUCTION" });
 
@@ -202,6 +203,11 @@ export const SuperVersions = {
     return requireVersion(db, audioId);
   },
 
+  async prepareForReview(deckId, audioId) {
+    const version = await requireVersion(db, audioId);
+    return buildReviewDeck(deckId, version);
+  },
+
   async previewVersion(audioId) {
     const version = await requireVersion(db, audioId);
     return prepareVersionDeck(version);
@@ -383,6 +389,51 @@ export const SuperVersions = {
       if (copiedPath) await rm(copiedPath, { force: true });
       throw error;
     }
+  },
+
+  async publish(deckId, audioId) {
+    return db.$transaction(async tx => {
+      const version = await requireVersion(tx, audioId);
+      const library = version.library;
+
+      if (library.slug !== deckId || library.type !== ContentType.PLAYER)
+        throw new Error("Version does not belong to this Deck");
+
+      if (!library.frozenAt)
+        throw new Error("Deck is not frozen");
+
+      if (version.retimingAssignedToId !== null)
+        throw new Error("Version is assigned for Retiming");
+
+      if (!version.fileName || !version.timings)
+        throw new Error("Incomplete Version");
+
+      await access(audioPath(version.fileName));
+
+      const body = buildReviewDeck(deckId, version);
+
+      const deck = await tx.library.update({
+        where: { slug: deckId },
+        data: {
+          body: JSON.stringify(body),
+          primaryAudioSlug: version.slug,
+          status: LibraryStatus.PUBLISHED
+        }
+      });
+
+      await tx.audio.update({
+        where: { slug: version.slug },
+        data: { publishedAt: version.publishedAt ?? new Date() }
+      });
+
+      await recordEvent(tx, EventName.VERSION_PUBLISHED, {
+        audioSlug: version.slug,
+        deckSlug: deckId,
+        previousPrimary: library.primaryAudioSlug
+      });
+
+      return deck;
+    });
   }
 
 };

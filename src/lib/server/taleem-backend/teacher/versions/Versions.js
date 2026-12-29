@@ -5,7 +5,7 @@ import { join, extname } from "node:path";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { injectPresentation } from "../../presentation/index.js";
 import { zodPresentation } from "../../presentation/schema.js";
-
+import { prepareForReview as buildReviewDeck } from "../../common/prepareForReview.js";
 import {
   createTimingShell,
   applyVersionTimings
@@ -164,7 +164,11 @@ export const Versions = {
 
     return createTimingShell(deck.slug, deck.body);
   },
-
+async prepareForReview(teacherId, deckId, audioId) {
+  validateTeacherId(teacherId);
+  const version = await requireVisibleVersion(teacherId, audioId);
+  return buildReviewDeck(deckId, version);
+},
   async previewVersion(teacherId, audioId) {
     validateTeacherId(teacherId);
 

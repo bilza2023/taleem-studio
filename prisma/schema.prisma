@@ -79,6 +79,36 @@ model Library {
   @@index([audioAssignedToId])
 }
 
+model Audio {
+  slug      String   @id
+  title     String
+  tags      String   @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  librarySlug          String?
+  fileName             String?   @unique
+  timings              String?
+  uploadedById         Int?
+  viewedAt             DateTime?
+  remarks              String?
+  publishedAt          DateTime?
+  retimingAssignedToId Int?
+  retimedById          Int?
+  retimedAt            DateTime?
+
+  library            Library? @relation("DeckVersions", fields: [librarySlug], references: [slug], onDelete: Restrict)
+  uploadedBy         Admin?   @relation("VersionUploads", fields: [uploadedById], references: [id], onDelete: Restrict)
+  retimingAssignedTo Admin?   @relation("RetimingAssignments", fields: [retimingAssignedToId], references: [id], onDelete: Restrict)
+  retimedBy          Admin?   @relation("VersionRetiming", fields: [retimedById], references: [id], onDelete: Restrict)
+  primaryFor         Library? @relation("PrimaryVersion")
+
+  @@index([librarySlug])
+  @@index([uploadedById, createdAt])
+  @@index([retimingAssignedToId])
+  @@index([retimedById])
+}
+
 model User {
   id            Int            @id @default(autoincrement())
   email         String         @unique
@@ -151,35 +181,6 @@ model Image {
   updatedAt DateTime @updatedAt
 }
 
-model Audio {
-  slug      String   @id
-  title     String
-  tags      String   @default("[]")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  librarySlug          String?
-  fileName             String?   @unique
-  timings              String?
-  uploadedById         Int?
-  viewedAt             DateTime?
-  remarks              String?
-  publishedAt          DateTime?
-  retimingAssignedToId Int?
-  retimedById          Int?
-  retimedAt            DateTime?
-
-  library            Library? @relation("DeckVersions", fields: [librarySlug], references: [slug], onDelete: Restrict)
-  uploadedBy         Admin?   @relation("VersionUploads", fields: [uploadedById], references: [id], onDelete: Restrict)
-  retimingAssignedTo Admin?   @relation("RetimingAssignments", fields: [retimingAssignedToId], references: [id], onDelete: Restrict)
-  retimedBy          Admin?   @relation("VersionRetiming", fields: [retimedById], references: [id], onDelete: Restrict)
-  primaryFor         Library? @relation("PrimaryVersion")
-
-  @@index([librarySlug])
-  @@index([uploadedById, createdAt])
-  @@index([retimingAssignedToId])
-  @@index([retimedById])
-}
 
 model AnalyticsEvent {
   id         Int      @id @default(autoincrement())
