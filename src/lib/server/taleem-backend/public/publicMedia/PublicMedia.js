@@ -38,11 +38,16 @@ export const PublicMedia = {
       db.audio.count({ where })
     ]);
 
-    return { items: items.map(shape), total, page, pageSize,
-      pages: Math.max(1, Math.ceil(total / pageSize)) };
+    return {
+      items: items.map(shape), total, page, pageSize,
+      pages: Math.max(1, Math.ceil(total / pageSize))
+    };
   },
 
   async getAudio(audioId) {
+    if (typeof audioId !== "string" || !audioId.trim())
+      fail(400, "Invalid Audio ID.");
+
     const audio = await db.audio.findFirst({
       where: { slug: audioId, librarySlug: null },
       select: audioSelect

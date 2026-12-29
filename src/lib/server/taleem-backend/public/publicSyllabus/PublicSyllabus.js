@@ -12,6 +12,9 @@ const select = {
 };
 
 async function getCourse(courseId) {
+  if (typeof courseId !== "string" || !courseId.trim())
+    fail(400, "Invalid Course ID.");
+
   const course = await db.course.findFirst({
     where: { slug: courseId, isActive: true }
   });

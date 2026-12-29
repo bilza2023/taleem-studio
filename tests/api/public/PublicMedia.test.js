@@ -13,33 +13,24 @@ const versionSlug = `${prefix}-version`;
 const body = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
 
 beforeAll(async () => {
-  await db.image.create({
-    data: { slug: imageSlug, title: prefix }
-  });
-
-  await db.svg.create({
-    data: { slug: svgSlug, title: prefix, body }
-  });
-
+  await db.image.create({ data: { slug: imageSlug, title: prefix } });
+  await db.svg.create({ data: { slug: svgSlug, title: prefix, body } });
   await db.audio.createMany({
     data: [
       { slug: audioSlug, title: prefix, tags: '["sample"]' },
       { slug: audioTwo, title: prefix }
     ]
   });
-
   await db.course.create({ data: { slug: prefix, title: prefix } });
   await db.group.create({
     data: { courseSlug: prefix, slug: "chapter", title: "Chapter" }
   });
-
   await db.library.create({
     data: {
       slug: prefix, title: prefix, type: ContentType.PLAYER,
       courseSlug: prefix, groupSlug: "chapter"
     }
   });
-
   await db.audio.create({
     data: { slug: versionSlug, title: prefix, librarySlug: prefix }
   });
@@ -86,7 +77,6 @@ describe("PublicMedia", () => {
   it("supports Audio pagination", async () => {
     const first = await PublicMedia.getAudios({ search: prefix, page: 1, pageSize: 1 });
     const second = await PublicMedia.getAudios({ search: prefix, page: 2, pageSize: 1 });
-
     expect(first.pages).toBe(2);
     expect(first.items).toHaveLength(1);
     expect(second.items).toHaveLength(1);

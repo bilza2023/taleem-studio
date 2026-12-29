@@ -22,16 +22,15 @@ beforeAll(async () => {
   group = await db.group.create({
     data: { courseSlug: open, slug: "first", title: "First", sortOrder: 1 }
   });
-
   await db.group.create({
     data: { courseSlug: open, slug: "second", title: "Second", sortOrder: 2 }
   });
-
   hiddenGroup = await db.group.create({
     data: { courseSlug: hidden, slug: "first", title: "Hidden" }
   });
 
   const common = { courseSlug: open, groupSlug: "first", type: ContentType.PLAYER };
+
   await db.library.createMany({
     data: [
       {

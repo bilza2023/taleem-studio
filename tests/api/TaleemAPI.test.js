@@ -13,7 +13,6 @@ beforeAll(async () => {
   student = await TaleemAPI.Public.Auth.register({
     email: `${prefix}-student@test.com`, password, name: "Test Student"
   });
-
   superAdmin = await db.admin.create({
     data: {
       email: `${prefix}-super@test.com`, password: "test-password",
@@ -79,7 +78,6 @@ describe("TaleemAPI integration", () => {
     const token = await TaleemAPI.Public.Auth.login({
       email: student.email, password
     });
-
     expect(verifyToken(token)).toMatchObject({ id: student.id, type: "user" });
   });
 
@@ -92,7 +90,6 @@ describe("TaleemAPI integration", () => {
     const inquiry = await TaleemAPI.Student.Inquiries.create(student.id, {
       message: "Please help me."
     });
-
     const received = await TaleemAPI.Super.Inquiries.get(inquiry.id);
     expect(received.message).toBe("Please help me.");
 
@@ -102,7 +99,6 @@ describe("TaleemAPI integration", () => {
     expect(answered.reply).toBe("Certainly.");
 
     await TaleemAPI.Student.Inquiries.markRead(student.id, inquiry.id);
-
     const read = await TaleemAPI.Student.Inquiries.get(student.id, inquiry.id);
     expect(read.replyReadAt).toBeInstanceOf(Date);
   });
