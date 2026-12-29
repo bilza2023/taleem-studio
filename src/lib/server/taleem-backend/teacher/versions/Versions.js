@@ -3,6 +3,9 @@ import { config } from "../../../../config.js";
 import { ContentType } from "@prisma/client";
 import { join, extname } from "node:path";
 import { mkdir, writeFile, rm } from "node:fs/promises";
+import { injectPresentation } from "../../presentation/index.js";
+import { zodPresentation } from "../../presentation/schema.js";
+
 import {
   createTimingShell,
   applyVersionTimings
@@ -62,7 +65,6 @@ function sameItemStructure(expected, actual) {
     expectedItems.length === actualItems.length &&
     expectedItems.every((item, i) => sameItemStructure(item, actualItems[i]));
 }
-
 function normalizeTimings(deck, timings) {
   if (timings == null) return null;
 
@@ -71,6 +73,14 @@ function normalizeTimings(deck, timings) {
       ? JSON.parse(timings)
       : structuredClone(timings);
 
+    // New presentation format.
+    if (shell?.version === "presentation-v1") {
+      const presentation = zodPresentation.parse(shell);
+      injectPresentation(JSON.parse(deck.body), presentation);
+      return JSON.stringify(presentation);
+    }
+
+    // Existing timing shell format — unchanged.
     const expected = createTimingShell(deck.slug, deck.body);
 
     if (
