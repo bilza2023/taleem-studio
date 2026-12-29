@@ -1,29 +1,44 @@
-
 <script>
-///home/bilal-tariq/00--TALEEM/taleem/src/routes/super/signin/+page.svelte
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { send } from "$lib/send";
+  import { verifyTeacher } from "../js/teacherApi.js";
 
   let email = $state("");
   let password = $state("");
   let loading = $state(false);
   let error = $state("");
 
-  async function signin() {
+  async function signin(event) {
+    event.preventDefault();
     if (loading) return;
-    error = "";
+
     loading = true;
+    error = "";
+
+    let token = null;
 
     try {
-      const token = await send("public.auth", "adminLogin", { email, password });
+      token = await send("public.auth", "adminLogin", {
+        email: email.trim(), password
+      });
 
       localStorage.setItem("taleem-admin-token", token);
-      localStorage.setItem("taleem-admin-email", email);
-      window.dispatchEvent(new Event("adminAuthChanged"));
+      localStorage.setItem("taleem-admin-email", email.trim());
 
-      goto("/super");
+      await verifyTeacher();
+
+      window.dispatchEvent(new Event("adminAuthChanged"));
+      await goto("/teacher");
+
     } catch (err) {
-      error = err.message || "Sign in failed";
+      if (token && localStorage.getItem("taleem-admin-token") === token) {
+        localStorage.removeItem("taleem-admin-token");
+        localStorage.removeItem("taleem-admin-email");
+      }
+
+      error = err.message || "Unable to sign in.";
+
     } finally {
       loading = false;
     }
@@ -31,250 +46,181 @@
 </script>
 
 <svelte:head>
-  <title>Super Admin Sign In | Taleem</title>
+  <title>Teacher Sign In | Taleem</title>
 </svelte:head>
 
-<div class="page">
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
+<div class="signin-page" data-theme="light">
 
-  <form class="card" onsubmit={(event) => {
-    event.preventDefault();
-    signin();
-  }}>
-    <div class="brand-mark">T</div>
+  <section class="brand-side">
+    <a href="/" class="wordmark">taleem<span>.</span></a>
 
-    <div class="heading">
-      <span class="eyebrow">TALEEM MANAGEMENT</span>
-      <h2>Super Admin</h2>
-      <p>Welcome back. Sign in to continue.</p>
+    <div class="brand-content">
+      <div class="illustration" aria-hidden="true">
+        <div class="paper paper-back"></div>
+        <div class="paper paper-front">
+          <div class="paper-heading"></div>
+          <div class="paper-line"></div>
+          <div class="paper-line short"></div>
+          <div class="paper-chart">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="checkmark">✓</div>
+      </div>
+
+      <h1>Great lessons.<br />Greater impact.</h1>
+      <p>Create educational content that makes a difference in the lives of students.</p>
     </div>
 
-    <div class="field">
-      <label for="email">Email address</label>
-      <input id="email" type="email" bind:value={email} placeholder="admin@example.com" required autocomplete="username" />
-    </div>
+    <small>© Taleem.help</small>
+  </section>
 
-    <div class="field">
-      <label for="password">Password</label>
-      <input id="password" type="password" bind:value={password} placeholder="Enter your password" required autocomplete="current-password" />
-    </div>
+  <section class="form-side">
+    <form onsubmit={signin}>
 
-    {#if error}
-      <p class="error">{error}</p>
-    {/if}
+      <div class="form-brand">T</div>
 
-    <button type="submit" disabled={loading}>
-      {loading ? "Signing in..." : "Sign In"}
-      {#if !loading}
-        <span>→</span>
+      <h2>Welcome back</h2>
+      <p>Sign in to your teacher workspace.</p>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" bind:value={email}
+          placeholder="you@taleem.help" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" bind:value={password}
+          placeholder="Enter your password" autocomplete="current-password" required />
+      </div>
+
+      {#if error || page.url.searchParams.get("reason") === "access"}
+        <div class="error" role="alert">
+          {error || "Please sign in with an authorized teacher account."}
+        </div>
       {/if}
-    </button>
 
-    <div class="footer">
-      <span class="status-dot"></span>
-      Authorized personnel only
-    </div>
-  </form>
+      <button type="submit" disabled={loading}>
+        {loading ? "Signing in..." : "Sign in to workspace →"}
+      </button>
+
+    </form>
+  </section>
 </div>
 
 <style>
-  :global(*) {
-    box-sizing: border-box;
+  .signin-page {
+    min-height:100vh; display:grid; grid-template-columns:1fr 1fr;
+    background:white; color:#192333;
+    font-family:Inter, "Segoe UI", Arial, sans-serif;
   }
 
-  :global(html), :global(body) {
-    margin: 0;
-    min-height: 100%;
-    background: #211d1e;
-    color: #eee5e6;
+  .brand-side {
+    display:flex; flex-direction:column; justify-content:space-between;
+    background:linear-gradient(145deg,#293786,#5867d6);
+    color:white; padding:45px 60px; min-height:100vh;
   }
 
-  .page {
-    position: relative;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    overflow: hidden;
-    background: #211d1e;
+  .wordmark {
+    color:white; font-size:34px; font-weight:850; text-decoration:none;
+    letter-spacing:-2px;
   }
 
-  .ambient {
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    border-radius: 50%;
-    filter: blur(110px);
-    pointer-events: none;
-    opacity: .12;
+  .wordmark span { color:#a9b5ff; }
+
+  .brand-content { max-width:510px; margin:30px auto; width:100%; }
+
+  .brand-content h1 {
+    color:white; font-size:clamp(35px,4vw,58px); line-height:1.15;
+    letter-spacing:-2px; font-weight:750; margin:35px 0 20px;
   }
 
-  .ambient-one {
-    top: -220px;
-    right: -100px;
-    background: #b85f6c;
+  .brand-content p { color:#d9dfff; font-size:17px; line-height:1.7; }
+  .brand-side small { color:#b8c2f8; font-size:12px; }
+
+  .illustration { position:relative; width:240px; height:180px; }
+
+  .paper {
+    position:absolute; width:185px; height:150px;
+    border-radius:12px; box-shadow:0 18px 35px rgba(11,15,65,.25);
   }
 
-  .ambient-two {
-    bottom: -250px;
-    left: -100px;
-    background: #803c48;
+  .paper-back {
+    top:8px; left:36px; background:#a3b0f6; transform:rotate(9deg);
   }
 
-  .card {
-    position: relative;
-    z-index: 1;
-    width: min(100%, 410px);
-    padding: 42px 38px 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 19px;
-    background: #2b2426;
-    border: 1px solid #49373b;
-    border-radius: 15px;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, .35);
+  .paper-front {
+    top:18px; left:12px; background:white;
+    transform:rotate(-7deg); padding:22px;
   }
 
-  .brand-mark {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto;
-    border-radius: 12px;
-    background: #713c46;
-    border: 1px solid #94515c;
-    color: #f1c4c8;
-    font-size: 25px;
-    font-weight: 800;
+  .paper-heading { height:12px; width:78%; background:#5363d3; border-radius:4px; margin-bottom:13px; }
+  .paper-line { width:100%; height:5px; border-radius:3px; background:#dfe3ef; margin-bottom:8px; }
+  .paper-line.short { width:70%; }
+
+  .paper-chart { display:flex; gap:9px; align-items:flex-end; height:55px; margin-top:13px; }
+  .paper-chart i { flex:1; background:#8997ef; height:35%; border-radius:3px 3px 0 0; }
+  .paper-chart i:nth-child(2) { height:50%; }
+  .paper-chart i:nth-child(3) { height:67%; }
+  .paper-chart i:nth-child(4) { height:78%; }
+  .paper-chart i:nth-child(5) { height:100%; background:#5363d3; }
+
+  .checkmark {
+    position:absolute; right:0; bottom:0; display:grid; place-items:center;
+    background:#b5f2cf; color:#176c42; width:54px; height:54px;
+    border-radius:50%; font-size:29px; font-weight:800;
+    box-shadow:0 12px 25px rgba(0,0,0,.15);
   }
 
-  .heading {
-    text-align: center;
-    margin-bottom: 8px;
+  .form-side { display:grid; place-items:center; padding:40px; }
+
+  form { width:min(100%,390px); margin:0; }
+
+  .form-brand {
+    display:grid; place-items:center; width:45px; height:45px;
+    background:#eef0ff; color:#4d5bcc; border-radius:11px;
+    font-size:24px; font-weight:800; margin-bottom:25px;
   }
 
-  .eyebrow {
-    display: block;
-    margin-bottom: 11px;
-    color: #bd858c;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-  }
+  h2 { font-size:30px; font-weight:750; letter-spacing:-.9px; margin:0 0 8px; color:#192333; }
+  form > p { color:#738094; font-size:14px; margin:0 0 32px; }
+  .field { margin-bottom:20px; }
 
-  h2 {
-    margin: 0;
-    color: #f0dfe1;
-    font-size: 27px;
-    font-weight: 650;
-    letter-spacing: -.7px;
-  }
-
-  .heading p {
-    margin: 9px 0 0;
-    color: #a99a9d;
-    font-size: 13px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  label {
-    color: #d6c5c8;
-    font-size: 12px;
-    font-weight: 600;
-  }
+  label { display:block; font-size:13px; font-weight:600; color:#344055; margin-bottom:8px; }
 
   input {
-    width: 100%;
-    padding: 13px 14px;
-    border: 1px solid #514044;
-    border-radius: 8px;
-    background: #211d1e;
-    color: #f2e8e9;
-    font-size: 14px;
-    transition: border-color .2s, box-shadow .2s;
-  }
-
-  input::placeholder {
-    color: #78696c;
+    width:100%; margin:0; padding:13px 14px; min-height:46px;
+    border-radius:8px; border:1px solid #d9dfeb;
+    background:#fafbfe; color:#192333; font-size:14px;
   }
 
   input:focus {
-    outline: none;
-    border-color: #bd7781;
-    box-shadow: 0 0 0 3px rgba(189, 119, 129, .12);
+    outline:none; border-color:#4d5bcc;
+    box-shadow:0 0 0 3px #eef0ff;
   }
 
   button {
-    width: 100%;
-    margin-top: 4px;
-    padding: 13px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    border: 1px solid #b96e79;
-    border-radius: 8px;
-    background: #a95765;
-    color: #fff1f2;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background .2s, transform .2s;
+    width:100%; margin:10px 0 0; padding:14px;
+    border:0; border-radius:8px; background:#4d5bcc;
+    color:white; font-size:14px; font-weight:650; cursor:pointer;
   }
 
-  button:hover:not(:disabled) {
-    background: #bd6875;
-    transform: translateY(-1px);
-  }
-
-  button:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-  }
-
-  button span {
-    font-size: 18px;
-  }
+  button:hover:not(:disabled) { background:#3d49b5; }
+  button:disabled { opacity:.6; cursor:not-allowed; }
 
   .error {
-    margin: 0;
-    padding: 10px 12px;
-    border: 1px solid #78434a;
-    border-radius: 7px;
-    background: #392629;
-    color: #f2a3aa;
-    font-size: 12px;
+    background:#fff0f1; color:#be4454; border:1px solid #f0ccd2;
+    border-radius:6px; padding:12px; font-size:13px; margin-bottom:14px;
   }
 
-  .footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #403337;
-    color: #938286;
-    font-size: 11px;
-  }
-
-  .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #bd7781;
-    box-shadow: 0 0 8px rgba(189, 119, 129, .5);
-  }
-
-  @media (max-width: 480px) {
-    .card {
-      padding: 34px 24px 25px;
-    }
+  @media(max-width:800px) {
+    .signin-page { grid-template-columns:1fr; }
+    .brand-side { min-height:220px; padding:25px; }
+    .brand-content { margin:20px 0 0; }
+    .brand-content h1 { font-size:30px; margin:0 0 10px; }
+    .brand-content p { font-size:14px; }
+    .illustration,.brand-side small { display:none; }
+    .form-side { padding:45px 24px; }
   }
 </style>
