@@ -21,9 +21,9 @@
 		loading = true;
 
 		try {
-			await send("user", "register", { name, email, password });
+		await send("public.auth", "register", { name, email, password });
 
-			const token = await send("user", "login", { email, password });
+		const token = await send("public.auth", "login", { email, password });
 
 			localStorage.setItem("taleem-token", token);
 			localStorage.setItem("taleem-email", email);

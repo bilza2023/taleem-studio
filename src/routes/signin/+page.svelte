@@ -13,7 +13,7 @@
 		loading = true;
 
 		try {
-			const token = await send("user", "login", { email, password });
+			const token = await send("public.auth", "login", { email, password });
 
 			localStorage.setItem("taleem-token", token);
 			localStorage.setItem("taleem-email", email);

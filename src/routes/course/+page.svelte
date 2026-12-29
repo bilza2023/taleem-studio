@@ -53,11 +53,14 @@
 			error = "";
 			loaded = false;
 
-			const [courseData, groups, list] = await Promise.all([
-				send("course", "get", { slug }),
-				send("group", "list", { courseSlug: slug }),
-				send("library", "studentList", { courseSlug: slug })
-			]);
+const [courseData, groups] = await Promise.all([
+    send("public.syllabus", "getCourse", { courseId: slug }),
+    send("public.syllabus", "getGroups", { courseId: slug })
+]);
+
+const list = (await Promise.all(
+    groups.map(group => send("public.syllabus", "getDecks", { groupId: group.id }))
+)).flat();
 
 			if (!courseData) {
 				error = `Course "${slug}" not found.`;

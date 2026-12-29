@@ -81,10 +81,10 @@ async function loadLibrary(slug) {
 		loaded = false;
 
 		const [courseData, groups, res] = await Promise.all([
-			send("course", "get", { slug }),
-			send("group", "list", { courseSlug: slug }),
-			send("library", "list", { courseSlug: slug })
-		]);
+    send("super.syllabus", "getCourse", { courseId: slug }),
+    send("super.syllabus", "getGroups", { courseId: slug }),
+    send("super.syllabus", "getDecks", { courseSlug: slug })
+]);
 
 		if (!courseData) {
 			error = `Course "${slug}" not found.`;

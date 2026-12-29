@@ -1,162 +1,53 @@
-
 <script>
-  import SuperNavSection from "./SuperNavSection.svelte";
+	let { currentPath = "/super", collapsed = false } = $props();
 
-  export let currentPath = "/super";
-  export let collapsed = true;
+	const items = [
+		{ label: "Dashboard", href: "/super", icon: "⌂" },
+		{ label: "Syllabus", href: "/super/syllabus", icon: "📚" },
+		{ label: "Production", href: "/super/production", icon: "⚙" },
+		{ label: "Teachers", href: "/super/teachers", icon: "♙" },
+		{ label: "Media", href: "/super/media", icon: "▧" }
+	];
 
-  const navigation = [
-    {
-      title: "Overview",
-      items: [
-        { label: "Dashboard", href: "/super", icon: "📈" }
-      ]
-    },
-    {
-      title: "Platform",
-      items: [
-        { label: "Courses", href: "/super/courses", icon: "📚" },
-        { label: "Create Course", href: "/super/create/course", icon: "➕" },
-        { label: "Administrators", href: "/super/admins", icon: "💼" }
-      ]
-    },
-    {
-      title: "Assets",
-      items: [
-        { label: "Images", href: "/super/assets/images", icon: "🖼️" },
-        { label: "Svgs", href: "/super/assets/svgs", icon: "📟" },
-        { label: "Audio", href: "/super/assets/audio", icon: "🎵" }
-      ]
-    },
-    {
-      title: "Operations",
-      items: [
-        { label: "Subscriptions", href: "/super/subscriptions", icon: "⏱️" },
-        { label: "Notifications", href: "/super/notifications", icon: "🔔" }
-      ]
-    },
-    {
-      title: "Insights",
-      items: [
-        { label: "Analytics", href: "/super/analytics", icon: "📊" },
-        { label: "Ratings & Feedback", href: "/super/ratings", icon: "⭐" },
-        { label: "Summary", href: "/super/summary", icon: "📋" },
-        { label: "Inquiries", href: "/super/inquiries", icon: "📧" },
-        { label: "Docs", href: "/super/docs", icon: "📚" }
-      ]
-    }
-  ];
+	const isActive = (href) => currentPath === href ||
+		(href !== "/super" && currentPath.startsWith(href + "/"));
 </script>
 
-<aside class:collapsed class="super-sidebar">
-  <div class="sidebar-brand">
-    {#if !collapsed}
-      <span class="brand-name">TALEEM</span>
-      <span class="brand-tag">SUPER ADMIN</span>
-    {:else}
-      <span class="brand-mark">T</span>
-    {/if}
-  </div>
+<div class="sidebar" class:collapsed>
+	<div class="brand">
+		<strong>{collapsed ? "T" : "TALEEM"}</strong>
+		{#if !collapsed}<span>SUPER</span>{/if}
+	</div>
 
-  <nav>
-    {#each navigation as section (section.title)}
-      <SuperNavSection
-        title={section.title}
-        items={section.items}
-        {currentPath}
-        {collapsed}
-      />
-    {/each}
-  </nav>
-
-  <div class="sidebar-footer">
-    <span class="status-dot"></span>
-    {#if !collapsed}
-      <span>Platform Control</span>
-    {/if}
-  </div>
-</aside>
+	<nav>
+		{#each items as item}
+			<a href={item.href} class:active={isActive(item.href)}
+				aria-current={isActive(item.href) ? "page" : undefined}
+				title={item.label}>
+				<span class="icon">{item.icon}</span>
+				{#if !collapsed}<span>{item.label}</span>{/if}
+			</a>
+		{/each}
+	</nav>
+</div>
 
 <style>
-  .super-sidebar {
-    width: 250px;
-    min-width: 250px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: #211d1e;
-    border-right: 1px solid #382d2f;
-    color: #ddd;
-    transition: width .2s, min-width .2s;
-    overflow: hidden;
-  }
-
-  .super-sidebar.collapsed {
-    width: 68px;
-    min-width: 68px;
-  }
-
-  .sidebar-brand {
-    min-height: 68px;
-    padding: 14px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-bottom: 1px solid #382d2f;
-  }
-
-  .brand-name {
-    color: #e6a0a5;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 2px;
-  }
-
-  .brand-tag {
-    color: #a8797e;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    margin-top: 3px;
-  }
-
-  .brand-mark {
-    color: #e6a0a5;
-    font-size: 25px;
-    font-weight: 800;
-  }
-
-  nav {
-    flex: 1;
-    overflow-y: auto;
-    padding-top: 5px;
-  }
-
-  .sidebar-footer {
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 20px;
-    border-top: 1px solid #382d2f;
-    color: #9b8588;
-    font-size: 11px;
-  }
-
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #bd6972;
-  }
-
-  .collapsed .sidebar-brand {
-    align-items: center;
-    padding: 14px 0;
-  }
-
-  .collapsed .sidebar-footer {
-    justify-content: center;
-    padding: 0;
-  }
+	.sidebar { display:flex; flex-direction:column; height:100%; }
+	.brand {
+		padding:25px 20px; border-bottom:1px solid var(--border);
+		display:flex; flex-direction:column; gap:4px;
+	}
+	.brand strong { color:#d6a0a8; letter-spacing:3px; font-size:23px; }
+	.brand span { color:var(--muted); font-size:10px; letter-spacing:4px; }
+	nav { display:flex; flex-direction:column; gap:5px; padding:12px 8px; }
+	a {
+		display:flex; align-items:center; gap:12px; padding:12px;
+		color:var(--muted); text-decoration:none; border-radius:6px;
+		font-size:14px; white-space:nowrap;
+	}
+	a:hover { background:#352b2e; color:white; }
+	a.active { background:var(--accent); color:white; }
+	.icon { width:24px; flex-shrink:0; text-align:center; font-size:20px; }
+	.collapsed .brand { padding:20px 0; align-items:center; }
+	.collapsed a { justify-content:center; padding:12px 0; }
 </style>

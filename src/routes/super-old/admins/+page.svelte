@@ -27,15 +27,16 @@
   async function loadAll() {
     try {
       const [adminData, courseData] = await Promise.all([
-        send("admin", "list", {}),
-        send("course", "list", {})
+        send("super.teacher", "getTeachers", {}),
+        send("super.syllabus", "getCourses", {})
       ]);
+
       admins = adminData;
       courses = courseData;
 
-      if (selected) {
-        selected = admins.find(a => a.email === selected.email) ?? null;
-      }
+      if (selected)
+        selected = admins.find(a => a.id === selected.id) ?? null;
+
       authorized = true;
     } catch (err) {
       authorized = false;
@@ -53,6 +54,7 @@
     password = "";
     isActive = admin.isActive;
     error = "";
+    success = "";
   }
 
   function newAdmin() {
@@ -63,115 +65,86 @@
     error = "";
   }
 
-async function saveAdmin() {
-  error = "";
-  success = "";
-  saving = true;
-
-  try {
-    const isEditing = !!selected;
-
-    if (isEditing) {
-      const data = { isActive };
-      if (password) data.password = password;
-
-      await send("admin", "update", {
-        email: selected.email,
-        changes: data
-      });
-    } else {
-      if (!email.trim() || !password) {
-        error = "Email and password are required.";
-        return;
-      }
-
-      await send("admin", "create", {
-        email: email.trim(),
-        password
-      });
-    }
-
-    await loadAll();
-    success = isEditing
-      ? "Administrator updated successfully."
-      : "Administrator created successfully.";
-
-    if (!isEditing) newAdmin();
-    else password = "";
-
-  } catch (err) {
-    error = err.message || "Unable to save administrator.";
-  } finally {
-    saving = false;
-  }
-}
-
-  async function deleteAdmin() {
-    if (!selected) return;
-    if (!confirm(`Delete administrator ${selected.email}?`)) return;
+  async function saveAdmin() {
+    if (saving) return;
+    error = "";
+    success = "";
+    saving = true;
 
     try {
-      await send("admin", "delete", { email: selected.email });
-      selected = null;
+      const isEditing = !!selected;
+
+      if (isEditing) {
+        const changes = { isActive };
+        if (password) changes.password = password;
+
+        await send("super.teacher", "updateTeacher", {
+          teacherId: selected.id, changes
+        });
+      } else {
+        if (!email.trim() || !password) {
+          error = "Email and password are required.";
+          return;
+        }
+
+        await send("super.teacher", "makeTeacher", {
+          email: email.trim(), password
+        });
+      }
+
       await loadAll();
-      newAdmin();
+      success = isEditing
+        ? "Administrator updated successfully."
+        : "Administrator created successfully.";
+
+      if (!isEditing) newAdmin();
+      else password = "";
+
     } catch (err) {
-      error = err.message;
+      error = err.message || "Unable to save administrator.";
+    } finally {
+      saving = false;
+    }
+  }
+
+  async function updateCourseAccess(courseSlugs) {
+    if (!selected || saving) return;
+
+    const previous = selected;
+    const teacherId = selected.id;
+    error = "";
+    saving = true;
+
+    selected = { ...selected, courseSlugs };
+
+    try {
+      const updated = await send("super.teacher", "updateTeacher", {
+        teacherId, changes: { courseSlugs }
+      });
+
+      admins = admins.map(a => a.id === teacherId ? updated : a);
+      if (selected?.id === teacherId) selected = updated;
+    } catch (err) {
+      if (selected?.id === teacherId) selected = previous;
+      error = err.message || "Unable to update course access.";
+    } finally {
+      saving = false;
     }
   }
 
   async function toggleCourse(courseSlug, checked) {
     if (!selected || saving) return;
 
-    error = "";
-    const previous = selected;
     const current = parseSlugs(selected.courseSlugs);
     const next = checked
       ? [...new Set([...current, courseSlug])]
       : current.filter(slug => slug !== courseSlug);
 
-    // Update the interface immediately.
-    selected = { ...selected, courseSlugs: JSON.stringify(next) };
-    admins = admins.map(a => a.email === selected.email ? selected : a);
-
-    try {
-      if (checked) {
-        await send("admin", "assignCourse", {
-          email: selected.email,
-          courseSlug
-        });
-      } else {
-        await send("admin", "unassignCourse", {
-          email: selected.email,
-          courseSlug
-        });
-      }
-
-      const refreshed = await send("admin", "get", {
-        email: selected.email
-      });
-
-      selected = refreshed;
-      admins = admins.map(a => a.email === refreshed.email ? refreshed : a);
-    } catch (err) {
-      selected = previous;
-      admins = admins.map(a => a.email === previous.email ? previous : a);
-      error = err.message || "Unable to update course access.";
-    }
+    await updateCourseAccess(next);
   }
 
   async function setAllCourses(checked) {
-    if (!selected) return;
-
-    const current = parseSlugs(selected.courseSlugs);
-    const desired = checked ? courses.map(c => c.slug) : [];
-    const changes = checked
-      ? desired.filter(slug => !current.includes(slug))
-      : current.filter(slug => desired.includes(slug));
-
-    for (const slug of changes) {
-      await toggleCourse(slug, checked);
-    }
+    await updateCourseAccess(checked ? courses.map(c => c.slug) : []);
   }
 </script>
 
@@ -287,9 +260,7 @@ async function saveAdmin() {
           <button class="primary" onclick={saveAdmin} disabled={saving}>
             {saving ? "Saving..." : selected ? "Save Changes" : "Create Administrator"}
           </button>
-          {#if selected}
-            <button class="danger" onclick={deleteAdmin}>Delete</button>
-          {/if}
+        
         </div>
 
         {#if selected}

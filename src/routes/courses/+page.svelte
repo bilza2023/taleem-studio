@@ -14,8 +14,7 @@
 
 		try {
 			error = "";
-
-			const items = await send("course", "list", {});
+const items = await send("public.syllabus", "getCourses", {});
 
 			home = {
 				items: items.map(item => ({

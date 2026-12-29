@@ -1,5 +1,6 @@
 
 <script>
+///home/bilal-tariq/00--TALEEM/taleem/src/routes/super/signin/+page.svelte
   import { goto } from "$app/navigation";
   import { send } from "$lib/send";
 
@@ -14,7 +15,7 @@
     loading = true;
 
     try {
-      const token = await send("admin", "login", { email, password });
+      const token = await send("public.auth", "adminLogin", { email, password });
 
       localStorage.setItem("taleem-admin-token", token);
       localStorage.setItem("taleem-admin-email", email);
