@@ -111,7 +111,8 @@ export const api = {
       getTimingShell: r(A.READ, S.VERSION, Teacher.Versions.getTimingShell, adminId, "deckId"),
       previewVersion: r(A.PREVIEW, S.VERSION, Teacher.Versions.previewVersion, adminId, "audioId"),
       preview: r(A.PREVIEW, S.VERSION, Teacher.Versions.preview, adminId, "audioId"),
-      uploadVersion: r(A.UPLOAD, S.VERSION, Teacher.Versions.uploadVersion, adminId, "deckId", input)
+      uploadVersion: r(A.UPLOAD, S.VERSION, Teacher.Versions.uploadVersion, adminId, "deckId", input),
+      prepareForReview: r(A.PREVIEW, S.VERSION, Teacher.Versions.prepareForReview, adminId, "deckId", "audioId")
     },
     media: {
       getImages: r(A.READ, S.IMAGE, Teacher.Media.getImages, filters),
@@ -169,7 +170,9 @@ export const api = {
       markVersionViewed: r(A.REVIEW, S.VERSION, Super.Versions.markVersionViewed, "audioId", "remarks"),
       publishVersion: r(A.PUBLISH, S.VERSION, Super.Versions.publishVersion, "audioId"),
       deleteVersion: r(A.DELETE, S.VERSION, Super.Versions.deleteVersion, "audioId"),
-      createDeckFromVersion: r(A.CREATE, S.DECK, Super.Versions.createDeckFromVersion, "audioId", "slug")
+      createDeckFromVersion: r(A.CREATE, S.DECK, Super.Versions.createDeckFromVersion, "audioId", "slug"),
+      prepareForReview: r(A.PREVIEW, S.VERSION, Super.Versions.prepareForReview, "deckId", "audioId"),
+      publish: r(A.PUBLISH, S.VERSION, Super.Versions.publish, "deckId", "audioId")
     },
     syllabus: {
       getCourses: r(A.READ, S.COURSE, Super.Syllabus.getCourses, filters),
