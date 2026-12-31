@@ -45,6 +45,7 @@
 		"howler": "^2.2.4",
 		"jsonwebtoken": "^9.0.3",
 		"katex": "^0.16.47",
+		"lucide-svelte": "^1.0.1",
 		"marked": "^18.2.0",
 		"taleem-core": "^3.0.0",
 		"taleem-pam": "^1.0.1",

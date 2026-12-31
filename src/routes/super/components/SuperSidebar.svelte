@@ -1,5 +1,5 @@
 <script>
-	let { currentPath = "/super", collapsed = false } = $props();
+	let { currentPath = "/super", collapsed = true } = $props();
 
 	const items = [
 		{ label: "Dashboard", href: "/super", icon: "⌂" },

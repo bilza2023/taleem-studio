@@ -1,0 +1,26 @@
+{
+  "user": {
+    "id": "teacher-001",
+    "name": "Bilal Tariq",
+    "initials": "BT",
+    "role": "Teacher"
+  },
+  "selectedCourse": "class-9-math",
+  "courses": [
+    { "slug": "class-9-math", "title": "Class 9 Mathematics" },
+    { "slug": "class-9-physics", "title": "Class 9 Physics" },
+    { "slug": "class-10-math", "title": "Class 10 Mathematics" }
+  ],
+  "navigation": [
+    { "title": "Overview",   "icon": "LayoutDashboard", "href": "/workspace" },
+    { "title": "Syllabus",   "icon": "Layers",          "href": "/workspace/syllabus" },
+    { "title": "Decks",      "icon": "Presentation",    "href": "/workspace/decks" },
+    { "title": "Recordings", "icon": "Mic",             "href": "/workspace/recordings" },
+    { "title": "Articles",   "icon": "FileText",        "href": "/workspace/articles" },
+    { "title": "MCQs",       "icon": "ListChecks",       "href": "/workspace/mcqs" },
+    { "title": "Assets",     "icon": "Images",          "href": "/workspace/assets" }
+  ],
+  "secondaryNavigation": [
+    { "title": "Settings", "icon": "Settings", "href": "/workspace/settings" }
+  ]
+}

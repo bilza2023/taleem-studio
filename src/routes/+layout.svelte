@@ -10,7 +10,8 @@
     const hideNavbar = $derived(
         page.url.pathname.startsWith("/player") ||
         page.url.pathname.startsWith("/admin") ||
-        page.url.pathname.startsWith("/super")
+        page.url.pathname.startsWith("/super") ||
+        page.url.pathname.startsWith("/workspace")
     );
 </script>
 
