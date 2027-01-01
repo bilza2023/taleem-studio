@@ -14,7 +14,7 @@
   "navigation": [
     { "title": "Overview",   "icon": "LayoutDashboard", "href": "/workspace" },
     { "title": "Syllabus",   "icon": "Layers",          "href": "/workspace/syllabus" },
-    { "title": "Decks",      "icon": "Presentation",    "href": "/workspace/decks" },
+    { "title": "Presentations",      "icon": "Presentation",    "href": "/workspace/decks" },
     { "title": "Recordings", "icon": "Mic",             "href": "/workspace/recordings" },
     { "title": "Articles",   "icon": "FileText",        "href": "/workspace/articles" },
     { "title": "MCQs",       "icon": "ListChecks",       "href": "/workspace/mcqs" },
