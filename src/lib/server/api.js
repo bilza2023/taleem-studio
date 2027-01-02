@@ -1,51 +1,39 @@
-import { WorkspaceAPI } from "./taleem-workspace/WorkspaceAPI.js";
-import { DeckWorkflow as D } from "./taleem-workspace/DeckWorkflow.js";
-import { Actions as A, Subjects as S } from "./permissions.js";
+import * as Actions from './taleem-workspace/actions/index.js';
 
-const admin = (_, ctx) => ctx.admin;
-const user = (_, ctx) => ctx.user;
-const input = data => data;
+const query = run => ({ type: 'query', run });
 
-const lab = process.env.NODE_ENV === "development" &&
-  process.env.DATABASE_URL === "file:./production-test.db";
-
-function r(action, subject, fn, ...args) {
-  return Object.freeze({
-    action, subject,
-    run: (data, ctx) => fn(...args.map(arg =>
-      typeof arg === "function" ? arg(data, ctx) : data[arg]
-    ))
-  });
-}
+const workspace = Object.freeze(
+  Object.fromEntries(
+    Object.entries(Actions).map(([name, run]) => [
+      name, { type: 'action', run }
+    ])
+  )
+);
 
 export const api = {
   public: {
     workspace: {
-      ping: r(A.READ, S.WORKSPACE, WorkspaceAPI.ping),
-      ...(lab ? {
-        createDeck:   r(A.CREATE, S.WORKSPACE, D.createDeck, input),
-        getDeck:      r(A.READ, S.WORKSPACE, D.getDeck, input),
-        saveDeck:     r(A.UPDATE, S.WORKSPACE, D.saveDeck, input),
-        submitDeck:   r(A.UPDATE, S.WORKSPACE, D.submitDeck, input),
-        expertReview: r(A.REVIEW, S.WORKSPACE, D.expertReview, input),
-        freezeDeck:   r(A.FREEZE, S.WORKSPACE, D.freezeDeck, input),
-        rejectDeck:   r(A.UPDATE, S.WORKSPACE, D.rejectDeck, input)
-      } : {})
+      ping: query(() => ({ ok: true }))
     }
   },
+
   student: {
     account: {
-      getProfile: r(A.READ, S.ACCOUNT, WorkspaceAPI.getProfile, user)
+      getProfile: query((data, ctx) => ctx.user)
     }
   },
+
   teacher: {
     account: {
-      getProfile: r(A.READ, S.ACCOUNT, WorkspaceAPI.getProfile, admin)
-    }
+      getProfile: query((data, ctx) => ctx.admin)
+    },
+    workspace
   },
+
   super: {
     account: {
-      getProfile: r(A.READ, S.ACCOUNT, WorkspaceAPI.getProfile, admin)
-    }
+      getProfile: query((data, ctx) => ctx.admin)
+    },
+    workspace
   }
 };

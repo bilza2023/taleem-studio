@@ -1,59 +1,67 @@
-import { api } from "./api.js";
-import { buildContext, fail } from "./access.js";
-import { defineAbilitiesFor } from "./abilities.js";
-import { Roles } from "./permissions.js";
-
-function requireIdentity(ctx, role) {
-  if (role === Roles.STUDENT && !ctx.user)
-    fail(401, ctx.badUserToken ? "Invalid or expired login." : "Student login required.");
-
-  if ([Roles.TEACHER, Roles.SUPER].includes(role) && !ctx.admin)
-    fail(401, ctx.badAdminToken ? "Invalid or expired login." : "Admin login required.");
-}
+import { db } from './db.js';
+import { api } from './api.js';
+import { buildContext, fail } from './access.js';
+import { authorizeAction } from './taleem-workspace/authorization.js';
 
 export async function request(payload = {}) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload))
-    fail(400, "Invalid request.");
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload))
+    fail(400, 'Invalid request');
 
-  const { module, method, data, userToken = null, adminToken = null } = payload;
+  const { module, method, data = {}, userToken, adminToken } = payload;
 
-  if (typeof module !== "string" || !module.trim() ||
-      typeof method !== "string" || !method.trim())
-    fail(400, "Module and method are required.");
+  if (typeof module !== 'string' || typeof method !== 'string')
+    fail(400, 'Module and method are required');
 
-  const parts = module.split(".");
-  if (parts.length !== 2) fail(400, "Module must be role.group.");
+  const parts = module.split('.');
+  if (parts.length !== 2) fail(400, 'Module must be role.group');
 
-  const [namespace, group] = parts;
-  const playerAlias = module === "actions.player" && method === "play";
-  const role = playerAlias ? Roles.PUBLIC : namespace;
+  const [role, group] = parts;
 
-  if (!Object.values(Roles).includes(role))
-    fail(404, `Unknown API role: ${namespace}`);
+  if (!Object.hasOwn(api, role) || !Object.hasOwn(api[role], group))
+    fail(404, 'Unknown module');
 
-  if (!Object.hasOwn(api, namespace) ||
-      !Object.hasOwn(api[namespace], group))
-    fail(404, `Unknown API: ${module}`);
-
-  const feature = api[namespace][group];
+  const feature = api[role][group];
 
   if (!Object.hasOwn(feature, method))
-    fail(404, `Method not implemented: ${module}.${method}`);
+    fail(404, 'Unknown method');
+
+  if (!data || typeof data !== 'object' || Array.isArray(data) ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(data)))
+    fail(400, 'Invalid input');
 
   const entry = feature[method];
-  const input = data ?? {};
-
-  if (typeof input !== "object" || Array.isArray(input) ||
-      ![Object.prototype, null].includes(Object.getPrototypeOf(input)))
-    fail(400, "Input must be an object.");
-
   const ctx = await buildContext({ userToken, adminToken });
-  requireIdentity(ctx, role);
 
-  const ability = defineAbilitiesFor(ctx, role);
+  if (role === 'student' && !ctx.user)
+    fail(401, 'Student login required');
 
-  if (!ability.can(entry.action, entry.subject))
-    fail(403, "Permission denied.");
+  if (['teacher', 'super'].includes(role) && !ctx.admin)
+    fail(401, 'Admin login required');
 
-  return entry.run(input, ctx);
+  if (role === 'super' && !ctx.isSuper)
+    fail(403, 'Super access required');
+
+  if (entry.type === 'query')
+    return entry.run(data, ctx);
+
+  if (entry.type === 'action') {
+    let authorized;
+
+    try {
+      authorized = await authorizeAction(db, ctx.admin, method, data);
+    } catch (err) {
+      if (['Invalid Action data', 'Invalid course scope'].includes(err.message))
+        fail(400, err.message);
+
+      if (['Access denied', 'Super access required'].includes(err.message) ||
+          err.message.startsWith('Permission denied:'))
+        fail(403, err.message);
+
+      throw err;
+    }
+
+    return entry.run(db, authorized.data);
+  }
+
+  throw new Error('Invalid API registration');
 }
