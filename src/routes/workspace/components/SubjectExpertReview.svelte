@@ -21,11 +21,10 @@
     (async () => {
       try {
         const body = typeof version.body === 'string'
-          ? JSON.parse(version.body)
-          : structuredClone(version.body);
+          ? JSON.parse(version.body) : structuredClone(version.body);
 
         loaded = await loadLesson(body, {
-          slug: version.id,
+          slug: presentation.slug,
           strict: false,
           signal: controller.signal
         });
@@ -36,10 +35,9 @@
         }
 
         lesson = loaded;
-      } catch (e) {
-        if (controller.signal.aborted || e?.name === 'AbortError') return;
-        console.error(e);
-        playerError = e?.message ?? String(e);
+      } catch (err) {
+        if (controller.signal.aborted || err?.name === 'AbortError') return;
+        playerError = err.message ?? String(err);
       }
     })();
 
@@ -50,22 +48,23 @@
   });
 
   function back() {
-    if (expertOpinion.trim() && !window.confirm('Discard the unsaved Expert Opinion?')) return;
+    if (expertOpinion.trim() &&
+        !window.confirm('Discard the unsaved Expert Opinion?')) return;
+
     dispatch('back');
   }
 
   function decide(expertDecision) {
     error = '';
 
-    if (!canReview || !lesson || !['pass', 'fail'].includes(expertDecision)) return;
+    if (!canReview || !lesson || !['PASS', 'FAIL'].includes(expertDecision)) return;
 
-    if (expertDecision === 'fail' && !expertOpinion.trim()) {
+    if (expertDecision === 'FAIL' && !expertOpinion.trim()) {
       error = 'Please record the reason for Expert Fail.';
       return;
     }
 
     dispatch('decision', {
-      presentationId: presentation.id,
       versionId: version.id,
       expertDecision,
       expertOpinion: expertOpinion.trim()
@@ -75,11 +74,14 @@
 
 <div class="work-page">
   <header class="work-header">
-    <button class="outline" on:click={back}>‹ Back to Subject Expert</button>
+    <button class="outline" disabled={!canReview} on:click={back}>
+      ‹ Back to Subject Expert
+    </button>
 
     <div>
       <h1>{presentation.title}</h1>
-      <p>{chapterTitle ? chapterTitle + ' · ' : ''}
+      <p>
+        {chapterTitle ? chapterTitle + ' · ' : ''}
         Version {String(version.number).padStart(3, '0')} · Awaiting expert review
       </p>
     </div>
@@ -110,12 +112,14 @@
     <div class="form-body">
       <label for="expert-opinion">Academic observations or corrections</label>
 
-      <textarea id="expert-opinion"
+      <textarea
+        id="expert-opinion"
         bind:value={expertOpinion}
         on:input={() => error = ''}
         rows="6"
         placeholder="Record your academic opinion here..."
-        disabled={!canReview}></textarea>
+        disabled={!canReview}
+      ></textarea>
 
       <p class="muted">A written reason is required for Fail.</p>
 
@@ -126,11 +130,15 @@
       <div class="actions">
         <button class="fail"
           disabled={!canReview || !lesson || !expertOpinion.trim()}
-          on:click={() => decide('fail')}>Expert Fail</button>
+          on:click={() => decide('FAIL')}>
+          Expert Fail
+        </button>
 
         <button class="primary"
           disabled={!canReview || !lesson}
-          on:click={() => decide('pass')}>Expert Pass</button>
+          on:click={() => decide('PASS')}>
+          Expert Pass
+        </button>
       </div>
     </div>
   </section>
@@ -142,18 +150,14 @@
   .work-header { display:flex; flex-direction:column; align-items:flex-start; gap:16px; margin-bottom:22px; }
   h1 { font-size:30px; line-height:1.2; margin:0 0 5px; letter-spacing:-.5px; }
   p { margin:0; color:#aab8c7; }
-
   .panel { border:1px solid #465565; border-radius:8px; overflow:hidden; background:#0d1720; margin-bottom:18px; }
   .panel-header { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; background:#1b2937; }
-
   .player-container { width:100%; max-width:800px; min-width:0; margin:0 auto; padding:12px; }
   .player-status { min-height:250px; display:grid; place-items:center; text-align:center; color:#aab8c7; padding:20px; }
-
   .form-body { padding:16px; }
   label { display:block; color:#aab8c7; margin-bottom:8px; }
   textarea { width:100%; min-height:120px; padding:12px; background:#101b25; border:1px solid #506174; border-radius:6px; resize:vertical; display:block; margin-bottom:9px; font:inherit; color:inherit; }
   .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
-
   button { font:inherit; cursor:pointer; border:1px solid transparent; border-radius:6px; white-space:nowrap; }
   button:disabled { opacity:.4; cursor:not-allowed; }
   .outline { border:1px solid #506174; background:#101b25; color:#edf3fb; padding:8px 13px; }

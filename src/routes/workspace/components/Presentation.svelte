@@ -1,32 +1,43 @@
 <script>
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, getContext, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
-  import fixture from './presentation.json';
+  import { send } from '$lib/send';
+  import { loadLesson } from '$lib/utils/player-utils/loadLesson.js';
+  import PlayerShell from '$lib/components/playerShell/PlayerShell.svelte';
+
+  export let data;
 
   const dispatch = createEventDispatcher();
-  export let data = fixture;
+  const { account } = getContext('workspace');
 
-  let presentations = [], query = '', chapter = 'all', contentFilter = 'all', order = 'syllabus';
-  let expanded = new Set(['p-006']), modal = null, jsonText = '', error = '', notice = '';
+  let query = '', chapter = 'all', contentFilter = 'all', order = 'syllabus';
+  let expanded = new Set(), modal = null, jsonText = '', error = '', notice = '';
+  let busy = false, previousData = data;
+  let lesson = null, previewLoading = false, previewController = null;
 
-  $: presentations = structuredClone(data.presentations);
-  $: canEditor = data.capabilities?.editor === true;
-  $: canJsonInsert = data.capabilities?.jsonInsert === true;
-  $: canSubmit = data.capabilities?.submit === true;
-  $: hooks = Object.fromEntries(data.syllabus.map(h => [h.slug, h]));
-  $: chapters = Object.fromEntries(data.chapters.map(g => [g.slug, g]));
-  $: pending = presentations.map(p => ({ ...p, draft: activeDraft(p) })).filter(p => p.draft);
+  $: permissions = data.course.permissions ?? [];
+  $: groups = data.groups ?? [];
+
+  $: if (data !== previousData) {
+    previousData = data;
+    busy = false;
+  }
+
+  $: pending = groups.flatMap(group =>
+    group.decks
+      .filter(deck => deck.activeVersion?.status === 'EDITING')
+      .map(deck => ({ ...deck, group, draft: deck.activeVersion }))
+  );
 
   $: visible = pending.filter(p =>
     (!query.trim() || p.title.toLowerCase().includes(query.trim().toLowerCase())) &&
-    (chapter === 'all' || hooks[p.syllabusSlug]?.groupSlug === chapter) &&
-    (contentFilter === 'all' || (contentFilter === 'ready' ? validBody(p.draft.body) : !validBody(p.draft.body)))
+    (chapter === 'all' || p.group.slug === chapter) &&
+    (contentFilter === 'all' ||
+      (contentFilter === 'ready' ? validBody(p.draft.body) : !validBody(p.draft.body)))
   ).sort((a, b) => {
     if (order === 'edited') return new Date(b.draft.updatedAt) - new Date(a.draft.updatedAt);
     if (order === 'title') return a.title.localeCompare(b.title);
-    const ah = hooks[a.syllabusSlug], bh = hooks[b.syllabusSlug];
-    return (chapters[ah?.groupSlug]?.sortOrder ?? 999) - (chapters[bh?.groupSlug]?.sortOrder ?? 999)
-      || (ah?.sortOrder ?? 999) - (bh?.sortOrder ?? 999) || a.title.localeCompare(b.title);
+    return a.group.sortOrder - b.group.sortOrder || a.sortOrder - b.sortOrder;
   });
 
   const formatter = new Intl.DateTimeFormat('en-US', {
@@ -37,128 +48,164 @@
   const date = value => value ? formatter.format(new Date(value)) : '—';
   const versionName = v => 'Version ' + String(v.number).padStart(3, '0');
 
-  function activeDraft(p) {
-    if (!p || p.frozenVersionId) return null;
-    const v = p.versions.find(v => v.id === p.activeVersionId);
-    return v && !v.submittedAt && !v.expertDecision && !v.productionRejectedAt ? v : null;
+  function canEdit(version, adminId, permissions) {
+    return permissions.includes('editDeck') &&
+      (version.authorId == null || version.authorId === adminId);
   }
 
   function slides(body) {
     try {
       const b = typeof body === 'string' ? JSON.parse(body) : body;
-      const list = b?.deck ?? b?.slides;
-      return Array.isArray(list) ? list : [];
+      return Array.isArray(b?.slides) ? b.slides : [];
     } catch { return []; }
   }
 
   function validBody(body) {
     const list = slides(body);
-    return list.length > 0 && list.every(s =>
-      s && typeof s === 'object' && !Array.isArray(s) &&
-      typeof s.type === 'string' && s.type.trim()
-    );
+    return list.length > 0 && list.every(s => typeof s?.type === 'string' && s.type.trim());
   }
 
   function history(p) {
-    return p.versions.filter(v => v.id !== p.activeVersionId).sort((a, b) => b.number - a.number);
+    return (p.versions ?? [])
+      .filter(v => v.id !== p.activeVersionId)
+      .sort((a, b) => b.number - a.number);
   }
 
   function historyStatus(v) {
     if (v.productionRejectedAt) return 'Production rejected';
-    if (v.expertDecision === 'fail') return 'Expert failed';
-    if (v.expertDecision === 'pass') return 'Expert passed';
-    return 'History';
+    if (v.expertDecision === 'FAIL') return 'Expert failed';
+    if (v.expertDecision === 'PASS') return 'Expert passed';
+    return v.status ?? 'History';
   }
 
-  function toggle(id) {
+  function toggle(slug) {
     const next = new Set(expanded);
-    next.has(id) ? next.delete(id) : next.add(id);
+    next.has(slug) ? next.delete(slug) : next.add(slug);
     expanded = next;
   }
 
   function current(p, v) {
-    const found = presentations.find(x => x.id === p.id);
-    return activeDraft(found)?.id === v.id ? activeDraft(found) : null;
+    const found = pending.find(x => x.slug === p.slug);
+    return found?.draft.id === v.id ? found.draft : null;
   }
 
-  function openAction(mode, p, v) {
+  async function openAction(mode, p, v) {
+    if (busy) return;
     if (mode !== 'history' && !current(p, v)) return;
 
+    if (['editor', 'json'].includes(mode) &&
+        !canEdit(v, $account?.id, permissions)) return;
+
     if (mode === 'editor') {
-      if (canEditor) goto('/workspace/decks/editor?' + new URLSearchParams({
-        presentationId: p.id, versionId: v.id
+      goto('/workspace/production/editor?' + new URLSearchParams({
+        courseId: String(data.course.id),
+        librarySlug: p.slug,
+        versionId: String(v.id)
       }));
       return;
     }
 
-    if (mode === 'preview') {
-      dispatch('action', {
-        action: 'Preview', presentationId: p.id, versionId: v.id, body: v.body
-      });
-      notice = 'Preview requested for ' + p.title + ' · ' + versionName(v) + '. Connect the existing player preview handler.';
-      return;
-    }
-
-    if ((mode === 'json' && !canJsonInsert) ||
-        (mode === 'submit' && (!canSubmit || !validBody(v.body)))) return;
+    if (mode === 'submit' &&
+        (!permissions.includes('submitDeck') || !validBody(v.body))) return;
 
     modal = { mode, presentation: p, version: v };
-    jsonText = typeof v.body === 'string' ? v.body : v.body ? JSON.stringify(v.body, null, 2) : '';
+    jsonText = typeof v.body === 'string' ? v.body :
+      v.body ? JSON.stringify(v.body, null, 2) : '';
     error = '';
+
+    if (mode === 'preview') await openPreview(p, v);
   }
 
+  async function openPreview(p, v) {
+    const controller = new AbortController();
+    previewController = controller;
+    previewLoading = true;
+
+    try {
+      const body = typeof v.body === 'string' ? JSON.parse(v.body) : v.body;
+      const loaded = await loadLesson(body, {
+        slug: p.slug, strict: false, signal: controller.signal
+      });
+
+      if (controller.signal.aborted) loaded.destroy();
+      else lesson = loaded;
+    } catch (err) {
+      if (!controller.signal.aborted) error = err.message;
+    } finally {
+      if (previewController === controller) previewLoading = false;
+    }
+  }
+
+  function cleanupPreview() {
+    previewController?.abort();
+    lesson?.destroy();
+    previewController = null;
+    lesson = null;
+    previewLoading = false;
+  }
+
+  onDestroy(cleanupPreview);
+
   function closeModal() {
+    if (busy) return;
+    cleanupPreview();
     modal = null; jsonText = ''; error = '';
   }
 
-  function saveDraft(action, patch) {
-    const p = modal.presentation, v = current(p, modal.version);
-    if (!v) { error = 'This version is no longer editable.'; return; }
+  async function runAction(action, extra = {}) {
+    if (busy || !modal || !permissions.includes(action)) return;
 
-    const updatedAt = new Date().toISOString();
-    const version = { ...v, ...patch, updatedAt };
+    const p = modal.presentation;
+    const v = current(p, modal.version);
 
-    presentations = presentations.map(x => x.id === p.id
-      ? { ...x, updatedAt, versions: x.versions.map(y => y.id === v.id ? version : y) }
-      : x);
-
-    dispatch('change', { action, presentationId: p.id, versionId: v.id, version });
-
-    notice = action === 'submitForExpertReview'
-      ? p.title + ' · ' + versionName(v) + ' submitted for Expert Review.'
-      : p.title + ' · Deck JSON saved.';
-
-    closeModal();
-  }
-
-  function saveJSON() {
-    if (!canJsonInsert) return;
-    try {
-      const body = JSON.parse(jsonText);
-      if (!validBody(body)) throw new Error('Deck JSON must contain a non-empty deck or slides array with a type on every slide.');
-      saveDraft('saveDeck', { body });
-    } catch (e) { error = e.message; }
-  }
-
-  function submit() {
-    if (!canSubmit) return;
-    const v = current(modal.presentation, modal.version);
-    if (!v || !validBody(v.body)) {
-      error = 'The active version has no valid deck content.';
+    if (!v) {
+      error = 'This version is no longer editable.';
       return;
     }
-    saveDraft('submitForExpertReview', { submittedAt: new Date().toISOString() });
+
+    busy = true; error = ''; notice = '';
+
+    try {
+      await send('teacher.workspace', action, {
+        courseId: data.course.id, versionId: v.id, ...extra
+      });
+
+      notice = action === 'submitDeck'
+        ? `${p.title} submitted for Expert Review.`
+        : `${p.title} — Deck JSON saved.`;
+
+      modal = null; jsonText = '';
+      dispatch('refresh');
+    } catch (err) {
+      error = err.message;
+      busy = false;
+    }
+  }
+
+  async function saveJSON() {
+    if (busy || !canEdit(modal.version, $account?.id, permissions)) return;
+
+    try {
+      const body = JSON.parse(jsonText);
+      if (!validBody(body)) throw new Error('Deck JSON must contain valid slides.');
+      await runAction('editDeck', { body });
+    } catch (err) { error = err.message; }
+  }
+
+  async function submit() {
+    if (busy || !permissions.includes('submitDeck')) return;
+    await runAction('submitDeck');
   }
 </script>
 
-<svelte:window on:keydown={e => { if (e.key === 'Escape' && modal) closeModal(); }} />
+<svelte:window on:keydown={e => {
+  if (e.key === 'Escape' && modal) closeModal();
+}} />
 
 <section class="page" aria-label="Presentations">
   <header class="page-header">
-    <div>
-      <h1>Presentations</h1>
-      <p>{data.course.title} · {pending.length} in editing</p>
-    </div>
+    <h1>Presentations</h1>
+    <p>{data.course.title} · {pending.length} in editing</p>
   </header>
 
   <div class="filters">
@@ -170,7 +217,7 @@
 
     <select aria-label="Chapter" bind:value={chapter}>
       <option value="all">All chapters</option>
-      {#each data.chapters as g}
+      {#each groups as g}
         <option value={g.slug}>{g.title}</option>
       {/each}
     </select>
@@ -196,17 +243,18 @@
           <th>Status</th><th>Last edited</th>
         </tr>
       </thead>
+
       <tbody>
-        {#each visible as p (p.id)}
-          <tr class:active={expanded.has(p.id)}>
+        {#each visible as p (p.slug)}
+          <tr class:active={expanded.has(p.slug)}>
             <td>
-              <button class="expand" aria-expanded={expanded.has(p.id)}
-                on:click={() => toggle(p.id)}>
-                <span class:down={expanded.has(p.id)} class="chevron">›</span>
+              <button class="expand" aria-expanded={expanded.has(p.slug)}
+                on:click={() => toggle(p.slug)}>
+                <span class="chevron" class:down={expanded.has(p.slug)}>›</span>
                 {p.title}
               </button>
             </td>
-            <td>{chapters[hooks[p.syllabusSlug]?.groupSlug]?.title ?? '—'}</td>
+            <td>{p.group.title}</td>
             <td>{versionName(p.draft)}</td>
             <td>
               <span class="badge" class:ready={validBody(p.draft.body)}>
@@ -216,7 +264,7 @@
             <td>{date(p.draft.updatedAt)}</td>
           </tr>
 
-          {#if expanded.has(p.id)}
+          {#if expanded.has(p.slug)}
             <tr class="detail">
               <td colspan="5">
                 <div class="version-panel">
@@ -227,19 +275,22 @@
 
                   <div class="version-row">
                     <strong>{versionName(p.draft)}</strong>
+
                     <div class="version-actions">
-                      {#if canEditor}
-                        <button class="outline neutral"
+                      {#if canEdit(p.draft, $account?.id, permissions)}
+                        <button class="outline neutral" disabled={busy}
                           on:click={() => openAction('editor', p, p.draft)}>✎ Editor</button>
-                      {/if}
-                      {#if canJsonInsert}
-                        <button class="outline"
+
+                        <button class="outline" disabled={busy}
                           on:click={() => openAction('json', p, p.draft)}>JSON Insert</button>
                       {/if}
-                      <button class="outline neutral" disabled={!validBody(p.draft.body)}
+
+                      <button class="outline neutral" disabled={busy || !validBody(p.draft.body)}
                         on:click={() => openAction('preview', p, p.draft)}>▷ Preview</button>
-                      {#if canSubmit}
-                        <button class="primary small" disabled={!validBody(p.draft.body)}
+
+                      {#if permissions.includes('submitDeck')}
+                        <button class="primary small"
+                          disabled={busy || !validBody(p.draft.body) || !p.draft.authorId}
                           on:click={() => openAction('submit', p, p.draft)}>Submit</button>
                       {/if}
                     </div>
@@ -259,8 +310,10 @@
                           {#if v.expertOpinion}<p>{v.expertOpinion}</p>{/if}
                           {#if v.productionOpinion}<p>{v.productionOpinion}</p>{/if}
                         </div>
+
                         <span class="muted">{date(v.submittedAt ?? v.updatedAt)}</span>
-                        <button class="outline neutral"
+
+                        <button class="outline neutral" disabled={busy}
                           on:click={() => openAction('history', p, v)}>View JSON</button>
                       </div>
                     {/each}
@@ -280,37 +333,58 @@
 
   {#if notice}
     <div class="notice" role="status">
-      {notice}<button aria-label="Dismiss" on:click={() => notice = ''}>×</button>
+      {notice}
+      <button aria-label="Dismiss" on:click={() => notice = ''}>×</button>
     </div>
   {/if}
 
   {#if modal}
     <div class="overlay">
-      <section class="dialog" role="dialog" aria-modal="true"
-        aria-label={modal.mode === 'submit' ? 'Submit for Expert Review' : 'Deck JSON'}>
+      <section class="dialog" role="dialog" aria-modal="true" aria-label="Presentation">
+        <h2>
+          {modal.mode === 'submit' ? 'Submit for Expert Review'
+            : modal.mode === 'history' ? 'Version history'
+            : modal.mode === 'preview' ? 'Preview' : 'JSON Insert'}
+        </h2>
 
-        <h2>{modal.mode === 'submit' ? 'Submit for Expert Review' : modal.mode === 'history' ? 'Version history' : 'JSON Insert'}</h2>
         <p>{modal.presentation.title} · {versionName(modal.version)}</p>
 
-        {#if modal.mode === 'submit'}
-          <p class="warning">Submission locks this version permanently and moves it to Expert Review. Continue?</p>
+        {#if modal.mode === 'preview'}
+          <div class="preview">
+            {#if lesson}
+              <PlayerShell deck={lesson.deck} timer={lesson.timer} />
+            {:else if previewLoading}
+              <p>Loading preview...</p>
+            {/if}
+          </div>
+        {:else if modal.mode === 'submit'}
+          <p class="warning">
+            Submission locks this version and moves it to Expert Review. Continue?
+          </p>
         {:else if modal.mode === 'history'}
-          <textarea aria-label="Read-only deck JSON" readonly value={jsonText} rows="19"></textarea>
+          <textarea aria-label="Read-only deck JSON"
+            readonly value={jsonText} rows="19"></textarea>
         {:else}
-          <textarea aria-label="Deck JSON" bind:value={jsonText} rows="19"
-            placeholder="Paste your deck JSON here..." spellcheck="false"></textarea>
+          <textarea aria-label="Deck JSON" bind:value={jsonText}
+            placeholder="Paste your deck JSON here..."
+            spellcheck="false" rows="19" disabled={busy}></textarea>
         {/if}
 
         {#if error}<div class="error" role="alert">{error}</div>{/if}
 
         <div class="dialog-actions">
-          <button class="outline neutral" on:click={closeModal}>
-            {modal.mode === 'history' ? 'Close' : 'Cancel'}
+          <button class="outline neutral" disabled={busy} on:click={closeModal}>
+            {['history', 'preview'].includes(modal.mode) ? 'Close' : 'Cancel'}
           </button>
+
           {#if modal.mode === 'json'}
-            <button class="primary" disabled={!jsonText.trim()} on:click={saveJSON}>Save JSON</button>
+            <button class="primary" disabled={busy || !jsonText.trim()} on:click={saveJSON}>
+              {busy ? 'Saving...' : 'Save JSON'}
+            </button>
           {:else if modal.mode === 'submit'}
-            <button class="primary" on:click={submit}>Confirm Submit</button>
+            <button class="primary" disabled={busy} on:click={submit}>
+              {busy ? 'Submitting...' : 'Confirm Submit'}
+            </button>
           {/if}
         </div>
       </section>
@@ -340,7 +414,7 @@
   .list { overflow:auto; border:1px solid var(--border); max-height:calc(100vh - 240px); min-height:220px; }
   table { width:100%; border-collapse:collapse; text-align:left; min-width:780px; }
   th { background:var(--panel); font-weight:700; padding:10px 12px; }
-  .list>table>thead { position:sticky; top:0; z-index:3; }
+  thead { position:sticky; top:0; z-index:3; }
   th:first-child { width:34%; }
   th:nth-child(2) { width:22%; }
   td { padding:9px 12px; border-bottom:1px solid var(--border); }
@@ -370,16 +444,16 @@
   .dialog { width:min(820px,100%); max-height:90vh; overflow:auto; border:1px solid #405465; background:#101b25; border-radius:12px; padding:24px; box-shadow:0 18px 60px #0008; }
   h2 { margin:0 0 8px; }
   textarea { margin:16px 0 0; font:13px/1.5 monospace; resize:vertical; min-height:120px; }
+  .preview { margin-top:16px; min-height:240px; }
   .warning { margin:18px 0; color:#e9c97f; }
   .error { color:#f4a5ad; margin:10px 0; }
   .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+
   @media(max-width:850px) {
     .page { padding:18px; }
     .filters { grid-template-columns:1fr 1fr; gap:10px; }
     .list { max-height:none; }
     h1 { font-size:27px; }
   }
-  @media(max-width:480px) {
-    .filters { grid-template-columns:1fr; }
-  }
+  @media(max-width:480px) { .filters { grid-template-columns:1fr; } }
 </style>
