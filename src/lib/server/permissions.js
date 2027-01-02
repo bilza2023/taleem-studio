@@ -51,5 +51,9 @@ export const Subjects = Object.freeze({
   ASSIGNED_RETIMINGS: "AssignedRetimings",
   SUBSCRIPTION: "Subscription",
   INQUIRY: "Inquiry",
-  EVENT: "Event"
+  EVENT: "Event",
+  WORKSPACE: "Workspace",
+  DECK_LIBRARY: "DeckLibrary",
+  DECK_VERSION: "DeckVersion",
+  AUDIO_VERSION: "AudioVersion"
 });

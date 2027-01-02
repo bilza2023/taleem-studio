@@ -7,293 +7,249 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// ////////////////////////////////////////////////////////
-/// ////////////////////////////////////////////////////////
-/// ////////////////////////////////////////////////////////
-/// ////////////////////////////////////////////////////////
-/// ////////////////////////////////////////////////////////
-model Course {
-  slug          String         @id
-  title         String
-  description   String?
-  sortOrder     Int            @default(0)
-  thumbnail     String?
-  access        CourseAccess   @default(OPEN)
-  isActive      Boolean        @default(true)
-  price         Int            @default(0)
-  groups        Group[]
-  subscriptions Subscription[]
+// ENUMS
+
+enum AccountType {
+  SUPER
+  TEACHER
+  STUDENT
 }
 
-model Group {
-  id          Int       @id @default(autoincrement())
-  courseSlug  String
-  slug        String
-  title       String
-  sortOrder   Int       @default(0)
-  thumbnail   String?
-  description String?
-  course      Course    @relation(fields: [courseSlug], references: [slug])
-  library     Library[]
-
-  @@unique([courseSlug, slug])
-  @@index([courseSlug])
+enum ExpertDecision {
+  PASS
+  FAIL
 }
 
-model Library {
-  slug               String        @id
-  title              String
-  description        String?
-  narration          String?
-  thumbnail          String?
-  type               ContentType
-  status             LibraryStatus @default(DRAFT)
-  body               String?
-  courseSlug         String
-  groupSlug          String
-  sortOrder          Int           @default(0)
-  allowCommunication Boolean       @default(true)
-  meta               String?
-  tags               String        @default("[]")
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
-  group              Group         @relation(fields: [courseSlug, groupSlug], references: [courseSlug, slug])
-  feedbacks          Feedback[]
-
-  deckAssignedToId Int?
-  frozenAt         DateTime?
-  deckAssignedTo   Admin?    @relation("DeckAssignments", fields: [deckAssignedToId], references: [id], onDelete: Restrict)
-
-  submittedAt          DateTime?
-  audioAssignedToId    Int?
-  showExistingVersions Boolean   @default(false)
-  primaryAudioSlug     String?   @unique
-
-  audioAssignedTo Admin?  @relation("AudioAssignments", fields: [audioAssignedToId], references: [id], onDelete: Restrict)
-  primaryAudio    Audio?  @relation("PrimaryVersion", fields: [primaryAudioSlug], references: [slug], onDelete: Restrict)
-  Versions        Audio[] @relation("DeckVersions")
-
-  @@index([courseSlug])
-  @@index([groupSlug])
-  @@index([deckAssignedToId])
-  @@index([audioAssignedToId])
+enum DeckStatus {
+  EDITING
+  EXPERT_REVIEW
+  FREEZE_REVIEW
+  RECORDING
+  PUBLISH_REVIEW
+  CLOSED
+  PUBLISHED
 }
 
-model Audio {
-  slug      String   @id
-  title     String
-  tags      String   @default("[]")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  librarySlug          String?
-  fileName             String?   @unique
-  timings              String?
-  uploadedById         Int?
-  viewedAt             DateTime?
-  remarks              String?
-  publishedAt          DateTime?
-  retimingAssignedToId Int?
-  retimedById          Int?
-  retimedAt            DateTime?
-
-  library            Library? @relation("DeckVersions", fields: [librarySlug], references: [slug], onDelete: Restrict)
-  uploadedBy         Admin?   @relation("VersionUploads", fields: [uploadedById], references: [id], onDelete: Restrict)
-  retimingAssignedTo Admin?   @relation("RetimingAssignments", fields: [retimingAssignedToId], references: [id], onDelete: Restrict)
-  retimedBy          Admin?   @relation("VersionRetiming", fields: [retimedById], references: [id], onDelete: Restrict)
-  primaryFor         Library? @relation("PrimaryVersion")
-
-  @@index([librarySlug])
-  @@index([uploadedById, createdAt])
-  @@index([retimingAssignedToId])
-  @@index([retimedById])
+enum PublishRejectReason {
+  DECK
+  AUDIO
+  TIMINGS
 }
+
+// ACCOUNTS AND AUTHORIZATION
 
 model User {
-  id            Int            @id @default(autoincrement())
-  email         String         @unique
-  password      String
-  name          String?
-  createdAt     DateTime       @default(now())
-  inquiries     Inquiry[]
-  feedbacks     Feedback[]
-  subscriptions Subscription[]
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
 }
 
 model Admin {
-  id          Int       @id @default(autoincrement())
-  email       String    @unique
+  id          Int         @id @default(autoincrement())
+  email       String      @unique
   password    String
-  courseSlugs String    @default("[]")
-  role        AdminRole @default(ADMIN)
-  isActive    Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  accountType AccountType @default(TEACHER)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
-  AssignedDecks Library[] @relation("DeckAssignments")
+  roleAssignments RoleAssignment[]
 
-  AssignedAudios    Library[] @relation("AudioAssignments")
-  AssignedRetimings Audio[]   @relation("RetimingAssignments")
-  Versions          Audio[]   @relation("VersionUploads")
-  RetimedVersions   Audio[]   @relation("VersionRetiming")
+  authoredDeckVersions     DeckVersion[]   @relation("DeckAuthor")
+  submittedDeckVersions    DeckVersion[]   @relation("DeckSubmitter")
+  expertReviewedVersions   DeckVersion[]   @relation("DeckExpert")
+  freezeReviewedVersions   DeckVersion[]   @relation("DeckFreezeReviewer")
+  unfrozenVersions         DeckVersion[]   @relation("DeckUnfreezer")
+  publishSubmittedVersions DeckVersion[]   @relation("PublishSubmitter")
+  publishRejectedVersions  DeckVersion[]   @relation("PublishRejecter")
+  publishedVersions        DeckVersion[]   @relation("DeckPublisher")
+  recordedAudios           Audio[]
+  withdrawnPublications    PublicLibrary[]
 }
 
-model Events {
+model RoleAssignment {
+  teacherId Int
+  courseId  Int
+  role      String
+  grantedAt DateTime @default(now())
+
+  teacher Admin  @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@id([teacherId, courseId, role])
+  @@index([courseId])
+}
+
+// SYLLABUS
+
+model Course {
   id        Int      @id @default(autoincrement())
-  type      String
-  name      String
-  metadata  String?
+  slug      String   @unique
+  title     String
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@index([type, createdAt])
-  @@index([name, createdAt])
+  groups          Group[]
+  roleAssignments RoleAssignment[]
 }
 
-model Subscription {
-  id          Int       @id @default(autoincrement())
-  userId      Int
-  courseSlug  String
-  startsAt    DateTime  @default(now())
-  endsAt      DateTime?
-  amount      Int?
-  cancelledAt DateTime?
-  course      Course    @relation(fields: [courseSlug], references: [slug])
-  user        User      @relation(fields: [userId], references: [id])
+model Group {
+  id        Int      @id @default(autoincrement())
+  courseId  Int
+  slug      String
+  title     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@index([userId])
-  @@index([courseSlug])
+  course       Course          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  decks        DeckLibrary[]
+  publications PublicLibrary[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, sortOrder])
 }
+
+model DeckLibrary {
+  slug            String   @id
+  title           String
+  groupId         Int
+  sortOrder       Int      @default(0)
+  activeVersionId Int?     @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  group         Group          @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  versions      DeckVersion[]  @relation("DeckVersions")
+  activeVersion DeckVersion?   @relation("ActiveVersion", fields: [activeVersionId], references: [id], onDelete: Restrict)
+  publication   PublicLibrary?
+  sourceAudios  Audio[]
+
+  @@index([groupId, sortOrder])
+}
+
+// PRODUCTION
+
+model DeckVersion {
+  id          Int        @id @default(autoincrement())
+  librarySlug String
+  number      Int
+  status      DeckStatus @default(EDITING)
+  body        String?
+  authorId    Int?
+  remarks     String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Editing -> Subject Expert
+  submittedAt        DateTime?
+  submittedById      Int?
+  expertDecision     ExpertDecision?
+  expertOpinion      String?
+  expertReviewedAt   DateTime?
+  expertReviewedById Int?
+
+  // Supervisor Freeze
+  frozenAt               DateTime?
+  productionRejectedAt   DateTime?
+  productionOpinion      String?
+  productionReviewedById Int?
+  unfrozenAt             DateTime?
+  unfrozenById           Int?
+
+  // Recording Studio
+  audioId Int?
+  timings String?
+
+  // Publish Review
+  publishSubmittedAt   DateTime?
+  publishSubmittedById Int?
+  publishRejectedAt    DateTime?
+  publishRejectedById  Int?
+  publishRejectReason  PublishRejectReason?
+  publishOpinion       String?
+  publishedAt          DateTime?
+  publishedById        Int?
+
+  library            DeckLibrary    @relation("DeckVersions", fields: [librarySlug], references: [slug], onDelete: Restrict)
+  activeFor          DeckLibrary?   @relation("ActiveVersion")
+  author             Admin?         @relation("DeckAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  submittedBy        Admin?         @relation("DeckSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  expert             Admin?         @relation("DeckExpert", fields: [expertReviewedById], references: [id], onDelete: Restrict)
+  productionReviewer Admin?         @relation("DeckFreezeReviewer", fields: [productionReviewedById], references: [id], onDelete: Restrict)
+  unfrozenBy         Admin?         @relation("DeckUnfreezer", fields: [unfrozenById], references: [id], onDelete: Restrict)
+  audio              Audio?         @relation(fields: [audioId], references: [id], onDelete: Restrict)
+  publishSubmittedBy Admin?         @relation("PublishSubmitter", fields: [publishSubmittedById], references: [id], onDelete: Restrict)
+  publishRejectedBy  Admin?         @relation("PublishRejecter", fields: [publishRejectedById], references: [id], onDelete: Restrict)
+  publishedBy        Admin?         @relation("DeckPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+  publication        PublicLibrary?
+
+  @@unique([librarySlug, number])
+  @@index([status])
+  @@index([audioId])
+}
+
+// GLOBAL AUDIO LIBRARY
+
+model Audio {
+  id                Int      @id @default(autoincrement())
+  fileName          String   @unique
+  courseSlug        String
+  groupSlug         String
+  slug              String
+  number            Int
+  originLibrarySlug String?
+  createdById       Int
+  remarks           String?
+  createdAt         DateTime @default(now())
+
+  originLibrary DeckLibrary?    @relation(fields: [originLibrarySlug], references: [slug], onDelete: SetNull)
+  createdBy     Admin           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  deckVersions  DeckVersion[]
+  publications  PublicLibrary[]
+
+  @@unique([courseSlug, groupSlug, slug, number])
+}
+
+// COMPLETE PUBLICATION
+
+model PublicLibrary {
+  librarySlug   String    @id
+  deckVersionId Int       @unique
+  groupId       Int
+  title         String
+  sortOrder     Int
+  body          String
+  audioId       Int
+  audioFileName String
+  publishedAt   DateTime  @default(now())
+  withdrawnAt   DateTime?
+  withdrawnById Int?
+
+  library     DeckLibrary @relation(fields: [librarySlug], references: [slug], onDelete: Restrict)
+  deckVersion DeckVersion @relation(fields: [deckVersionId], references: [id], onDelete: Restrict)
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  audio       Audio       @relation(fields: [audioId], references: [id], onDelete: Restrict)
+  withdrawnBy Admin?      @relation(fields: [withdrawnById], references: [id], onDelete: Restrict)
+
+  @@index([groupId, withdrawnAt, sortOrder])
+}
+
+// GLOBAL VISUAL ASSETS
 
 model Svg {
   slug      String   @id
-  title     String
   body      String
-  tags      String   @default("[]")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Image {
   slug      String   @id
-  title     String
-  tags      String   @default("[]")
+  fileName  String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-}
-
-
-model AnalyticsEvent {
-  id         Int      @id @default(autoincrement())
-  name       String
-  userId     Int?
-  role       String?
-  slug       String?
-  courseSlug String?
-  meta       String?
-  createdAt  DateTime @default(now())
-
-  @@index([name, createdAt])
-  @@index([userId, role, createdAt])
-  @@index([slug])
-  @@index([courseSlug, createdAt])
-}
-
-model Inquiry {
-  id          Int           @id @default(autoincrement())
-  userId      Int
-  courseSlug  String?
-  message     String
-  reply       String?
-  repliedBy   String?
-  repliedAt   DateTime?
-  replyReadAt DateTime?
-  status      InquiryStatus @default(OPEN)
-  tags        String        @default("[]")
-  isPublic    Boolean       @default(false)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, createdAt])
-  @@index([status, createdAt])
-}
-
-model Notification {
-  id         Int                  @id @default(autoincrement())
-  audience   NotificationAudience
-  courseSlug String?
-  userId     Int?
-  title      String
-  body       String?
-  link       String?
-  createdBy  String?
-  publishAt  DateTime             @default(now())
-  expiresAt  DateTime?
-  createdAt  DateTime             @default(now())
-
-  @@index([audience, publishAt])
-  @@index([courseSlug, publishAt])
-  @@index([userId, publishAt])
-}
-
-model Feedback {
-  id                    Int      @id @default(autoincrement())
-  userId                Int
-  librarySlug           String
-  courseSlug            String
-  overallRating         Int
-  understanding         Int
-  visualPresentation    Int
-  teachingAudio         Int
-  contentDemand         String   @default("[]")
-  improvementComment    String?
-  missingContentComment String?
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-
-  Library Library @relation(fields: [librarySlug], references: [slug], onDelete: Cascade)
-  User    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, librarySlug])
-  @@index([librarySlug])
-  @@index([courseSlug, createdAt])
-}
-
-enum ContentType {
-  ARTICLE
-  PLAYER
-  MCQ
-}
-
-enum LibraryStatus {
-  DRAFT
-  DECK_ASSIGNED
-  DECK_SUBMITTED
-  AUDIO_ASSIGNED
-  AUDIO_SUBMITTED
-  PUBLISHED
-  ARCHIVED
-}
-
-enum CourseAccess {
-  OPEN
-  MEMBERS
-  SUBSCRIPTION
-}
-
-enum AdminRole {
-  ADMIN
-  SUPER_ADMIN
-}
-
-enum InquiryStatus {
-  OPEN
-  ANSWERED
-  CLOSED
-}
-
-enum NotificationAudience {
-  APP
-  COURSE
-  USER
 }

@@ -7,48 +7,27 @@ export function defineAbilitiesFor(ctx, role = Roles.PUBLIC) {
 
   switch (role) {
     case Roles.PUBLIC:
+      can(A.READ, S.WORKSPACE);
       can([A.LOGIN, A.REGISTER], S.AUTH);
-      can(A.READ, [
-        S.CONTENT, S.COURSE, S.GROUP, S.LIBRARY,
-        S.IMAGE, S.SVG, S.AUDIO, S.MEDIA
-      ]);
+
+      // Temporary local production-pipeline experiment.
+      if (process.env.NODE_ENV === "development" &&
+          process.env.DATABASE_URL === "file:./production-test.db")
+        can(A.MANAGE, S.WORKSPACE);
+
       break;
 
     case Roles.STUDENT:
-      if (!ctx.user) break;
-
-      can(A.READ, [
-        S.ACCOUNT, S.COURSE, S.GROUP, S.LIBRARY,
-        S.CONTENT, S.SUBSCRIPTION, S.INQUIRY
-      ]);
-      can([A.CREATE, A.UPDATE], S.INQUIRY);
+      if (ctx.user) can(A.READ, S.ACCOUNT);
       break;
 
     case Roles.TEACHER:
-      if (!ctx.admin?.isActive || ctx.admin.role !== AdminRole.ADMIN) break;
-
-      can(A.READ, [
-        S.ACCOUNT, S.DASHBOARD, S.MEDIA, S.IMAGE, S.SVG,
-        S.ASSIGNED_DECKS, S.ASSIGNED_AUDIOS, S.ASSIGNED_RETIMINGS, S.VERSION
-      ]);
-
-      can([A.UPDATE, A.COMPLETE], S.ASSIGNED_DECKS);
-      can([A.UPDATE, A.COMPLETE], S.ASSIGNED_RETIMINGS);
-      can([A.CREATE, A.UPLOAD, A.PREVIEW], S.VERSION);
+      if (ctx.admin?.isActive) can(A.READ, S.ACCOUNT);
       break;
 
     case Roles.SUPER:
-      if (!ctx.admin?.isActive || ctx.admin.role !== AdminRole.SUPER_ADMIN) break;
-
-      can(A.MANAGE, [
-        S.ACCOUNT, S.STUDENT, S.TEACHER, S.CONTENT,
-        S.COURSE, S.GROUP, S.DECK, S.LIBRARY,
-        S.AUDIO, S.IMAGE, S.SVG, S.MEDIA, S.VERSION,
-        S.ASSIGNED_DECKS, S.ASSIGNED_AUDIOS, S.ASSIGNED_RETIMINGS,
-        S.SUBSCRIPTION, S.INQUIRY
-      ]);
-
-      can(A.READ, [S.DASHBOARD, S.EVENT]);
+      if (ctx.admin?.isActive && ctx.admin.role === AdminRole.SUPER_ADMIN)
+        can(A.READ, S.ACCOUNT);
       break;
   }
 
