@@ -1,9 +1,9 @@
 // Syllabus
 export { createGroup } from './createGroup.js';
+export { createDeck } from './createDeck.js';
 export { updateGroup } from './updateGroup.js';
 export { reorderGroups } from './reorderGroups.js';
 export { deleteGroup } from './deleteGroup.js';
-export { createDeck } from './createDeck.js';
 export { updateDeck } from './updateDeck.js';
 export { copyDeck } from './copyDeck.js';
 export { moveDeck } from './moveDeck.js';
