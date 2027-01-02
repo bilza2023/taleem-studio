@@ -1,12 +1,14 @@
 <script>
+  import { createEventDispatcher } from 'svelte';
   import { page } from '$app/stores';
-  import { LayoutDashboard, Layers, Presentation, Mic, FileText, ListChecks, Images, Settings, PanelLeftClose, PanelLeftOpen } from 'lucide-svelte';
+  import { LayoutDashboard, Layers, Presentation, Mic, FileText, ListChecks, Images, Settings, PanelLeftClose, PanelLeftOpen, LogOut } from 'lucide-svelte';
 
   export let collapsed = false;
   export let user;
   export let navigation = [];
   export let secondaryNavigation = [];
 
+  const dispatch = createEventDispatcher();
   const icons = { LayoutDashboard, Layers, Presentation, Mic, FileText, ListChecks, Images, Settings };
 
   const isActive = (path, href) => href === '/workspace'
@@ -44,10 +46,19 @@
 
     <div class="profile" title={user.name}>
       <div class="avatar">{user.initials}</div>
+
       {#if !collapsed}
-        <div><strong>{user.name}</strong><small>{user.role}</small></div>
+        <div class="identity">
+          <strong>{user.name}</strong>
+          <small>{user.role}</small>
+        </div>
       {/if}
     </div>
+
+    <button class="logout" title="Sign out" aria-label="Sign out" on:click={() => dispatch('logout')}>
+      <LogOut size={19}/>
+      {#if !collapsed}<span>Sign out</span>{/if}
+    </button>
   </footer>
 </aside>
 
@@ -64,17 +75,19 @@
   .toggle:hover { background: #233040; color: white; }
 
   nav { display: flex; flex-direction: column; gap: 5px; padding: 10px; }
-  a { display: flex; align-items: center; gap: 13px; padding: 13px 14px; color: #cbd5e1; text-decoration: none; border-radius: 7px; font-size: 14px; white-space: nowrap; }
-  a:hover { background: #1d2936; color: white; }
+  a, .logout { display: flex; align-items: center; gap: 13px; padding: 13px 14px; color: #cbd5e1; text-decoration: none; border-radius: 7px; font-size: 14px; white-space: nowrap; }
+  a:hover, .logout:hover { background: #1d2936; color: white; }
   a.active { background: #19374b; color: #7dd3fc; font-weight: 600; }
 
   footer { margin-top: auto; padding: 10px; }
   .profile { display: flex; align-items: center; gap: 12px; padding: 18px 8px 8px; border-top: 1px solid #293442; margin-top: 10px; white-space: nowrap; }
   .avatar { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; background: #256b91; border-radius: 50%; color: white; font-size: 14px; font-weight: 600; }
-  .profile strong { font-size: 13px; }
+  .identity { min-width: 0; }
+  .profile strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
   .profile small { margin-top: 4px; }
+  .logout { width: 100%; background: transparent; border: none; cursor: pointer; text-align: left; margin-top: 6px; }
 
   .collapsed header { justify-content: center; padding-inline: 0; }
-  .collapsed a { justify-content: center; padding-inline: 0; }
+  .collapsed a, .collapsed .logout { justify-content: center; padding-inline: 0; }
   .collapsed .profile { justify-content: center; padding-inline: 0; }
 </style>

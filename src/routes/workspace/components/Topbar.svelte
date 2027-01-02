@@ -21,10 +21,16 @@
 
   <div class="actions">
     <div class="course-selector">
-      <select bind:value={selectedCourse} aria-label="Select course">
-        {#each courses as course}
-          <option value={course.slug}>{course.title}</option>
-        {/each}
+      <select bind:value={selectedCourse} aria-label="Select course" disabled={!courses.length}>
+        {#if !courses.length}
+          <option value="">No courses available</option>
+        {:else}
+          {#each courses as course}
+            <option value={course.slug}>
+              {course.title}{course.isActive === false ? ' (Inactive)' : ''}
+            </option>
+          {/each}
+        {/if}
       </select>
       <ChevronDown size={16}/>
     </div>
@@ -43,6 +49,7 @@
 
   .course-selector { position: relative; display: flex; align-items: center; }
   select { appearance: none; min-width: 230px; padding: 10px 38px 10px 14px; background: #151e28; color: #e2e8f0; border: 1px solid #344152; border-radius: 7px; font: inherit; font-size: 14px; cursor: pointer; }
+  select:disabled { opacity: .65; cursor: default; }
   .course-selector :global(svg) { position: absolute; right: 12px; color: #94a3b8; pointer-events: none; }
 
   .search { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #344152; border-radius: 7px; background: transparent; color: #cbd5e1; }

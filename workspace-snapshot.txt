@@ -1,0 +1,2124 @@
+
+
+=== src/routes/workspace/components/presentation.json ===
+
+{
+  "capabilities": {
+    "editor": true,
+    "jsonInsert": true,
+    "submit": true
+  },
+  "course": {
+    "slug": "class-9-maths",
+    "title": "Class 9 Mathematics",
+    "board": "FBISE"
+  },
+  "chapters": [
+    {"slug":"real-numbers","title":"01 Real Numbers","sortOrder":1},
+    {"slug":"logarithms","title":"02 Logarithms","sortOrder":2},
+    {"slug":"algebra","title":"04 Algebra","sortOrder":4}
+  ],
+  "syllabus": [
+    {"slug":"real-numbers-intro","groupSlug":"real-numbers","title":"Introduction to Real Numbers","sortOrder":1},
+    {"slug":"rational-irrational","groupSlug":"real-numbers","title":"Rational and Irrational Numbers","sortOrder":2},
+    {"slug":"sqrt2-number-line","groupSlug":"real-numbers","title":"Representing √2 on the Number Line","sortOrder":3},
+    {"slug":"laws-of-logarithms","groupSlug":"logarithms","title":"Laws of Logarithms","sortOrder":1},
+    {"slug":"algebraic-identities","groupSlug":"algebra","title":"Algebraic Identities","sortOrder":1},
+    {"slug":"exercise-4-1-q1","groupSlug":"algebra","title":"Exercise 4.1 — Q1","sortOrder":2},
+    {"slug":"exercise-4-1-q2","groupSlug":"algebra","title":"Exercise 4.1 — Q2","sortOrder":3},
+    {"slug":"exercise-4-1-q3","groupSlug":"algebra","title":"Exercise 4.1 — Q3","sortOrder":4}
+  ],
+  "presentations": [
+    {
+      "id":"p-001",
+      "syllabusSlug":"real-numbers-intro",
+      "title":"Introduction to Real Numbers",
+      "updatedAt":"2026-12-29T10:24:00+05:00",
+      "activeVersionId":"v-001",
+      "frozenVersionId":"v-001",
+      "versions":[
+        {
+          "id":"v-001","number":1,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Real Numbers"},{"name":"text","value":"Real numbers include rational and irrational numbers."}]}]},
+          "updatedAt":"2026-12-29T10:24:00+05:00",
+          "submittedAt":"2026-12-27T13:15:00+05:00",
+          "expertDecision":"pass",
+          "expertOpinion":"Definitions are correct.",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-002",
+      "syllabusSlug":"rational-irrational",
+      "title":"Rational and Irrational Numbers",
+      "updatedAt":"2027-01-01T15:00:00+05:00",
+      "activeVersionId":"v-005",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-003","number":1,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Rational numbers"},{"name":"text","value":"A rational number can be written as a fraction."}]}]},
+          "updatedAt":"2026-12-27T13:15:00+05:00",
+          "submittedAt":"2026-12-27T13:15:00+05:00",
+          "expertDecision":"fail",
+          "expertOpinion":"State that the denominator must be nonzero.",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        },
+        {
+          "id":"v-004","number":2,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Rational numbers"},{"name":"text","value":"A rational number is a/b where a and b are integers and b ≠ 0."}]}]},
+          "updatedAt":"2026-12-29T10:24:00+05:00",
+          "submittedAt":"2026-12-29T10:24:00+05:00",
+          "expertDecision":"fail",
+          "expertOpinion":"Include an irrational example.",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        },
+        {
+          "id":"v-005","number":3,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Rational and irrational numbers"},{"name":"text","value":"1/2 is rational. √2 is irrational."}]}]},
+          "updatedAt":"2027-01-01T15:00:00+05:00",
+          "submittedAt":null,
+          "expertDecision":null,
+          "expertOpinion":"",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-003",
+      "syllabusSlug":"sqrt2-number-line",
+      "title":"Representing √2 on the Number Line",
+      "updatedAt":"2027-01-01T15:00:00+05:00",
+      "activeVersionId":"v-006",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-006","number":1,
+          "body":null,
+          "updatedAt":"2027-01-01T15:00:00+05:00",
+          "submittedAt":null,
+          "expertDecision":null,
+          "expertOpinion":"",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-004",
+      "syllabusSlug":"laws-of-logarithms",
+      "title":"Laws of Logarithms",
+      "updatedAt":"2026-12-29T10:24:00+05:00",
+      "activeVersionId":"v-008",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-008","number":1,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Logarithms"},{"name":"text","value":"For a valid base b, log_b(xy) = log_b(x) + log_b(y), when x and y are positive."}]}]},
+          "updatedAt":"2026-12-29T10:24:00+05:00",
+          "submittedAt":"2026-12-29T10:24:00+05:00",
+          "expertDecision":null,
+          "expertOpinion":"",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-005",
+      "syllabusSlug":"algebraic-identities",
+      "title":"Algebraic Identities",
+      "updatedAt":"2026-12-29T10:24:00+05:00",
+      "activeVersionId":"v-010",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-010","number":1,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Algebraic identities"},{"name":"text","value":"(a + b)² = a² + 2ab + b²."}]}]},
+          "updatedAt":"2026-12-29T10:24:00+05:00",
+          "submittedAt":"2026-12-29T10:24:00+05:00",
+          "expertDecision":"pass",
+          "expertOpinion":"Expansion is correct.",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-006",
+      "syllabusSlug":"exercise-4-1-q1",
+      "title":"Exercise 4.1 — Q1",
+      "updatedAt":"2027-01-01T15:00:00+05:00",
+      "activeVersionId":"v-013",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-011","number":1,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Expand an expression"},{"name":"text","value":"(x + 3)² = x² + 9."}]}]},
+          "updatedAt":"2026-12-27T13:15:00+05:00",
+          "submittedAt":"2026-12-27T13:15:00+05:00",
+          "expertDecision":"fail",
+          "expertOpinion":"The middle term 6x is missing.",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        },
+        {
+          "id":"v-012","number":2,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Expand an expression"},{"name":"text","value":"(x + 3)² = x² + 6x + 9."}]}]},
+          "updatedAt":"2026-12-29T10:24:00+05:00",
+          "submittedAt":"2026-12-29T10:24:00+05:00",
+          "expertDecision":"pass",
+          "expertOpinion":"The calculation is now correct.",
+          "productionRejectedAt":"2026-12-29T10:24:00+05:00",
+          "productionOpinion":"Make the steps easier to follow."
+        },
+        {
+          "id":"v-013","number":3,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Expand an expression"},{"name":"text","value":"(x + 3)(x + 3) = x² + 3x + 3x + 9 = x² + 6x + 9."}]}]},
+          "updatedAt":"2027-01-01T15:00:00+05:00",
+          "submittedAt":null,
+          "expertDecision":null,
+          "expertOpinion":"",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-007",
+      "syllabusSlug":"exercise-4-1-q2",
+      "title":"Exercise 4.1 — Q2",
+      "updatedAt":"2027-01-01T15:00:00+05:00",
+      "activeVersionId":"v-014",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-014","number":1,
+          "body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Factorization example"},{"name":"text","value":"x² + 5x + 6 = (x + 2)(x + 3)."}]}]},
+          "updatedAt":"2027-01-01T15:00:00+05:00",
+          "submittedAt":null,
+          "expertDecision":null,
+          "expertOpinion":"",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    },
+    {
+      "id":"p-008",
+      "syllabusSlug":"exercise-4-1-q3",
+      "title":"Exercise 4.1 — Q3",
+      "updatedAt":"2027-01-01T15:00:00+05:00",
+      "activeVersionId":"v-015",
+      "frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-015","number":1,
+          "body":null,
+          "updatedAt":"2027-01-01T15:00:00+05:00",
+          "submittedAt":null,
+          "expertDecision":null,
+          "expertOpinion":"",
+          "productionRejectedAt":null,
+          "productionOpinion":""
+        }
+      ]
+    }
+  ]
+}
+
+=== src/routes/workspace/components/Presentation.svelte ===
+
+<script>
+  import { createEventDispatcher } from 'svelte';
+  import { goto } from '$app/navigation';
+  import fixture from './presentation.json';
+
+  const dispatch = createEventDispatcher();
+  export let data = fixture;
+
+  let presentations = [], query = '', chapter = 'all', contentFilter = 'all', order = 'syllabus';
+  let expanded = new Set(['p-006']), modal = null, jsonText = '', error = '', notice = '';
+
+  $: presentations = structuredClone(data.presentations);
+  $: canEditor = data.capabilities?.editor === true;
+  $: canJsonInsert = data.capabilities?.jsonInsert === true;
+  $: canSubmit = data.capabilities?.submit === true;
+  $: hooks = Object.fromEntries(data.syllabus.map(h => [h.slug, h]));
+  $: chapters = Object.fromEntries(data.chapters.map(g => [g.slug, g]));
+  $: pending = presentations.map(p => ({ ...p, draft: activeDraft(p) })).filter(p => p.draft);
+
+  $: visible = pending.filter(p =>
+    (!query.trim() || p.title.toLowerCase().includes(query.trim().toLowerCase())) &&
+    (chapter === 'all' || hooks[p.syllabusSlug]?.groupSlug === chapter) &&
+    (contentFilter === 'all' || (contentFilter === 'ready' ? validBody(p.draft.body) : !validBody(p.draft.body)))
+  ).sort((a, b) => {
+    if (order === 'edited') return new Date(b.draft.updatedAt) - new Date(a.draft.updatedAt);
+    if (order === 'title') return a.title.localeCompare(b.title);
+    const ah = hooks[a.syllabusSlug], bh = hooks[b.syllabusSlug];
+    return (chapters[ah?.groupSlug]?.sortOrder ?? 999) - (chapters[bh?.groupSlug]?.sortOrder ?? 999)
+      || (ah?.sortOrder ?? 999) - (bh?.sortOrder ?? 999) || a.title.localeCompare(b.title);
+  });
+
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Karachi', month: 'short', day: 'numeric',
+    year: 'numeric', hour: 'numeric', minute: '2-digit'
+  });
+
+  const date = value => value ? formatter.format(new Date(value)) : '—';
+  const versionName = v => 'Version ' + String(v.number).padStart(3, '0');
+
+  function activeDraft(p) {
+    if (!p || p.frozenVersionId) return null;
+    const v = p.versions.find(v => v.id === p.activeVersionId);
+    return v && !v.submittedAt && !v.expertDecision && !v.productionRejectedAt ? v : null;
+  }
+
+  function slides(body) {
+    try {
+      const b = typeof body === 'string' ? JSON.parse(body) : body;
+      const list = b?.deck ?? b?.slides;
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  }
+
+  function validBody(body) {
+    const list = slides(body);
+    return list.length > 0 && list.every(s =>
+      s && typeof s === 'object' && !Array.isArray(s) &&
+      typeof s.type === 'string' && s.type.trim()
+    );
+  }
+
+  function history(p) {
+    return p.versions.filter(v => v.id !== p.activeVersionId).sort((a, b) => b.number - a.number);
+  }
+
+  function historyStatus(v) {
+    if (v.productionRejectedAt) return 'Production rejected';
+    if (v.expertDecision === 'fail') return 'Expert failed';
+    if (v.expertDecision === 'pass') return 'Expert passed';
+    return 'History';
+  }
+
+  function toggle(id) {
+    const next = new Set(expanded);
+    next.has(id) ? next.delete(id) : next.add(id);
+    expanded = next;
+  }
+
+  function current(p, v) {
+    const found = presentations.find(x => x.id === p.id);
+    return activeDraft(found)?.id === v.id ? activeDraft(found) : null;
+  }
+
+  function openAction(mode, p, v) {
+    if (mode !== 'history' && !current(p, v)) return;
+
+    if (mode === 'editor') {
+      if (canEditor) goto('/workspace/decks/editor?' + new URLSearchParams({
+        presentationId: p.id, versionId: v.id
+      }));
+      return;
+    }
+
+    if (mode === 'preview') {
+      dispatch('action', {
+        action: 'Preview', presentationId: p.id, versionId: v.id, body: v.body
+      });
+      notice = 'Preview requested for ' + p.title + ' · ' + versionName(v) + '. Connect the existing player preview handler.';
+      return;
+    }
+
+    if ((mode === 'json' && !canJsonInsert) ||
+        (mode === 'submit' && (!canSubmit || !validBody(v.body)))) return;
+
+    modal = { mode, presentation: p, version: v };
+    jsonText = typeof v.body === 'string' ? v.body : v.body ? JSON.stringify(v.body, null, 2) : '';
+    error = '';
+  }
+
+  function closeModal() {
+    modal = null; jsonText = ''; error = '';
+  }
+
+  function saveDraft(action, patch) {
+    const p = modal.presentation, v = current(p, modal.version);
+    if (!v) { error = 'This version is no longer editable.'; return; }
+
+    const updatedAt = new Date().toISOString();
+    const version = { ...v, ...patch, updatedAt };
+
+    presentations = presentations.map(x => x.id === p.id
+      ? { ...x, updatedAt, versions: x.versions.map(y => y.id === v.id ? version : y) }
+      : x);
+
+    dispatch('change', { action, presentationId: p.id, versionId: v.id, version });
+
+    notice = action === 'submitForExpertReview'
+      ? p.title + ' · ' + versionName(v) + ' submitted for Expert Review.'
+      : p.title + ' · Deck JSON saved.';
+
+    closeModal();
+  }
+
+  function saveJSON() {
+    if (!canJsonInsert) return;
+    try {
+      const body = JSON.parse(jsonText);
+      if (!validBody(body)) throw new Error('Deck JSON must contain a non-empty deck or slides array with a type on every slide.');
+      saveDraft('saveDeck', { body });
+    } catch (e) { error = e.message; }
+  }
+
+  function submit() {
+    if (!canSubmit) return;
+    const v = current(modal.presentation, modal.version);
+    if (!v || !validBody(v.body)) {
+      error = 'The active version has no valid deck content.';
+      return;
+    }
+    saveDraft('submitForExpertReview', { submittedAt: new Date().toISOString() });
+  }
+</script>
+
+<svelte:window on:keydown={e => { if (e.key === 'Escape' && modal) closeModal(); }} />
+
+<section class="page" aria-label="Presentations">
+  <header class="page-header">
+    <div>
+      <h1>Presentations</h1>
+      <p>{data.course.title} · {pending.length} in editing</p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Search presentations..."
+        aria-label="Search presentations" bind:value={query}>
+    </label>
+
+    <select aria-label="Chapter" bind:value={chapter}>
+      <option value="all">All chapters</option>
+      {#each data.chapters as g}
+        <option value={g.slug}>{g.title}</option>
+      {/each}
+    </select>
+
+    <select aria-label="Content status" bind:value={contentFilter}>
+      <option value="all">All drafts</option>
+      <option value="empty">Needs content</option>
+      <option value="ready">Has content</option>
+    </select>
+
+    <select aria-label="Display order" bind:value={order}>
+      <option value="syllabus">Syllabus order</option>
+      <option value="edited">Last edited</option>
+      <option value="title">Title A–Z</option>
+    </select>
+  </div>
+
+  <div class="list">
+    <table aria-label="Presentations">
+      <thead>
+        <tr>
+          <th>Presentation</th><th>Chapter</th><th>Active version</th>
+          <th>Status</th><th>Last edited</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each visible as p (p.id)}
+          <tr class:active={expanded.has(p.id)}>
+            <td>
+              <button class="expand" aria-expanded={expanded.has(p.id)}
+                on:click={() => toggle(p.id)}>
+                <span class:down={expanded.has(p.id)} class="chevron">›</span>
+                {p.title}
+              </button>
+            </td>
+            <td>{chapters[hooks[p.syllabusSlug]?.groupSlug]?.title ?? '—'}</td>
+            <td>{versionName(p.draft)}</td>
+            <td>
+              <span class="badge" class:ready={validBody(p.draft.body)}>
+                {validBody(p.draft.body) ? 'Has content' : 'Needs content'}
+              </span>
+            </td>
+            <td>{date(p.draft.updatedAt)}</td>
+          </tr>
+
+          {#if expanded.has(p.id)}
+            <tr class="detail">
+              <td colspan="5">
+                <div class="version-panel">
+                  <div class="version-header">
+                    <strong>Active version</strong>
+                    <span class="muted">{slides(p.draft.body).length} slides</span>
+                  </div>
+
+                  <div class="version-row">
+                    <strong>{versionName(p.draft)}</strong>
+                    <div class="version-actions">
+                      {#if canEditor}
+                        <button class="outline neutral"
+                          on:click={() => openAction('editor', p, p.draft)}>✎ Editor</button>
+                      {/if}
+                      {#if canJsonInsert}
+                        <button class="outline"
+                          on:click={() => openAction('json', p, p.draft)}>JSON Insert</button>
+                      {/if}
+                      <button class="outline neutral" disabled={!validBody(p.draft.body)}
+                        on:click={() => openAction('preview', p, p.draft)}>▷ Preview</button>
+                      {#if canSubmit}
+                        <button class="primary small" disabled={!validBody(p.draft.body)}
+                          on:click={() => openAction('submit', p, p.draft)}>Submit</button>
+                      {/if}
+                    </div>
+                  </div>
+
+                  {#if history(p).length}
+                    <div class="version-header">
+                      <strong>History ({history(p).length})</strong>
+                      <span class="muted">Read only</span>
+                    </div>
+
+                    {#each history(p) as v (v.id)}
+                      <div class="history-row">
+                        <div>
+                          <strong>{versionName(v)}</strong>
+                          <span class="badge historical">{historyStatus(v)}</span>
+                          {#if v.expertOpinion}<p>{v.expertOpinion}</p>{/if}
+                          {#if v.productionOpinion}<p>{v.productionOpinion}</p>{/if}
+                        </div>
+                        <span class="muted">{date(v.submittedAt ?? v.updatedAt)}</span>
+                        <button class="outline neutral"
+                          on:click={() => openAction('history', p, v)}>View JSON</button>
+                      </div>
+                    {/each}
+                  {/if}
+                </div>
+              </td>
+            </tr>
+          {/if}
+        {:else}
+          <tr><td colspan="5" class="empty">No active drafts match your filters.</td></tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+
+  <footer>{visible.length} of {pending.length} drafts</footer>
+
+  {#if notice}
+    <div class="notice" role="status">
+      {notice}<button aria-label="Dismiss" on:click={() => notice = ''}>×</button>
+    </div>
+  {/if}
+
+  {#if modal}
+    <div class="overlay">
+      <section class="dialog" role="dialog" aria-modal="true"
+        aria-label={modal.mode === 'submit' ? 'Submit for Expert Review' : 'Deck JSON'}>
+
+        <h2>{modal.mode === 'submit' ? 'Submit for Expert Review' : modal.mode === 'history' ? 'Version history' : 'JSON Insert'}</h2>
+        <p>{modal.presentation.title} · {versionName(modal.version)}</p>
+
+        {#if modal.mode === 'submit'}
+          <p class="warning">Submission locks this version permanently and moves it to Expert Review. Continue?</p>
+        {:else if modal.mode === 'history'}
+          <textarea aria-label="Read-only deck JSON" readonly value={jsonText} rows="19"></textarea>
+        {:else}
+          <textarea aria-label="Deck JSON" bind:value={jsonText} rows="19"
+            placeholder="Paste your deck JSON here..." spellcheck="false"></textarea>
+        {/if}
+
+        {#if error}<div class="error" role="alert">{error}</div>{/if}
+
+        <div class="dialog-actions">
+          <button class="outline neutral" on:click={closeModal}>
+            {modal.mode === 'history' ? 'Close' : 'Cancel'}
+          </button>
+          {#if modal.mode === 'json'}
+            <button class="primary" disabled={!jsonText.trim()} on:click={saveJSON}>Save JSON</button>
+          {:else if modal.mode === 'submit'}
+            <button class="primary" on:click={submit}>Confirm Submit</button>
+          {/if}
+        </div>
+      </section>
+    </div>
+  {/if}
+</section>
+
+<style>
+  .page { --bg:#0b121a; --panel:#111b25; --border:#293746; --muted:#aab8c7; --cyan:#0bcae5; color:#edf3fb; background:var(--bg); min-height:100%; padding:24px 26px; box-sizing:border-box; font:14px/1.45 system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  .page-header { margin-bottom:24px; }
+  h1 { font-size:32px; line-height:1.15; margin:0 0 4px; letter-spacing:-.6px; }
+  p { margin:0; color:var(--muted); }
+  button,input,select,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid transparent; background:transparent; border-radius:6px; white-space:nowrap; }
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  .primary { background:var(--cyan); color:#05212c; font-weight:700; padding:10px 17px; }
+  .primary:hover:not(:disabled) { background:#55e7fa; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .small { padding:5px 14px; }
+  .filters { display:grid; grid-template-columns:minmax(240px,2.15fr) repeat(3,minmax(130px,1fr)); gap:16px; margin-bottom:22px; }
+  input,select,textarea { min-width:0; width:100%; padding:10px 12px; border:1px solid #506174; border-radius:6px; background:#101b25; }
+  select { color-scheme:dark; }
+  .search { display:flex; align-items:center; border:1px solid #506174; border-radius:6px; background:#101b25; padding:0 13px; gap:10px; }
+  .search span { font-size:24px; color:var(--muted); }
+  .search input { border:0; background:none; padding:10px 0; }
+  .list { overflow:auto; border:1px solid var(--border); max-height:calc(100vh - 240px); min-height:220px; }
+  table { width:100%; border-collapse:collapse; text-align:left; min-width:780px; }
+  th { background:var(--panel); font-weight:700; padding:10px 12px; }
+  .list>table>thead { position:sticky; top:0; z-index:3; }
+  th:first-child { width:34%; }
+  th:nth-child(2) { width:22%; }
+  td { padding:9px 12px; border-bottom:1px solid var(--border); }
+  .active { background:#063653; }
+  .expand { display:flex; align-items:center; gap:14px; text-align:left; font-weight:600; padding:0 3px; width:100%; white-space:normal; }
+  .chevron { font-size:26px; line-height:16px; display:inline-block; width:17px; transform-origin:center; }
+  .chevron.down { transform:rotate(90deg); }
+  .detail>td { background:#0d1720; padding:10px 20px 17px 24px; }
+  .version-panel { border:1px solid #465565; border-radius:8px; overflow:hidden; }
+  .version-header { padding:8px 12px; display:flex; justify-content:space-between; align-items:center; background:#1b2937; }
+  .version-row,.history-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; border-top:1px solid var(--border); }
+  .version-actions { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
+  .history-row>div { flex:1; }
+  .history-row p { margin-top:6px; }
+  .outline { border:1px solid #22d5ea; color:#4cdef0; padding:5px 12px; }
+  .neutral { border-color:#8c9cae; color:#edf3fb; }
+  .outline:hover:not(:disabled) { background:#17495b; }
+  .muted { color:var(--muted); font-size:12px; }
+  .badge { display:inline-block; background:#413621; color:#e9c97f; padding:3px 8px; border-radius:5px; font-size:12px; }
+  .badge.ready { background:#173e38; color:#a8e5c8; }
+  .badge.historical { margin-left:10px; background:#32333b; color:#c9cad2; }
+  .empty { padding:28px; color:var(--muted); text-align:center; }
+  footer { color:var(--muted); padding:15px 4px; }
+  .notice { background:#13384a; border:1px solid #27708d; border-radius:8px; padding:12px; display:flex; justify-content:space-between; gap:16px; align-items:center; }
+  .notice button { font-size:20px; }
+  .overlay { position:fixed; inset:0; z-index:100; background:#000a; display:grid; place-items:center; padding:20px; }
+  .dialog { width:min(820px,100%); max-height:90vh; overflow:auto; border:1px solid #405465; background:#101b25; border-radius:12px; padding:24px; box-shadow:0 18px 60px #0008; }
+  h2 { margin:0 0 8px; }
+  textarea { margin:16px 0 0; font:13px/1.5 monospace; resize:vertical; min-height:120px; }
+  .warning { margin:18px 0; color:#e9c97f; }
+  .error { color:#f4a5ad; margin:10px 0; }
+  .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+  @media(max-width:850px) {
+    .page { padding:18px; }
+    .filters { grid-template-columns:1fr 1fr; gap:10px; }
+    .list { max-height:none; }
+    h1 { font-size:27px; }
+  }
+  @media(max-width:480px) {
+    .filters { grid-template-columns:1fr; }
+  }
+</style>
+
+=== src/routes/workspace/components/Sidebar.svelte ===
+
+<script>
+  import { page } from '$app/stores';
+  import { LayoutDashboard, Layers, Presentation, Mic, FileText, ListChecks, Images, Settings, PanelLeftClose, PanelLeftOpen } from 'lucide-svelte';
+
+  export let collapsed = false;
+  export let user;
+  export let navigation = [];
+  export let secondaryNavigation = [];
+
+  const icons = { LayoutDashboard, Layers, Presentation, Mic, FileText, ListChecks, Images, Settings };
+
+  const isActive = (path, href) => href === '/workspace'
+    ? path === href
+    : path === href || path.startsWith(href + '/');
+</script>
+
+<aside class:collapsed>
+  <header>
+    {#if !collapsed}
+      <div class="brand">taleem<span>.</span><small>Workspace</small></div>
+    {/if}
+    <button class="toggle" on:click={() => collapsed = !collapsed}
+      aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+      <svelte:component this={collapsed ? PanelLeftOpen : PanelLeftClose} size={20}/>
+    </button>
+  </header>
+
+  <nav>
+    {#each navigation as item}
+      <a href={item.href} class:active={isActive($page.url.pathname, item.href)} title={item.title}>
+        <svelte:component this={icons[item.icon]} size={21}/>
+        {#if !collapsed}<span>{item.title}</span>{/if}
+      </a>
+    {/each}
+  </nav>
+
+  <footer>
+    {#each secondaryNavigation as item}
+      <a href={item.href} class:active={isActive($page.url.pathname, item.href)} title={item.title}>
+        <svelte:component this={icons[item.icon]} size={21}/>
+        {#if !collapsed}<span>{item.title}</span>{/if}
+      </a>
+    {/each}
+
+    <div class="profile" title={user.name}>
+      <div class="avatar">{user.initials}</div>
+      {#if !collapsed}
+        <div><strong>{user.name}</strong><small>{user.role}</small></div>
+      {/if}
+    </div>
+  </footer>
+</aside>
+
+<style>
+  aside { width: 240px; flex-shrink: 0; height: 100%; display: flex; flex-direction: column; background: #111820; border-right: 1px solid #293442; color: #e2e8f0; transition: width .2s ease; overflow: hidden; }
+  aside.collapsed { width: 68px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 16px; min-height: 90px; }
+  .brand { font-size: 30px; font-weight: 750; line-height: 1; letter-spacing: -1px; }
+  .brand span { color: #67cbe9; }
+  small { display: block; font-size: 12px; font-weight: 400; letter-spacing: .2px; color: #94a3b8; margin-top: 6px; }
+
+  .toggle { background: transparent; color: #94a3b8; border: 0; cursor: pointer; padding: 7px; border-radius: 6px; }
+  .toggle:hover { background: #233040; color: white; }
+
+  nav { display: flex; flex-direction: column; gap: 5px; padding: 10px; }
+  a { display: flex; align-items: center; gap: 13px; padding: 13px 14px; color: #cbd5e1; text-decoration: none; border-radius: 7px; font-size: 14px; white-space: nowrap; }
+  a:hover { background: #1d2936; color: white; }
+  a.active { background: #19374b; color: #7dd3fc; font-weight: 600; }
+
+  footer { margin-top: auto; padding: 10px; }
+  .profile { display: flex; align-items: center; gap: 12px; padding: 18px 8px 8px; border-top: 1px solid #293442; margin-top: 10px; white-space: nowrap; }
+  .avatar { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; background: #256b91; border-radius: 50%; color: white; font-size: 14px; font-weight: 600; }
+  .profile strong { font-size: 13px; }
+  .profile small { margin-top: 4px; }
+
+  .collapsed header { justify-content: center; padding-inline: 0; }
+  .collapsed a { justify-content: center; padding-inline: 0; }
+  .collapsed .profile { justify-content: center; padding-inline: 0; }
+</style>
+
+=== src/routes/workspace/components/subjectExpert.json ===
+
+{
+  "capabilities": {
+    "editor": true, "jsonInsert": true, "submit": true, "expertReview": true
+  },
+  "currentTeacherId": "teacher-expert-demo",
+  "course": {
+    "slug": "class-9-maths", "title": "Class 9 Mathematics", "board": "FBISE"
+  },
+  "chapters": [
+    {"slug":"real-numbers","title":"01 Real Numbers","sortOrder":1},
+    {"slug":"logarithms","title":"02 Logarithms","sortOrder":2},
+    {"slug":"algebra","title":"04 Algebra","sortOrder":4}
+  ],
+  "syllabus": [
+    {"slug":"real-numbers-intro","groupSlug":"real-numbers","title":"Introduction to Real Numbers","sortOrder":1},
+    {"slug":"rational-irrational","groupSlug":"real-numbers","title":"Rational and Irrational Numbers","sortOrder":2},
+    {"slug":"sqrt2-number-line","groupSlug":"real-numbers","title":"Representing √2 on the Number Line","sortOrder":3},
+    {"slug":"laws-of-logarithms","groupSlug":"logarithms","title":"Laws of Logarithms","sortOrder":1},
+    {"slug":"algebraic-identities","groupSlug":"algebra","title":"Algebraic Identities","sortOrder":1},
+    {"slug":"exercise-4-1-q1","groupSlug":"algebra","title":"Exercise 4.1 — Q1","sortOrder":2},
+    {"slug":"exercise-4-1-q2","groupSlug":"algebra","title":"Exercise 4.1 — Q2","sortOrder":3},
+    {"slug":"exercise-4-1-q3","groupSlug":"algebra","title":"Exercise 4.1 — Q3","sortOrder":4}
+  ],
+  "presentations": [
+    {
+      "id":"p-001","syllabusSlug":"real-numbers-intro","title":"Introduction to Real Numbers",
+      "updatedAt":"2026-12-29T10:24:00+05:00","activeVersionId":"v-001","frozenVersionId":"v-001",
+      "versions":[
+        {"id":"v-001","number":1,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Real Numbers"},{"name":"text","value":"Real numbers include rational and irrational numbers."}]}]},"updatedAt":"2026-12-29T10:24:00+05:00","submittedAt":"2026-12-27T13:15:00+05:00","expertDecision":"pass","expertOpinion":"Definitions are correct.","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    },
+    {
+      "id":"p-002","syllabusSlug":"rational-irrational","title":"Rational and Irrational Numbers",
+      "updatedAt":"2027-01-01T15:30:00+05:00","activeVersionId":"v-005","frozenVersionId":null,
+      "versions":[
+        {"id":"v-003","number":1,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Rational numbers"},{"name":"text","value":"A rational number can be written as a fraction."}]}]},"updatedAt":"2026-12-27T13:15:00+05:00","submittedAt":"2026-12-27T13:15:00+05:00","expertDecision":"fail","expertOpinion":"State that the denominator must be nonzero.","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"},
+        {"id":"v-004","number":2,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Rational numbers"},{"name":"text","value":"A rational number is a/b where a and b are integers and b ≠ 0."}]}]},"updatedAt":"2026-12-29T10:24:00+05:00","submittedAt":"2026-12-29T10:24:00+05:00","expertDecision":"fail","expertOpinion":"Include an irrational example.","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"},
+        {"id":"v-005","number":3,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Rational and irrational numbers"},{"name":"text","value":"1/2 is rational. √2 is irrational."}]}]},"updatedAt":"2027-01-01T15:30:00+05:00","submittedAt":"2027-01-01T15:30:00+05:00","expertDecision":null,"expertOpinion":"","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    },
+    {
+      "id":"p-003","syllabusSlug":"sqrt2-number-line","title":"Representing √2 on the Number Line",
+      "updatedAt":"2027-01-01T15:00:00+05:00","activeVersionId":"v-006","frozenVersionId":null,
+      "versions":[
+        {"id":"v-006","number":1,"body":null,"updatedAt":"2027-01-01T15:00:00+05:00","submittedAt":null,"expertDecision":null,"expertOpinion":"","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    },
+    {
+      "id":"p-004","syllabusSlug":"laws-of-logarithms","title":"Laws of Logarithms",
+      "updatedAt":"2026-12-29T10:24:00+05:00","activeVersionId":"v-008","frozenVersionId":null,
+      "versions":[
+        {
+          "id":"v-008","number":1,
+          "body":{"theme":"default","deck":[
+            {"type":"TitleAndText","data":[{"name":"title","value":"Logarithms"},{"name":"text","value":"For a valid base b, log_b(xy) = log_b(x) + log_b(y), when x and y are positive."}]},
+            {"type":"TitleAndText","data":[{"name":"title","value":"Product rule example"},{"name":"text","value":"log₂(8 × 4) = log₂(8) + log₂(4) = 3 + 2 = 5."}]}
+          ]},
+          "updatedAt":"2026-12-29T10:24:00+05:00",
+          "submittedAt":"2026-12-29T10:24:00+05:00",
+          "expertDecision":null,"expertOpinion":"","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"
+        }
+      ]
+    },
+    {
+      "id":"p-005","syllabusSlug":"algebraic-identities","title":"Algebraic Identities",
+      "updatedAt":"2026-12-29T10:24:00+05:00","activeVersionId":"v-010","frozenVersionId":null,
+      "versions":[
+        {"id":"v-010","number":1,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Algebraic identities"},{"name":"text","value":"(a + b)² = a² + 2ab + b²."}]}]},"updatedAt":"2026-12-29T10:24:00+05:00","submittedAt":"2026-12-29T10:24:00+05:00","expertDecision":"pass","expertOpinion":"Expansion is correct.","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    },
+    {
+      "id":"p-006","syllabusSlug":"exercise-4-1-q1","title":"Exercise 4.1 — Q1",
+      "updatedAt":"2027-01-01T15:00:00+05:00","activeVersionId":"v-013","frozenVersionId":null,
+      "versions":[
+        {"id":"v-011","number":1,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Expand an expression"},{"name":"text","value":"(x + 3)² = x² + 9."}]}]},"updatedAt":"2026-12-27T13:15:00+05:00","submittedAt":"2026-12-27T13:15:00+05:00","expertDecision":"fail","expertOpinion":"The middle term 6x is missing.","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"},
+        {"id":"v-012","number":2,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Expand an expression"},{"name":"text","value":"(x + 3)² = x² + 6x + 9."}]}]},"updatedAt":"2026-12-29T10:24:00+05:00","submittedAt":"2026-12-29T10:24:00+05:00","expertDecision":"pass","expertOpinion":"The calculation is now correct.","productionRejectedAt":"2026-12-29T10:24:00+05:00","productionOpinion":"Make the steps easier to follow.","authorId":"teacher-author-demo"},
+        {"id":"v-013","number":3,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Expand an expression"},{"name":"text","value":"(x + 3)(x + 3) = x² + 3x + 3x + 9 = x² + 6x + 9."}]}]},"updatedAt":"2027-01-01T15:00:00+05:00","submittedAt":null,"expertDecision":null,"expertOpinion":"","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    },
+    {
+      "id":"p-007","syllabusSlug":"exercise-4-1-q2","title":"Exercise 4.1 — Q2",
+      "updatedAt":"2027-01-01T15:30:00+05:00","activeVersionId":"v-014","frozenVersionId":null,
+      "versions":[
+        {"id":"v-014","number":1,"body":{"theme":"default","deck":[{"type":"TitleAndText","data":[{"name":"title","value":"Factorization example"},{"name":"text","value":"x² + 5x + 6 = (x + 2)(x + 3)."}]}]},"updatedAt":"2027-01-01T15:30:00+05:00","submittedAt":"2027-01-01T15:30:00+05:00","expertDecision":null,"expertOpinion":"","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    },
+    {
+      "id":"p-008","syllabusSlug":"exercise-4-1-q3","title":"Exercise 4.1 — Q3",
+      "updatedAt":"2027-01-01T15:00:00+05:00","activeVersionId":"v-015","frozenVersionId":null,
+      "versions":[
+        {"id":"v-015","number":1,"body":null,"updatedAt":"2027-01-01T15:00:00+05:00","submittedAt":null,"expertDecision":null,"expertOpinion":"","productionRejectedAt":null,"productionOpinion":"","authorId":"teacher-author-demo"}
+      ]
+    }
+  ]
+}
+
+=== src/routes/workspace/components/SubjectExpertReview.svelte ===
+
+<script>
+  import { onMount, createEventDispatcher } from 'svelte';
+  import { loadLesson } from '$lib/utils/player-utils/loadLesson.js';
+  import PlayerShell from '$lib/components/playerShell/PlayerShell.svelte';
+
+  export let presentation;
+  export let version;
+  export let chapterTitle = '';
+  export let canReview = false;
+  export let reviewError = '';
+
+  const dispatch = createEventDispatcher();
+
+  let lesson = null, playerError = '';
+  let expertOpinion = '', error = '';
+
+  onMount(() => {
+    const controller = new AbortController();
+    let loaded = null;
+
+    (async () => {
+      try {
+        const body = typeof version.body === 'string'
+          ? JSON.parse(version.body)
+          : structuredClone(version.body);
+
+        loaded = await loadLesson(body, {
+          slug: version.id,
+          strict: false,
+          signal: controller.signal
+        });
+
+        if (controller.signal.aborted) {
+          loaded.destroy();
+          return;
+        }
+
+        lesson = loaded;
+      } catch (e) {
+        if (controller.signal.aborted || e?.name === 'AbortError') return;
+        console.error(e);
+        playerError = e?.message ?? String(e);
+      }
+    })();
+
+    return () => {
+      controller.abort();
+      loaded?.destroy();
+    };
+  });
+
+  function back() {
+    if (expertOpinion.trim() && !window.confirm('Discard the unsaved Expert Opinion?')) return;
+    dispatch('back');
+  }
+
+  function decide(expertDecision) {
+    error = '';
+
+    if (!canReview || !lesson || !['pass', 'fail'].includes(expertDecision)) return;
+
+    if (expertDecision === 'fail' && !expertOpinion.trim()) {
+      error = 'Please record the reason for Expert Fail.';
+      return;
+    }
+
+    dispatch('decision', {
+      presentationId: presentation.id,
+      versionId: version.id,
+      expertDecision,
+      expertOpinion: expertOpinion.trim()
+    });
+  }
+</script>
+
+<div class="work-page">
+  <header class="work-header">
+    <button class="outline" on:click={back}>‹ Back to Subject Expert</button>
+
+    <div>
+      <h1>{presentation.title}</h1>
+      <p>{chapterTitle ? chapterTitle + ' · ' : ''}
+        Version {String(version.number).padStart(3, '0')} · Awaiting expert review
+      </p>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-header">
+      <strong>Preview</strong>
+      <span class="muted">Read only</span>
+    </div>
+
+    <div class="player-container">
+      {#if lesson}
+        <PlayerShell deck={lesson.deck} timer={lesson.timer} />
+      {:else if playerError}
+        <div class="player-status error" role="alert">{playerError}</div>
+      {:else}
+        <div class="player-status">Loading preview...</div>
+      {/if}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <strong>Expert Opinion</strong>
+    </div>
+
+    <div class="form-body">
+      <label for="expert-opinion">Academic observations or corrections</label>
+
+      <textarea id="expert-opinion"
+        bind:value={expertOpinion}
+        on:input={() => error = ''}
+        rows="6"
+        placeholder="Record your academic opinion here..."
+        disabled={!canReview}></textarea>
+
+      <p class="muted">A written reason is required for Fail.</p>
+
+      {#if error || reviewError}
+        <p class="error" role="alert">{error || reviewError}</p>
+      {/if}
+
+      <div class="actions">
+        <button class="fail"
+          disabled={!canReview || !lesson || !expertOpinion.trim()}
+          on:click={() => decide('fail')}>Expert Fail</button>
+
+        <button class="primary"
+          disabled={!canReview || !lesson}
+          on:click={() => decide('pass')}>Expert Pass</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  * { box-sizing:border-box; }
+  .work-page { max-width:900px; margin:0 auto; }
+  .work-header { display:flex; flex-direction:column; align-items:flex-start; gap:16px; margin-bottom:22px; }
+  h1 { font-size:30px; line-height:1.2; margin:0 0 5px; letter-spacing:-.5px; }
+  p { margin:0; color:#aab8c7; }
+
+  .panel { border:1px solid #465565; border-radius:8px; overflow:hidden; background:#0d1720; margin-bottom:18px; }
+  .panel-header { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; background:#1b2937; }
+
+  .player-container { width:100%; max-width:800px; min-width:0; margin:0 auto; padding:12px; }
+  .player-status { min-height:250px; display:grid; place-items:center; text-align:center; color:#aab8c7; padding:20px; }
+
+  .form-body { padding:16px; }
+  label { display:block; color:#aab8c7; margin-bottom:8px; }
+  textarea { width:100%; min-height:120px; padding:12px; background:#101b25; border:1px solid #506174; border-radius:6px; resize:vertical; display:block; margin-bottom:9px; font:inherit; color:inherit; }
+  .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+
+  button { font:inherit; cursor:pointer; border:1px solid transparent; border-radius:6px; white-space:nowrap; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .outline { border:1px solid #506174; background:#101b25; color:#edf3fb; padding:8px 13px; }
+  .primary { background:#0bcae5; color:#05212c; font-weight:700; padding:10px 19px; }
+  .fail { border:1px solid #e18691; background:transparent; color:#f4a5ad; font-weight:600; padding:10px 19px; }
+  .primary:hover:not(:disabled) { background:#55e7fa; }
+  .fail:hover:not(:disabled) { background:#462830; }
+  .muted { color:#aab8c7; font-size:12px; }
+  .error { color:#f4a5ad; margin-top:10px; }
+
+  @media(max-width:600px) {
+    h1 { font-size:24px; }
+    .player-container { padding:6px; }
+    .form-body { padding:12px; }
+    .actions { flex-wrap:wrap; }
+  }
+</style>
+
+=== src/routes/workspace/components/Topbar.svelte ===
+
+<script>
+  import { page } from '$app/stores';
+  import { Search, ChevronRight, ChevronDown } from 'lucide-svelte';
+
+  export let courses = [];
+  export let selectedCourse = '';
+  export let navigation = [];
+
+  $: currentPage = [...navigation].reverse().find(item =>
+    $page.url.pathname === item.href ||
+    (item.href !== '/workspace' && $page.url.pathname.startsWith(item.href + '/'))
+  )?.title || 'Overview';
+</script>
+
+<header>
+  <div class="breadcrumb">
+    <span>Workspace</span>
+    <ChevronRight size={16}/>
+    <strong>{currentPage}</strong>
+  </div>
+
+  <div class="actions">
+    <div class="course-selector">
+      <select bind:value={selectedCourse} aria-label="Select course">
+        {#each courses as course}
+          <option value={course.slug}>{course.title}</option>
+        {/each}
+      </select>
+      <ChevronDown size={16}/>
+    </div>
+
+    <button class="search" title="Search" aria-label="Search" disabled>
+      <Search size={20}/>
+    </button>
+  </div>
+</header>
+
+<style>
+  header { height: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: #111820; border-bottom: 1px solid #293442; }
+  .breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #94a3b8; }
+  .breadcrumb strong { color: #f1f5f9; font-weight: 600; }
+  .actions { display: flex; align-items: center; gap: 12px; }
+
+  .course-selector { position: relative; display: flex; align-items: center; }
+  select { appearance: none; min-width: 230px; padding: 10px 38px 10px 14px; background: #151e28; color: #e2e8f0; border: 1px solid #344152; border-radius: 7px; font: inherit; font-size: 14px; cursor: pointer; }
+  .course-selector :global(svg) { position: absolute; right: 12px; color: #94a3b8; pointer-events: none; }
+
+  .search { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #344152; border-radius: 7px; background: transparent; color: #cbd5e1; }
+  .search:disabled { opacity: .6; cursor: default; }
+  select:focus-visible, button:focus-visible { outline: 2px solid #67cbe9; outline-offset: 2px; }
+</style>
+
+=== src/routes/workspace/decks/editor/+page.svelte ===
+
+
+<script>
+  import Editor from "$lib/teachers-editor/Editor.svelte";
+import { onMount } from "svelte";
+import { send } from "$lib/send";
+import { config } from "$lib/config";
+const ASSET_BASE = "/content/images/";
+
+let images = [];
+
+async function imagesList() {
+  const data = await send("svg", "list", {
+    page: 1,
+    pageSize: 200,
+    full: true
+  });
+
+  const base = config.basePath || "";
+
+  images = data.items.map(svg => ({
+    slug: `${base}/content/images/${svg.slug}`,
+    url: `${base}/content/images/${svg.slug}`,
+    type: "SVG",
+    title: svg.title,
+    body: svg.body
+  }));
+
+  console.log("SVG MEDIA LIST:", images);
+  console.log("FIRST SVG:", images[0]);
+
+  return images;
+}
+
+onMount(imagesList);
+
+  const deck = {
+    version: "deck-v3",
+    name: "Golden Deck V1 – Full Schema Coverage",
+    theme: "blue",
+    audio: "music.opus",
+    background: {
+      backgroundColor: "#010214",
+      backgroundImage: "banner.webp",
+      backgroundImageOpacity: 0.09
+    },
+    slides: [
+      { type: "titleAndText", start: 0, end: 10, data: [
+        { name: "title", content: "Taleem Project - Golden Deck", showAt: 0 },
+        { name: "text", content: "A simple, calm way to present ideas", showAt: 0 }
+      ]},
+      { type: "bulletList", start: 10, end: 20, data: [
+        { name: "heading", content: "Principles of learning", showAt: 10 },
+        { name: "bullet", content: "Each slide is carefully prepared information", showAt: 10 },
+        { name: "bullet", content: "The system only shows what is written", showAt: 12 },
+        { name: "bullet", content: "Nothing changes behind the scenes", showAt: 14 },
+        { name: "bullet", content: "The author controls when ideas appear", showAt: 16 },
+        { name: "bullet", content: "The same lesson looks the same everywhere", showAt: 18 }
+      ]},
+      { type: "twoColumnText", start: 20, end: 30, data: [
+        { name: "left", content: "taleem-browser shows one complete slide at a time. Each slide appears fully, clear, and ready to read.", showAt: 20 },
+        { name: "right", content: "taleem-player shows content gradually, like a video. Ideas appear step by step as the lesson moves forward.", showAt: 20 }
+      ]},
+      { type: "quoteSlide", start: 30, end: 40, data: [
+        { name: "quote", content: "Clarity makes learning easier for everyone.", showAt: 30 },
+        { name: "author", content: "— Taleem", showAt: 30 }
+      ]},
+      { type: "imageSlide", layout: "cover", start: 40, end: 50, data: [
+        { name: "image", content: "wood.jpg", showAt: 40 }
+      ]},
+      { type: "imageWithText", layout: "text-top", start: 50, end: 60, data: [
+        { name: "title", content: "Learning with Visual Support", showAt: 50 },
+        { name: "image", content: "wood.jpg", showAt: 50 }
+      ]},
+      { type: "imageAndBullets", layout: "image-left", start: 60, end: 70, data: [
+        { name: "image", content: "taleem.webp", showAt: 60 },
+        { name: "bullet", content: "First point", showAt: 60 },
+        { name: "bullet", content: "Second point", showAt: 63 },
+        { name: "bullet", content: "Third point", showAt: 66 }
+      ]},
+      { type: "table", start: 70, end: 80, data: [{
+        name: "table", content: [
+          ["Layer", "Role"],
+          ["taleem-core", "Schema for JSON"],
+          ["taleem-slides", "Render – JSON to HTML"],
+          ["taleem-browser", "Index-based presentations"],
+          ["taleem-player", "Time-based presentations"]
+        ], showAt: 70
+      }]},
+      { type: "barChart", start: 80, end: 90, data: [{
+        name: "chart", content: [
+          { label: "Excellent", value: 4 },
+          { label: "Good", value: 6 },
+          { label: "Average", value: 5 },
+          { label: "Needs improvement", value: 2 }
+        ], showAt: 80
+      }]},
+      { type: "progressBar", start: 90, end: 100, data: [{
+        name: "progress", content: { label: "Lesson Coverage", value: 60 }, showAt: 90
+      }]},
+      { type: "iconGrid", columns: 2, start: 100, end: 110, data: [
+        { name: "item", content: { icon: "🧠", text: "Focus" }, showAt: 100 },
+        { name: "item", content: { icon: "📘", text: "Clarity" }, showAt: 102 },
+        { name: "item", content: { icon: "⏱️", text: "Pace" }, showAt: 104 },
+        { name: "item", content: { icon: "🎯", text: "Understanding" }, showAt: 106 }
+      ]},
+      { type: "eq", start: 110, end: 120, data: [
+        { name: "heading", content: "Eq Slide - under construction", showAt: 110, spItems: [
+          { name: "text", content: "Text content for side panel." },
+          { name: "image", content: "wood.jpg" }
+        ]},
+        { name: "math", content: "(a+b)(a+b)", showAt: 112, spItems: [
+          { name: "text", content: "The square means the bracket is multiplied by itself." },
+          { name: "image", content: "taleem.webp" }
+        ]},
+        { name: "math", content: "(a+b)^2", showAt: 114, spItems: [
+          { name: "text", content: "The square means the bracket is multiplied by itself." },
+          { name: "image", content: "class.webp" }
+        ]},
+        { name: "math", content: "(a+b)^2", showAt: 116, spItems: [
+          { name: "text", content: "some other content" },
+          { name: "math", content: "x^33+y^66=z^7" },
+          { name: "image", content: "banner.webp" }
+        ]},
+        { name: "math", content: "(a+b)^2 + (a-b)^34 = z^7", showAt: 118, spItems: [
+          { name: "text", content: "This content is a bit longer than others and we shd make it yellow" },
+          { name: "math", content: "x^33+y^66=z^7" },
+          { name: "image", content: "wood.jpg" }
+        ]}
+      ]},
+      { type: "narrationSlide", start: 120, end: 140, data: [
+        { name: "title", content: "Introduction to Physics", showAt: 120 },
+        { name: "para", content: "Physics helps us understand the natural world.", showAt: 123 },
+        { name: "image", content: "class.webp", showAt: 126 },
+        { name: "heading", content: "Understanding Motion", showAt: 130 },
+        { name: "para", content: "Motion describes a change in an object's position over time.", showAt: 134 },
+        { name: "image", content: "taleem.webp", showAt: 137 }
+      ]},
+      { type: "imageGrid", columns: 3, start: 140, end: 150, data: [
+        { name: "item", content: { image: "taleem.webp", caption: "Physics" }, showAt: 140 },
+        { name: "item", content: { image: "class.webp", caption: "Biology" }, showAt: 142 },
+        { name: "item", content: { image: "banner.webp", caption: "Chemistry" }, showAt: 144 }
+      ]},
+      { type: "imageWithText", layout: "text-bottom", start: 150, end: 160, data: [
+        { name: "title", content: "Visual Learning", showAt: 150 },
+        { name: "image", content: "taleem.webp", showAt: 150 }
+      ]},
+      { type: "imageWithText", layout: "text-bottom", start: 160, end: 170, data: [
+        { name: "image", content: "banner.webp", showAt: 160 },
+        { name: "caption", content: "Living organisms and their environments", showAt: 160 }
+      ]},
+      { type: "imageAndBullets", layout: "image-right", start: 170, end: 180, data: [
+        { name: "image", content: "taleem.webp", showAt: 170 },
+        { name: "bullet", content: "Matter is made of atoms", showAt: 170 },
+        { name: "bullet", content: "Atoms combine to form molecules", showAt: 173 },
+        { name: "bullet", content: "Chemical reactions rearrange atoms", showAt: 176 }
+      ]},
+      { type: "imageSlide", layout: "contain", start: 180, end: 190, data: [
+        { name: "image", content: "wood.jpg", showAt: 180 }
+      ]}
+    ]
+  };
+</script>
+
+<Editor {deck} {imagesList} />
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(html, body) {
+    margin: 0;
+    min-height: 100%;
+    background: #171717;
+    color: #e5e5e5;
+    font-family: Arial, sans-serif;
+  }
+  :global(body) { min-height: 100vh; }
+</style>
+
+
+=== src/routes/workspace/decks/freeze/FreezeReview.svelte ===
+
+<script>
+  import { createEventDispatcher } from 'svelte';
+
+  export let presentation;
+  export let version;
+  export let canFreeze = false;
+  export let error = '';
+
+  const dispatch = createEventDispatcher();
+
+  let productionOpinion = '';
+  let showPreview = false;
+
+  $: expertPassed = version.expertDecision === 'pass';
+
+  function decide(decision) {
+    dispatch('decision', {
+      presentationId: presentation.id,
+      versionId: version.id,
+      decision,
+      productionOpinion: productionOpinion.trim()
+    });
+  }
+</script>
+
+<div class="work-page">
+  <header>
+    <button class="outline" on:click={() => dispatch('back')}>‹ Back to Deck Freeze</button>
+    <h1>{presentation.title}</h1>
+    <p>Version {String(version.number).padStart(3, '0')}</p>
+  </header>
+
+  <section class="panel">
+    <div class="panel-header">
+      <strong>Expert Assessment</strong>
+      <span class="badge" class:failed={!expertPassed}>
+        {expertPassed ? 'Expert Passed' : 'Expert Failed'}
+      </span>
+    </div>
+    <div class="panel-body">
+      <p>{version.expertOpinion || 'No additional academic remarks.'}</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <strong>Presentation</strong>
+      <button class="outline" on:click={() => showPreview = !showPreview}>
+        {showPreview ? 'Close Preview' : '▷ Preview'}
+      </button>
+    </div>
+
+    {#if showPreview}
+      <div class="preview">
+        <slot name="player" {version}>
+          <span class="muted">Taleem Player integration pending.</span>
+        </slot>
+      </div>
+    {/if}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><strong>Production Review</strong></div>
+
+    <div class="panel-body">
+      <label for="production-opinion">Production remarks</label>
+
+      <textarea id="production-opinion" bind:value={productionOpinion} rows="5"
+        placeholder="Presentation quality, formatting, images, SVGs or required improvements...">
+      </textarea>
+
+      {#if !expertPassed}
+        <p class="muted">This version has Expert Fail and cannot be frozen.</p>
+      {/if}
+
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+      <div class="actions">
+        <button class="reject"
+          disabled={!canFreeze || (expertPassed && !productionOpinion.trim())}
+          on:click={() => decide('reject')}>Reject</button>
+
+        <button class="primary"
+          disabled={!canFreeze || !expertPassed}
+          on:click={() => decide('freeze')}>❄ Freeze Deck</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  * { box-sizing:border-box; }
+  .work-page { max-width:900px; margin:0 auto; }
+  header { margin-bottom:24px; }
+  h1 { font-size:30px; margin:16px 0 4px; }
+  p { margin:0; color:#aab8c7; }
+  .panel { background:#0d1720; border:1px solid #465565; border-radius:8px; overflow:hidden; margin-bottom:18px; }
+  .panel-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#1b2937; }
+  .panel-body { padding:16px; }
+  .badge { background:#173e38; color:#a8e5c8; padding:4px 10px; border-radius:5px; font-size:12px; }
+  .badge.failed { background:#462830; color:#f4a5ad; }
+  .preview { max-width:800px; min-height:250px; margin:0 auto; padding:16px; display:grid; place-items:center; }
+  button,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid transparent; border-radius:6px; padding:9px 16px; }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  .outline { background:#101b25; border-color:#506174; }
+  .primary { background:#0bcae5; color:#05212c; font-weight:700; }
+  .reject { background:transparent; border-color:#e18691; color:#f4a5ad; }
+  label { display:block; margin-bottom:8px; color:#aab8c7; }
+  textarea { display:block; width:100%; padding:12px; background:#101b25; border:1px solid #506174; border-radius:6px; resize:vertical; }
+  .muted { font-size:12px; color:#aab8c7; }
+  .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+  .error { color:#f4a5ad; margin-top:10px; }
+</style>
+
+=== src/routes/workspace/decks/freeze/+page.svelte ===
+
+<script>
+  import FreezeReview from './FreezeReview.svelte';
+  import fixture from '../../components/subjectExpert.json';
+
+  export let data = {};
+
+  const mock = structuredClone(fixture);
+  mock.capabilities.freezeDeck = true;
+
+  // Additional Expert Passed example for the mock queue.
+  for (const p of mock.presentations) {
+    const v = p.versions.find(v => v.id === p.activeVersionId);
+    if (p.id === 'p-002') {
+      v.expertDecision = 'pass';
+      v.expertOpinion = 'Definitions and examples are correct.';
+    }
+  }
+
+  let presentations = [], selectedId = null;
+  let notice = '', error = '';
+
+  $: source = Array.isArray(data?.presentations) ? data : mock;
+  $: presentations = structuredClone(source.presentations);
+  $: canFreeze = source.capabilities?.freezeDeck === true;
+
+  $: pending = canFreeze ? presentations.map(p => ({
+    ...p, version: pendingVersion(p)
+  })).filter(p => p.version) : [];
+
+  $: selected = pending.find(p => p.id === selectedId);
+
+  function pendingVersion(p) {
+    if (!p || p.frozenVersionId) return null;
+    const v = p.versions.find(v => v.id === p.activeVersionId);
+
+    return v?.submittedAt && v.expertDecision === 'pass'
+      && !v.productionRejectedAt ? v : null;
+  }
+
+  function openReview(p) {
+    selectedId = p.id;
+    error = ''; notice = '';
+  }
+
+  function back() {
+    selectedId = null; error = '';
+  }
+
+  function validDeck(body) {
+    try {
+      const b = typeof body === 'string' ? JSON.parse(body) : body;
+      const slides = b?.deck ?? b?.slides;
+
+      return Array.isArray(slides) && slides.length > 0
+        && slides.every(s => typeof s?.type === 'string' && s.type.trim());
+    } catch { return false; }
+  }
+
+  function saveDecision({ detail }) {
+    const p = presentations.find(p => p.id === detail.presentationId);
+    const v = pendingVersion(p);
+
+    if (!canFreeze || !v || p.id !== selectedId || v.id !== detail.versionId) return;
+
+    error = '';
+    const updatedAt = new Date().toISOString();
+    const productionOpinion = String(detail.productionOpinion ?? '').trim();
+
+    // MOCK ONLY — replace with production API.
+    if (detail.decision === 'freeze') {
+
+      if (!validDeck(v.body)) {
+        error = 'Deck validation failed.'; return;
+      }
+
+      presentations = presentations.map(x => x.id === p.id ? {
+        ...x, frozenVersionId: v.id, updatedAt,
+        versions: x.versions.map(y => y.id === v.id
+          ? { ...y, productionOpinion, updatedAt } : y)
+      } : x);
+
+      notice = p.title + ' — Deck frozen. Ready for Recording Studio.';
+
+    } else if (detail.decision === 'reject') {
+
+      if (!productionOpinion) {
+        error = 'Please provide a production rejection reason.'; return;
+      }
+
+      const number = Math.max(...p.versions.map(x => x.number)) + 1;
+
+      const successor = {
+        id: p.id + '-v' + number, number,
+        body: structuredClone(v.body),
+        authorId: v.authorId,
+        updatedAt, submittedAt: null,
+        expertDecision: null, expertOpinion: '',
+        productionRejectedAt: null, productionOpinion: ''
+      };
+
+      presentations = presentations.map(x => x.id === p.id ? {
+        ...x, activeVersionId: successor.id, updatedAt,
+        versions: [
+          ...x.versions.map(y => y.id === v.id
+            ? { ...y, productionRejectedAt: updatedAt, productionOpinion, updatedAt } : y),
+          successor
+        ]
+      } : x);
+
+      notice = p.title + ' — Returned for correction. New draft created.';
+
+    } else return;
+
+    back();
+  }
+</script>
+
+<section class="page">
+  {#if selected}
+    {#key selected.version.id}
+      <FreezeReview presentation={selected} version={selected.version}
+        {canFreeze} {error} on:back={back} on:decision={saveDecision} />
+    {/key}
+  {:else}
+    <header>
+      <h1>Deck Freeze</h1>
+      <p>{source.course?.title} · {pending.length} ready for Freeze</p>
+    </header>
+
+    <div class="list">
+      <table>
+        <thead>
+          <tr>
+            <th>Presentation</th>
+            <th>Version</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each pending as p (p.id)}
+            <tr>
+              <td class="title">{p.title}</td>
+              <td>Version {String(p.version.number).padStart(3, '0')}</td>
+              <td><button class="primary" on:click={() => openReview(p)}>Review</button></td>
+            </tr>
+          {:else}
+            <tr><td colspan="3" class="empty">No presentations awaiting Freeze.</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+
+    {#if notice}<div class="notice" role="status">{notice}</div>{/if}
+  {/if}
+</section>
+
+<style>
+  .page { background:#0b121a; color:#edf3fb; padding:24px 26px; min-height:100%; font:14px/1.45 system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  header { margin-bottom:24px; }
+  h1 { font-size:32px; letter-spacing:-.6px; margin:0 0 4px; }
+  p { color:#aab8c7; margin:0; }
+  button { font:inherit; cursor:pointer; border-radius:6px; color:inherit; padding:8px 16px; border:1px solid #465565; background:transparent; }
+  .primary { background:#0bcae5; border-color:transparent; color:#05212c; font-weight:700; }
+  .primary:hover { background:#55e7fa; }
+  .list { border:1px solid #293746; overflow:auto; }
+  table { border-collapse:collapse; width:100%; min-width:450px; text-align:left; }
+  th { background:#111b25; padding:12px; }
+  td { padding:12px; border-bottom:1px solid #293746; }
+  td:last-child { text-align:right; }
+  .title { font-weight:600; width:60%; }
+  .empty { text-align:center; color:#aab8c7; padding:30px; }
+  .notice { margin-top:16px; background:#13384a; border:1px solid #27708d; border-radius:6px; padding:12px; }
+</style>
+
+=== src/routes/workspace/decks/+page.svelte ===
+
+
+<script>
+  import Presentation from '../components/Presentation.svelte';
+</script>
+
+<Presentation />
+
+=== src/routes/workspace/decks/subject-expert/+page.svelte ===
+
+<script>
+  import SubjectExpertReview from '../../components/SubjectExpertReview.svelte';
+  import fixture from '../../components/subjectExpert.json';
+
+  export let data = {};
+  let presentations = [], query = '', chapter = 'all', order = 'syllabus';
+  let selectedId = null, notice = '', reviewError = '';
+
+  $: source = Array.isArray(data?.presentations) ? data : fixture;
+  $: presentations = structuredClone(source.presentations);
+  $: canReview = source.capabilities?.expertReview === true;
+  $: teacherId = source.currentTeacherId ?? null;
+  $: hooks = Object.fromEntries((source.syllabus ?? []).map(h => [h.slug, h]));
+  $: chapters = Object.fromEntries((source.chapters ?? []).map(g => [g.slug, g]));
+  $: pending = canReview ? presentations.map(p => ({ ...p, version: pendingVersion(p, teacherId) })).filter(p => p.version) : [];
+
+  $: visible = pending.filter(p =>
+    (!query.trim() || p.title.toLowerCase().includes(query.trim().toLowerCase())) &&
+    (chapter === 'all' || hooks[p.syllabusSlug]?.groupSlug === chapter)
+  ).sort((a, b) => {
+    if (order === 'submitted') return new Date(b.version.submittedAt) - new Date(a.version.submittedAt);
+    if (order === 'title') return a.title.localeCompare(b.title);
+    const ah = hooks[a.syllabusSlug], bh = hooks[b.syllabusSlug];
+    return (chapters[ah?.groupSlug]?.sortOrder ?? 999) - (chapters[bh?.groupSlug]?.sortOrder ?? 999)
+      || (ah?.sortOrder ?? 999) - (bh?.sortOrder ?? 999) || a.title.localeCompare(b.title);
+  });
+
+  $: selected = pending.find(p => p.id === selectedId) ?? null;
+
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone:'Asia/Karachi', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'
+  });
+  const date = value => value ? formatter.format(new Date(value)) : '—';
+  const versionName = v => 'Version ' + String(v.number).padStart(3, '0');
+
+  function pendingVersion(p, reviewerId) {
+    if (!p || p.frozenVersionId) return null;
+    const v = p.versions?.find(v => v.id === p.activeVersionId);
+    if (!v?.submittedAt || v.expertDecision != null || v.productionRejectedAt) return null;
+    if (reviewerId && v.authorId === reviewerId) return null;
+    return v;
+  }
+
+  function openReview(p) {
+    if (!canReview || !p.version) return;
+    selectedId = p.id; reviewError = ''; notice = '';
+  }
+
+  function closeReview() { selectedId = null; reviewError = ''; }
+
+  function saveDecision({ detail }) {
+    reviewError = '';
+    const p = presentations.find(p => p.id === detail.presentationId);
+    const v = pendingVersion(p, teacherId);
+
+    if (!canReview || selectedId !== p?.id || !v || v.id !== detail.versionId) {
+      reviewError = 'This version is no longer available for review.'; return;
+    }
+
+    const expertDecision = detail.expertDecision;
+    const expertOpinion = String(detail.expertOpinion ?? '').trim();
+
+    if (!['pass', 'fail'].includes(expertDecision)) {
+      reviewError = 'Choose Pass or Fail.'; return;
+    }
+    if (expertDecision === 'fail' && !expertOpinion) {
+      reviewError = 'A failure reason is required.'; return;
+    }
+
+    // MOCK ONLY: Replace with authorized Expert Review API.
+    // Both decisions enter Freeze stage. Neither creates a new version.
+    const updatedAt = new Date().toISOString();
+    const version = { ...v, expertDecision, expertOpinion, updatedAt };
+
+    presentations = presentations.map(x => x.id === p.id
+      ? { ...x, updatedAt, versions: x.versions.map(y => y.id === v.id ? version : y) }
+      : x);
+
+    notice = p.title + ' · ' + versionName(v) + ' — Expert ' +
+      (expertDecision === 'pass' ? 'Pass' : 'Fail') + ' recorded. Awaiting Production Supervisor.';
+
+    closeReview();
+  }
+</script>
+
+<section class="page" aria-label="Subject Expert">
+  {#if selected}
+    {#key selected.version.id}
+      <SubjectExpertReview presentation={selected} version={selected.version}
+        chapterTitle={chapters[hooks[selected.syllabusSlug]?.groupSlug]?.title ?? ''}
+        {canReview} {reviewError} on:back={closeReview} on:decision={saveDecision} />
+    {/key}
+  {:else}
+    <header class="page-header">
+      <h1>Subject Expert</h1>
+      <p>{source.course?.title ?? 'Course'} · {pending.length} awaiting expert review</p>
+    </header>
+
+    {#if !canReview}
+      <div class="empty" role="status">You do not have Expert Review capability for this course.</div>
+    {:else}
+      <div class="filters">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" placeholder="Search presentations..." aria-label="Search presentations" bind:value={query}>
+        </label>
+
+        <select aria-label="Chapter" bind:value={chapter}>
+          <option value="all">All chapters</option>
+          {#each source.chapters ?? [] as g}
+            <option value={g.slug}>{g.title}</option>
+          {/each}
+        </select>
+
+        <select aria-label="Display order" bind:value={order}>
+          <option value="syllabus">Syllabus order</option>
+          <option value="submitted">Last submitted</option>
+          <option value="title">Title A–Z</option>
+        </select>
+      </div>
+
+      <div class="list">
+        <table aria-label="Presentations awaiting expert review">
+          <thead>
+            <tr><th>Presentation</th><th>Chapter</th><th>Active version</th><th>Submitted</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {#each visible as p (p.id)}
+              <tr>
+                <td class="presentation-title">{p.title}</td>
+                <td>{chapters[hooks[p.syllabusSlug]?.groupSlug]?.title ?? '—'}</td>
+                <td>{versionName(p.version)}</td>
+                <td>{date(p.version.submittedAt)}</td>
+                <td><button class="primary small" on:click={() => openReview(p)}>Review</button></td>
+              </tr>
+            {:else}
+              <tr>
+                <td colspan="5" class="empty">
+                  {pending.length ? 'No presentations match your filters.' : 'No presentations awaiting Expert Review.'}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+
+      <footer>{visible.length} of {pending.length} awaiting review</footer>
+
+      {#if notice}
+        <div class="notice" role="status">
+          {notice}<button aria-label="Dismiss" on:click={() => notice = ''}>×</button>
+        </div>
+      {/if}
+    {/if}
+  {/if}
+</section>
+
+<style>
+  .page { --bg:#0b121a; --panel:#111b25; --border:#293746; --muted:#aab8c7; --cyan:#0bcae5; color:#edf3fb; background:var(--bg); min-height:100%; padding:24px 26px; box-sizing:border-box; font:14px/1.45 system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  .page-header { margin-bottom:24px; }
+  h1 { font-size:32px; line-height:1.15; margin:0 0 4px; letter-spacing:-.6px; }
+  p { margin:0; color:var(--muted); }
+  button,input,select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid transparent; background:transparent; border-radius:6px; white-space:nowrap; }
+  button:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  .primary { background:var(--cyan); color:#05212c; font-weight:700; padding:10px 17px; }
+  .primary:hover { background:#55e7fa; }
+  .small { padding:6px 16px; }
+  .filters { display:grid; grid-template-columns:minmax(240px,2.15fr) repeat(2,minmax(130px,1fr)); gap:16px; margin-bottom:22px; }
+  input,select { min-width:0; width:100%; padding:10px 12px; border:1px solid #506174; border-radius:6px; background:#101b25; }
+  select { color-scheme:dark; }
+  .search { display:flex; align-items:center; border:1px solid #506174; border-radius:6px; background:#101b25; padding:0 13px; gap:10px; }
+  .search span { font-size:24px; color:var(--muted); }
+  .search input { border:0; background:none; padding:10px 0; }
+  .list { overflow:auto; border:1px solid var(--border); max-height:calc(100vh - 240px); min-height:160px; }
+  table { width:100%; border-collapse:collapse; text-align:left; min-width:720px; }
+  th { background:var(--panel); font-weight:700; padding:12px; }
+  thead { position:sticky; top:0; z-index:3; }
+  th:first-child { width:34%; } th:nth-child(2) { width:22%; }
+  td { padding:11px 12px; border-bottom:1px solid var(--border); }
+  td:last-child,th:last-child { text-align:right; }
+  tbody tr:hover { background:#111b25; }
+  .presentation-title { font-weight:600; }
+  .empty { padding:28px; color:var(--muted); text-align:center; }
+  footer { color:var(--muted); padding:15px 4px; }
+  .notice { background:#13384a; border:1px solid #27708d; border-radius:8px; padding:12px; display:flex; justify-content:space-between; gap:16px; align-items:center; }
+  .notice button { font-size:20px; }
+  @media(max-width:850px) { .page { padding:18px; } .filters { grid-template-columns:1fr 1fr; gap:10px; } .search { grid-column:1/-1; } .list { max-height:none; } h1 { font-size:27px; } }
+  @media(max-width:480px) { .filters { grid-template-columns:1fr; } }
+</style>
+
+=== src/routes/workspace/+layout.svelte ===
+
+<script>
+  import Sidebar from './components/Sidebar.svelte';
+  import Topbar from './components/Topbar.svelte';
+  import workspace from './workspace.json';
+
+  let collapsed = false;
+  let selectedCourse = workspace.selectedCourse;
+</script>
+
+<div class="workspace">
+  <Sidebar
+    bind:collapsed
+    user={workspace.user}
+    navigation={workspace.navigation}
+    secondaryNavigation={workspace.secondaryNavigation}
+  />
+
+  <div class="workspace-body">
+    <Topbar
+      bind:selectedCourse
+      courses={workspace.courses}
+      navigation={[...workspace.navigation, ...workspace.secondaryNavigation]}
+    />
+
+    <main>
+      <slot/>
+    </main>
+  </div>
+</div>
+
+<style>
+  .workspace { display: flex; width: 100%; height: 100dvh; overflow: hidden; background: #0d131b; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
+  .workspace-body { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+  main { flex: 1; min-height: 0; overflow: auto; padding: 24px; }
+</style>
+
+=== src/routes/workspace/+page.svelte ===
+
+<script>
+  import { LayoutDashboard } from 'lucide-svelte';
+
+  let result = '';
+
+  async function testServer() {
+    result = 'Connecting...';
+
+    try {
+      const response = await fetch('/api/server', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          module: 'public.workspace',
+          method: 'ping',
+          data: {}
+        })
+      });
+
+      const data = await response.json();
+      result = response.ok && data.ok ? 'Backend connected!' : 'Connection failed';
+    } catch (err) {
+      result = err.message;
+    }
+  }
+</script>
+
+<svelte:head>
+  <title>Overview | Taleem Workspace</title>
+</svelte:head>
+
+<section>
+  <div class="heading">
+    <LayoutDashboard size={26}/>
+    <h1>Overview</h1>
+  </div>
+
+  <div class="placeholder">
+    <LayoutDashboard size={42} strokeWidth={1}/>
+    <h2>Welcome to Taleem Workspace</h2>
+    <p>Your course overview will appear here.</p>
+
+    <button on:click={testServer}>Test Backend</button>
+    <p class="result">{result}</p>
+  </div>
+</section>
+
+<style>
+  section { display: flex; flex-direction: column; gap: 24px; height: 100%; }
+  .heading { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 26px; font-weight: 650; margin: 0; }
+  .placeholder { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed #344152; border-radius: 10px; color: #94a3b8; }
+  h2 { font-size: 20px; color: #e2e8f0; margin: 18px 0 6px; }
+  p { font-size: 14px; margin: 0; }
+  button { margin-top: 24px; padding: 12px 20px; background: #0bcae5; color: #05212c; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  .result { margin-top: 16px; color: #e2e8f0; }
+</style>
+
+=== src/routes/workspace/signin/+page.svelte ===
+
+
+<script>
+///home/bilal-tariq/00--TALEEM/taleem/src/routes/workspace/signin/+page.svelte
+  import { goto } from "$app/navigation";
+  import { send } from "$lib/send";
+
+  let email = $state("");
+  let password = $state("");
+  let loading = $state(false);
+  let error = $state("");
+
+  async function signin() {
+    if (loading) return;
+    error = "";
+    loading = true;
+
+    try {
+      const token = await send("public.auth", "adminLogin", { email, password });
+
+      localStorage.setItem("taleem-admin-token", token);
+      localStorage.setItem("taleem-admin-email", email);
+      window.dispatchEvent(new Event("adminAuthChanged"));
+
+      goto("/workspace");
+    } catch (err) {
+      error = err.message || "Sign in failed";
+    } finally {
+      loading = false;
+    }
+  }
+</script>
+
+<svelte:head>
+  <title>Super Admin Sign In | Taleem</title>
+</svelte:head>
+
+<div class="page">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <form class="card" onsubmit={(event) => {
+    event.preventDefault();
+    signin();
+  }}>
+    <div class="brand-mark">T</div>
+
+    <div class="heading">
+      <span class="eyebrow">TALEEM MANAGEMENT</span>
+      <h2>Super Admin</h2>
+      <p>Welcome back. Sign in to continue.</p>
+    </div>
+
+    <div class="field">
+      <label for="email">Email address</label>
+      <input id="email" type="email" bind:value={email} placeholder="admin@example.com" required autocomplete="username" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" bind:value={password} placeholder="Enter your password" required autocomplete="current-password" />
+    </div>
+
+    {#if error}
+      <p class="error">{error}</p>
+    {/if}
+
+    <button type="submit" disabled={loading}>
+      {loading ? "Signing in..." : "Sign In"}
+      {#if !loading}
+        <span>→</span>
+      {/if}
+    </button>
+
+    <div class="footer">
+      <span class="status-dot"></span>
+      Authorized personnel only
+    </div>
+  </form>
+</div>
+
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(html), :global(body) {
+    margin: 0;
+    min-height: 100%;
+    background: #211d1e;
+    color: #eee5e6;
+  }
+
+  .page {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: hidden;
+    background: #211d1e;
+  }
+
+  .ambient {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    opacity: .12;
+  }
+
+  .ambient-one {
+    top: -220px;
+    right: -100px;
+    background: #b85f6c;
+  }
+
+  .ambient-two {
+    bottom: -250px;
+    left: -100px;
+    background: #803c48;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 410px);
+    padding: 42px 38px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    background: #2b2426;
+    border: 1px solid #49373b;
+    border-radius: 15px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, .35);
+  }
+
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+    border-radius: 12px;
+    background: #713c46;
+    border: 1px solid #94515c;
+    color: #f1c4c8;
+    font-size: 25px;
+    font-weight: 800;
+  }
+
+  .heading {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 11px;
+    color: #bd858c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+  }
+
+  h2 {
+    margin: 0;
+    color: #f0dfe1;
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -.7px;
+  }
+
+  .heading p {
+    margin: 9px 0 0;
+    color: #a99a9d;
+    font-size: 13px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    color: #d6c5c8;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #514044;
+    border-radius: 8px;
+    background: #211d1e;
+    color: #f2e8e9;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  input::placeholder {
+    color: #78696c;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #bd7781;
+    box-shadow: 0 0 0 3px rgba(189, 119, 129, .12);
+  }
+
+  button {
+    width: 100%;
+    margin-top: 4px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid #b96e79;
+    border-radius: 8px;
+    background: #a95765;
+    color: #fff1f2;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+
+  button:hover:not(:disabled) {
+    background: #bd6875;
+    transform: translateY(-1px);
+  }
+
+  button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  button span {
+    font-size: 18px;
+  }
+
+  .error {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid #78434a;
+    border-radius: 7px;
+    background: #392629;
+    color: #f2a3aa;
+    font-size: 12px;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #403337;
+    color: #938286;
+    font-size: 11px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #bd7781;
+    box-shadow: 0 0 8px rgba(189, 119, 129, .5);
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 34px 24px 25px;
+    }
+  }
+</style>
+
+
+=== src/routes/workspace/syllabus/+page.svelte ===
+
+ok ok
+
+=== src/routes/workspace/workspace.json ===
+
+{
+  "user": {
+    "id": "teacher-001",
+    "name": "Bilal Tariq",
+    "initials": "BT",
+    "role": "Teacher"
+  },
+  "selectedCourse": "class-9-math",
+  "courses": [
+    { "slug": "class-9-math", "title": "Class 9 Mathematics" },
+    { "slug": "class-9-physics", "title": "Class 9 Physics" },
+    { "slug": "class-10-math", "title": "Class 10 Mathematics" }
+  ],
+  "navigation": [
+    { "title": "Overview",   "icon": "LayoutDashboard", "href": "/workspace" },
+    { "title": "Syllabus",   "icon": "Layers",          "href": "/workspace/syllabus" },
+    { "title": "Presentations",      "icon": "Presentation",    "href": "/workspace/decks" },
+    { "title": "Recordings", "icon": "Mic",             "href": "/workspace/recordings" },
+    { "title": "Articles",   "icon": "FileText",        "href": "/workspace/articles" },
+    { "title": "MCQs",       "icon": "ListChecks",       "href": "/workspace/mcqs" },
+    { "title": "Assets",     "icon": "Images",          "href": "/workspace/assets" }
+  ],
+  "secondaryNavigation": [
+    { "title": "Settings", "icon": "Settings", "href": "/workspace/settings" }
+  ]
+}

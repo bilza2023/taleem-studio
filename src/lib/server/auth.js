@@ -1,21 +1,35 @@
-// src/lib/server/auth.js
-// Passwords + login tokens. Payload shapes and secret match the old kernel exactly,
-// so tokens already in localStorage stay valid.
-
-import "dotenv/config"; // loads .env into process.env (same as the old Config.js did)
-import jwt from "jsonwebtoken";
-import bcrypt from "bcrypt";
+import 'dotenv/config';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
+import { db } from './db.js';
 
 const secret = process.env.JWT_SECRET;
-if (!secret) throw new Error("auth.js: JWT_SECRET is not set (check .env).");
+if (!secret) throw new Error('JWT_SECRET is not set');
 
-// ── tokens ───────────────────────────────────────────────
-export const signToken = (payload) => jwt.sign(payload, secret, { expiresIn: "180d" });
-export const verifyToken = (token) => jwt.verify(token, secret); // throws if invalid
+// Tokens
+export const signToken = payload => jwt.sign(payload, secret, { expiresIn: '180d' });
+export const verifyToken = token => jwt.verify(token, secret);
 
-export const makeAdminToken = (admin) => signToken({ email: admin.email, type: "admin" });
-export const makeUserToken = (user) => signToken({ id: user.id, type: "user" });
+export const makeAdminToken = admin => signToken({ email: admin.email, type: 'admin' });
+export const makeUserToken = user => signToken({ id: user.id, type: 'user' });
 
-// ── passwords ────────────────────────────────────────────
-export const hashPassword = (plain) => bcrypt.hash(plain, 10);
+// Passwords
+export const hashPassword = plain => bcrypt.hash(plain, 10);
 export const checkPassword = (plain, hash) => bcrypt.compare(plain, hash);
+
+// Sign in: Super and Teacher
+export async function adminLogin({ email, password } = {}) {
+  if (typeof email !== 'string' || typeof password !== 'string')
+    throw Object.assign(new Error('Invalid credentials'), { status: 400 });
+
+  const admin = await db.admin.findUnique({
+    where: { email: email.trim() }
+  });
+
+  if (!admin?.isActive ||
+      !['SUPER', 'TEACHER'].includes(admin.accountType) ||
+      !(await checkPassword(password, admin.password)))
+    throw Object.assign(new Error('Invalid email or password'), { status: 401 });
+
+  return makeAdminToken(admin);
+}

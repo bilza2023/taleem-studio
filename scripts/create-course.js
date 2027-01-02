@@ -2,7 +2,7 @@
 
 import { PrismaClient } from '@prisma/client';
 import { resolve } from 'node:path';
-import { createCourse } from '../../src/lib/server/taleem-workspace/actions/index.js';
+import { createCourse } from '../src/lib/server/taleem-workspace/actions/index.js';
 
 const prisma = new PrismaClient({
   datasources: { db: { url: `file:${resolve('prisma/production-test-v2.db')}` } }
